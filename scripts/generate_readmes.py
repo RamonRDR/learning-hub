@@ -29,17 +29,31 @@ def confined(root, relative):
     return path
 
 
-def replace_block(body, start, end, replacement):
+def block_range(body, start, end):
     if body.count(start) != 1 or body.count(end) != 1:
         raise ValueError("missing or duplicate projection markers")
     a, b = body.index(start), body.index(end)
     if a >= b:
         raise ValueError("reversed projection markers")
-    if a > 0 and body[a - 1] != "\n":
-        raise ValueError("marker must begin a line")
-    finish = b + len(end)
-    if body[finish:finish + 1] not in ("", "\n"):
-        raise ValueError("marker must end a line")
+    for index, marker in ((a, start), (b, end)):
+        finish = index + len(marker)
+        if index > 0 and body[index - 1] != "\n":
+            raise ValueError("marker must begin a line")
+        if body[finish:finish + 1] not in ("", "\n"):
+            raise ValueError("marker must end a line")
+    return a, b + len(end)
+
+
+def validate_layout(body):
+    """Validate both original ranges before replacing any projection."""
+    presentation_start, presentation_end = block_range(body, PSTART, PEND)
+    catalog_start, catalog_end = block_range(body, START, END)
+    if not (presentation_end <= catalog_start or catalog_end <= presentation_start):
+        raise ValueError("overlapping projection blocks")
+
+
+def replace_block(body, start, end, replacement):
+    a, finish = block_range(body, start, end)
     return body[:a] + replacement + body[finish:]
 
 
@@ -75,6 +89,7 @@ def plan(root=ROOT):
         path = confined(root, relative)
         original = path.read_bytes()
         body = original.decode("utf-8")
+        validate_layout(body)
         updated = replace_block(body, PSTART, PEND, presentation(data, locale, root))
         updated = replace_block(updated, START, END, render_block(data, locale))
         outputs[path] = (original, updated.encode("utf-8"))

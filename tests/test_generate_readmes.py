@@ -1,11 +1,12 @@
 import copy
 import shutil
+from unittest.mock import patch
 import tempfile
 import unittest
 from pathlib import Path
 
-from scripts.catalog import ROOT, load
-from scripts.generate_readmes import PSTART, PEND, confined, plan, presentation, replace_block
+from scripts.catalog import ROOT, START, END, load
+from scripts.generate_readmes import PSTART, PEND, confined, main, plan, presentation, replace_block, validate_layout
 
 
 class ProjectionTests(unittest.TestCase):
@@ -51,6 +52,36 @@ class ProjectionTests(unittest.TestCase):
             for p, (_, new) in outputs.items():
                 p.write_bytes(new)
             self.assertTrue(all(old == new for old, new in plan(root).values()))
+
+    def test_overlapping_and_nested_blocks_rejected(self):
+        for markers in ((START, PSTART, PEND, END),
+                        (PSTART, START, END, PEND),
+                        (START, PSTART, END, PEND),
+                        (PSTART, START, PEND, END)):
+            with self.subTest(markers=markers), self.assertRaisesRegex(ValueError, "overlapping"):
+                validate_layout("\nhandwritten\n".join(markers))
+
+    def test_disjoint_blocks_with_handwritten_content(self):
+        for markers in ((PSTART, PEND, START, END), (START, END, PSTART, PEND)):
+            validate_layout("\nhandwritten\n".join(markers))
+
+    def test_overlapping_later_locale_write_rejected_without_changes(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp).resolve()
+            for relative in ("catalog", "schemas", "docs"):
+                shutil.copytree(ROOT / relative, root / relative)
+            shutil.copy2(ROOT / "README.md", root / "README.md")
+            english = root / "README.md"
+            english.write_bytes(english.read_bytes().replace(b"32 modules", b"99 modules"))
+            spanish = root / "docs/localized/README.es.md"
+            body = spanish.read_text(encoding="utf-8")
+            body = body.replace(START + "\n", "", 1).replace(PSTART, START + "\n" + PSTART, 1)
+            spanish.write_bytes(body.encode("utf-8"))
+            paths = (english, root / "docs/localized/README.pt-BR.md", spanish)
+            before = {path: path.read_bytes() for path in paths}
+            with patch("scripts.generate_readmes.plan", side_effect=lambda: plan(root)), patch("sys.argv", ["generate_readmes.py", "--write"]):
+                self.assertEqual(main(), 1)
+            self.assertEqual({path: path.read_bytes() for path in paths}, before)
 
     def test_missing_badge_fails(self):
         with tempfile.TemporaryDirectory() as temp:
