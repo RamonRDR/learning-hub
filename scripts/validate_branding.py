@@ -73,6 +73,23 @@ def validate(root=ROOT):
                 link = f"[![{name}]({prefix}docs/assets/language-badges/language-{code}-v2.svg)]({prefix}{dest})"
                 if link not in body:
                     errors.append(f"{readme}: localized badge link missing")
+            centered, separator, _rest = body.partition("\n</div>\n")
+            if not separator or not centered.startswith('<div align="center">\n\n<h1 align="center">Ramon Rodriguez Learning Hub</h1>') or '<h2 align="center">' not in centered:
+                errors.append(f"{readme}: centered presentation missing")
+            positions = []
+            for guide in guides:
+                badge = f"{prefix}{ASSETS}/study-{guide['adapter']}-{locale}.svg"
+                target = f"https://github.com/{guide['repository']}/blob/main/{guide['navigation']['readme'][{'pt-br': 'pt-BR'}.get(locale, locale)]}"
+                pattern = re.escape("](" + badge + ")](" + target + ")")
+                match = re.search(pattern, centered)
+                if not match:
+                    errors.append(f"{readme}: guide badge missing from centered presentation")
+                else:
+                    positions.append(match.start())
+            if positions != sorted(positions):
+                errors.append(f"{readme}: guide badges differ from catalog order")
+            if f"{ASSETS}/learning-hub-card-{locale}.svg" not in centered:
+                errors.append(f"{readme}: centered hub card missing")
             if "![undefined]" in body:
                 errors.append(f"{readme}: invalid image alt text")
     except (OSError, ValueError, KeyError, TypeError, ET.ParseError):

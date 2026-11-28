@@ -98,8 +98,8 @@ def check_catalog(data, schema):
     if errors:
         return errors
     ids = [g["guide_id"] for g in data["guides"]]
-    if ids != sorted(set(ids)):
-        errors.append("guide IDs must be unique and sorted")
+    if len(ids) != len(set(ids)):
+        errors.append("guide IDs must be unique")
     if len({g["repository"] for g in data["guides"]}) != len(ids):
         errors.append("repositories must be unique")
     for g in data["guides"]:

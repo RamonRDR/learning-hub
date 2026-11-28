@@ -1,4 +1,6 @@
-# Ramon Rodriguez Learning Hub
+<div align="center">
+
+<h1 align="center">Ramon Rodriguez Learning Hub</h1>
 
 **Explora. Aprende. Construye.**
 
@@ -10,15 +12,17 @@
 
 Hub de aprendizaje gratuito, de código abierto y multilingüe para ingeniería de software. Guías de estudio, recursos prácticos, rutas tecnológicas y trayectorias profesionales para desarrolladores Junior y de nivel intermedio.
 
-## Guías de estudio publicadas
+<h2 align="center">Guías de estudio publicadas</h2>
 
 ![Learning Hub: 2 guías publicadas, 32 módulos, 256 entradas curriculares, 3 idiomas disponibles](../../docs/assets/learning-hub/learning-hub-card-es.svg)
 
-[![Estudia Git](../../docs/assets/learning-hub/study-git-es.svg)](https://github.com/RamonRDR/git-study-guide/blob/main/docs/localized/README.es.md) [![Estudia Python](../../docs/assets/learning-hub/study-python-es.svg)](https://github.com/RamonRDR/python-study-guide/blob/main/docs/localized/README.es.md)
+[![Estudia Python](../../docs/assets/learning-hub/study-python-es.svg)](https://github.com/RamonRDR/python-study-guide/blob/main/docs/localized/README.es.md) [![Estudia Git](../../docs/assets/learning-hub/study-git-es.svg)](https://github.com/RamonRDR/git-study-guide/blob/main/docs/localized/README.es.md)
+
+</div>
 
 <!-- technology-catalog:start -->
-- [Git Study Guide](https://github.com/RamonRDR/git-study-guide/blob/main/docs/localized/README.es.md) · [v1.0.0](https://github.com/RamonRDR/git-study-guide/releases/tag/v1.0.0) — Control de versiones, colaboración, referencia de comandos y flujos profesionales.
 - [Python Study Guide](https://github.com/RamonRDR/python-study-guide/blob/main/docs/localized/README.es.md) · [v2.0.0](https://github.com/RamonRDR/python-study-guide/releases/tag/v2.0.0) — Fundamentos de Python, proyectos prácticos, ejercicios y preparación para entrevistas.
+- [Git Study Guide](https://github.com/RamonRDR/git-study-guide/blob/main/docs/localized/README.es.md) · [v1.0.0](https://github.com/RamonRDR/git-study-guide/releases/tag/v1.0.0) — Control de versiones, colaboración, referencia de comandos y flujos profesionales.
 <!-- technology-catalog:end -->
 
 El catálogo indexa guías publicadas; automatización entre repositorios y rutas profesionales siguen siendo etapas separadas.

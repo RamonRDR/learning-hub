@@ -11,3 +11,5 @@ Inventory snapshots were verified against pinned manifests, assessment indexes/r
 Run `python scripts/catalog.py` and `python -m unittest discover -s tests -v`. Offline validation checks strict JSON, the restricted structural schema keywords in use, metadata semantics and exact localized README projection. It does not prove remote publication, source existence, full content validity, comprehensive security or translation quality.
 
 [JSON](../catalog/technologies.json) · [Schema](../schemas/technology-catalog.schema.json)
+
+Presentation order follows the catalog array in initial publication order, not alphabetical ID order. Python precedes Git. Append each newly published guide at the end; new releases of existing guides retain their positions. README lists and badge rows must follow that order.
