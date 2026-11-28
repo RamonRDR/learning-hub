@@ -1,0 +1,398 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Technology catalog 1.0.0",
+  "type": "object",
+  "properties": {
+    "schema_version": {
+      "const": "1.0.0"
+    },
+    "default_locale": {
+      "const": "en"
+    },
+    "supported_locales": {
+      "const": [
+        "en",
+        "pt-BR",
+        "es"
+      ]
+    },
+    "guides": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "properties": {
+          "guide_id": {
+            "type": "string",
+            "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+          },
+          "adapter": {
+            "enum": [
+              "git",
+              "python"
+            ]
+          },
+          "title": {
+            "type": "string",
+            "minLength": 1
+          },
+          "description": {
+            "type": "object",
+            "properties": {
+              "en": {
+                "type": "string",
+                "minLength": 1
+              },
+              "pt-BR": {
+                "type": "string",
+                "minLength": 1
+              },
+              "es": {
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            "required": [
+              "en",
+              "pt-BR",
+              "es"
+            ],
+            "additionalProperties": false
+          },
+          "repository": {
+            "type": "string",
+            "pattern": "^RamonRDR/[a-z0-9]+(?:-[a-z0-9]+)*$"
+          },
+          "status": {
+            "const": "published"
+          },
+          "license": {
+            "const": "MIT"
+          },
+          "navigation": {
+            "type": "object",
+            "properties": {
+              "branch": {
+                "const": "main"
+              },
+              "readme": {
+                "type": "object",
+                "properties": {
+                  "en": {
+                    "type": "string",
+                    "pattern": "^[A-Za-z0-9_.-]+(?:/[A-Za-z0-9_.-]+)*$"
+                  },
+                  "pt-BR": {
+                    "type": "string",
+                    "pattern": "^[A-Za-z0-9_.-]+(?:/[A-Za-z0-9_.-]+)*$"
+                  },
+                  "es": {
+                    "type": "string",
+                    "pattern": "^[A-Za-z0-9_.-]+(?:/[A-Za-z0-9_.-]+)*$"
+                  }
+                },
+                "required": [
+                  "en",
+                  "pt-BR",
+                  "es"
+                ],
+                "additionalProperties": false
+              }
+            },
+            "required": [
+              "branch",
+              "readme"
+            ],
+            "additionalProperties": false
+          },
+          "release": {
+            "type": "object",
+            "properties": {
+              "tag": {
+                "type": "string",
+                "pattern": "^v[0-9]+\\.[0-9]+\\.[0-9]+$"
+              },
+              "commit": {
+                "type": "string",
+                "pattern": "^[0-9a-f]{40}$"
+              }
+            },
+            "required": [
+              "tag",
+              "commit"
+            ],
+            "additionalProperties": false
+          },
+          "content": {
+            "type": "object",
+            "properties": {
+              "manifest": {
+                "type": "string",
+                "pattern": "^[A-Za-z0-9_.-]+(?:/[A-Za-z0-9_.-]+)*$"
+              },
+              "tree": {
+                "type": "string",
+                "pattern": "^[0-9a-f]{40}$"
+              },
+              "manifest_blob": {
+                "type": "string",
+                "pattern": "^[0-9a-f]{40}$"
+              }
+            },
+            "required": [
+              "manifest",
+              "tree",
+              "manifest_blob"
+            ],
+            "additionalProperties": false
+          },
+          "consumer_lock": {
+            "oneOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "lock_version": {
+                    "const": "1.0.0"
+                  },
+                  "revision": {
+                    "type": "string",
+                    "pattern": "^[0-9a-f]{40}$"
+                  },
+                  "versions": {
+                    "type": "object",
+                    "properties": {
+                      "manifest": {
+                        "const": "1.0.0"
+                      },
+                      "quizzes": {
+                        "const": "1.0.0"
+                      },
+                      "exercises": {
+                        "const": "1.0.0"
+                      },
+                      "interviews": {
+                        "const": "0.1.0"
+                      },
+                      "mocks": {
+                        "const": "0.1.0"
+                      }
+                    },
+                    "required": [
+                      "manifest",
+                      "quizzes",
+                      "exercises",
+                      "interviews",
+                      "mocks"
+                    ],
+                    "additionalProperties": false
+                  }
+                },
+                "required": [
+                  "lock_version",
+                  "revision",
+                  "versions"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "guide_id": {
+                    "const": "git-study-guide"
+                  },
+                  "revision": {
+                    "type": "string",
+                    "pattern": "^[0-9a-f]{40}$"
+                  },
+                  "manifest_version": {
+                    "const": "1.0.0"
+                  },
+                  "assessment_version": {
+                    "type": "integer",
+                    "const": 1
+                  },
+                  "command_catalog_version": {
+                    "type": "integer",
+                    "const": 1
+                  }
+                },
+                "required": [
+                  "guide_id",
+                  "revision",
+                  "manifest_version",
+                  "assessment_version",
+                  "command_catalog_version"
+                ],
+                "additionalProperties": false
+              }
+            ]
+          },
+          "documentation": {
+            "type": "object",
+            "properties": {
+              "handoff": {
+                "type": "object",
+                "properties": {
+                  "en": {
+                    "type": "string",
+                    "pattern": "^[A-Za-z0-9_.-]+(?:/[A-Za-z0-9_.-]+)*$"
+                  },
+                  "pt-BR": {
+                    "type": "string",
+                    "pattern": "^[A-Za-z0-9_.-]+(?:/[A-Za-z0-9_.-]+)*$"
+                  },
+                  "es": {
+                    "type": "string",
+                    "pattern": "^[A-Za-z0-9_.-]+(?:/[A-Za-z0-9_.-]+)*$"
+                  }
+                },
+                "required": [
+                  "en",
+                  "pt-BR",
+                  "es"
+                ],
+                "additionalProperties": false
+              },
+              "integration_contract": {
+                "type": "object",
+                "properties": {
+                  "en": {
+                    "type": "string",
+                    "pattern": "^[A-Za-z0-9_.-]+(?:/[A-Za-z0-9_.-]+)*$"
+                  },
+                  "pt-BR": {
+                    "type": "string",
+                    "pattern": "^[A-Za-z0-9_.-]+(?:/[A-Za-z0-9_.-]+)*$"
+                  },
+                  "es": {
+                    "type": "string",
+                    "pattern": "^[A-Za-z0-9_.-]+(?:/[A-Za-z0-9_.-]+)*$"
+                  }
+                },
+                "required": [
+                  "en",
+                  "pt-BR",
+                  "es"
+                ],
+                "additionalProperties": false
+              },
+              "reference_validator": {
+                "type": "string",
+                "pattern": "^[A-Za-z0-9_.-]+(?:/[A-Za-z0-9_.-]+)*$"
+              }
+            },
+            "required": [
+              "handoff",
+              "integration_contract",
+              "reference_validator"
+            ],
+            "additionalProperties": false
+          },
+          "inventory": {
+            "type": "object",
+            "properties": {
+              "modules": {
+                "type": "integer",
+                "minimum": 1
+              },
+              "entries": {
+                "type": "integer",
+                "minimum": 1
+              },
+              "kinds": {
+                "type": "object",
+                "properties": {
+                  "lesson": {
+                    "type": "integer",
+                    "minimum": 0
+                  },
+                  "project": {
+                    "type": "integer",
+                    "minimum": 0
+                  },
+                  "reference": {
+                    "type": "integer",
+                    "minimum": 0
+                  },
+                  "assessment": {
+                    "type": "integer",
+                    "minimum": 0
+                  }
+                },
+                "required": [
+                  "lesson",
+                  "project"
+                ],
+                "additionalProperties": false
+              },
+              "quizzes": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "exercises": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "exercise_kind": {
+                "enum": [
+                  "coding-exercise",
+                  "challenge"
+                ]
+              },
+              "interviews": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "mocks": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "commands": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "command_categories": {
+                "type": "integer",
+                "minimum": 0
+              }
+            },
+            "required": [
+              "modules",
+              "entries",
+              "kinds",
+              "quizzes",
+              "exercises",
+              "exercise_kind",
+              "interviews",
+              "mocks"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "required": [
+          "guide_id",
+          "adapter",
+          "title",
+          "description",
+          "repository",
+          "status",
+          "license",
+          "navigation",
+          "release",
+          "content",
+          "consumer_lock",
+          "documentation",
+          "inventory"
+        ],
+        "additionalProperties": false
+      }
+    }
+  },
+  "required": [
+    "schema_version",
+    "default_locale",
+    "supported_locales",
+    "guides"
+  ],
+  "additionalProperties": false
+}
