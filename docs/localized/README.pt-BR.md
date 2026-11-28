@@ -6,7 +6,7 @@
 
 [English](../../README.md) · [Português](../../docs/localized/README.pt-BR.md) · [Español](../../docs/localized/README.es.md)
 
-[![undefined](../../docs/assets/language-badges/language-en-v2.svg)](../../README.md) [![undefined](../../docs/assets/language-badges/language-pt-br-v2.svg)](../../docs/localized/README.pt-BR.md) [![undefined](../../docs/assets/language-badges/language-es-v2.svg)](../../docs/localized/README.es.md)
+[![English](../../docs/assets/language-badges/language-en-v2.svg)](../../README.md) [![Português](../../docs/assets/language-badges/language-pt-br-v2.svg)](../../docs/localized/README.pt-BR.md) [![Español](../../docs/assets/language-badges/language-es-v2.svg)](../../docs/localized/README.es.md)
 
 Hub de aprendizagem gratuito, de código aberto e multilíngue para engenharia de software. Guias de estudo, recursos práticos, roteiros de tecnologias e trilhas profissionais para desenvolvedores Junior e Pleno.
 

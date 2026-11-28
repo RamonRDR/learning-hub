@@ -66,6 +66,15 @@ def validate(root=ROOT):
                 expected = "Learning Hub. " + ", ".join(f"{v} {label}" for v, label in zip(metrics, LABELS[locale]))
                 if title != expected:
                     errors.append(f"{name}: catalog snapshot title differs")
+        for locale, readme in {"en": "README.md", "pt-br": "docs/localized/README.pt-BR.md", "es": "docs/localized/README.es.md"}.items():
+            body = (root / readme).read_text(encoding="utf-8")
+            prefix = "" if locale == "en" else "../../"
+            for code, name, dest in (("en", "English", "README.md"), ("pt-br", "Português", "docs/localized/README.pt-BR.md"), ("es", "Español", "docs/localized/README.es.md")):
+                link = f"[![{name}]({prefix}docs/assets/language-badges/language-{code}-v2.svg)]({prefix}{dest})"
+                if link not in body:
+                    errors.append(f"{readme}: localized badge link missing")
+            if "![undefined]" in body:
+                errors.append(f"{readme}: invalid image alt text")
     except (OSError, ValueError, KeyError, TypeError, ET.ParseError):
         errors.append("branding asset validation failed")
     return errors
