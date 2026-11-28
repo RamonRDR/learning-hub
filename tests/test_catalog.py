@@ -18,6 +18,13 @@ class CatalogTests(unittest.TestCase):
         self.data["guides"].append(copy.deepcopy(self.data["guides"][0]))
         self.assertTrue(check_catalog(self.data, self.schema))
 
+    def test_publication_order(self):
+        ids = [g["guide_id"] for g in self.data["guides"]]
+        self.assertEqual(ids[:2], ["python-study-guide", "git-study-guide"])
+        for locale in self.data["supported_locales"]:
+            block = render_block(self.data, locale)
+            self.assertLess(block.index("Python Study Guide"), block.index("Git Study Guide"))
+
     def test_wrong_version(self):
         self.data["schema_version"] = "2.0.0"
         self.assertTrue(check_catalog(self.data, self.schema))

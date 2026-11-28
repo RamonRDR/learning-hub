@@ -1,0 +1,14 @@
+# Institutional identity V1
+
+[English](branding.md) · [Português](branding.pt-BR.md) · [Español](branding.es.md)
+
+The approved institutional identity is independent of any programming language or guide. The original V1 vector geometry and English banner are retained; variants use the same geometry and outlined Inter glyphs (SIL OFL 1.1). No font binaries, external dependencies or raster images are embedded. Artwork follows the repository MIT license. Raster explorations are archival references, not vector source. PNG exports are archived separately in the maintainer's asset package; this repository versions the SVG sources.
+
+Permanent marks, wordmarks, banners and badges contain no changing guide counts. The localized hub cards are a catalog snapshot: two published guides, 32 modules, 256 curriculum entries and three supported human languages (en, pt-BR, es). Update artwork and accessible text when catalog totals change. Git and Python badges retain their original release artwork and link to current localized main. Language selectors are copied from the Python release.
+
+The 1280 × 640 SVG is the social preview source. Upload the corresponding PNG manually in GitHub Settings; the presence of the SVG does not establish that the social preview is configured. Review rendering, contrast and mobile sizing before release. Cross-repository badge synchronization and automated card generation remain separate LH-03D work.
+
+- [Symbol](assets/learning-hub/logo-mark.svg)
+- [Banner](assets/learning-hub/banner.svg)
+- [Social preview](assets/learning-hub/repository-preview.svg)
+- [Catalog](../catalog/technologies.json)

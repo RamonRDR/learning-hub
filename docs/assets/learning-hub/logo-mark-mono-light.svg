@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="384" height="384" viewBox="0 0 384 384" role="img" aria-labelledby="title"><title id="title">logo-mark-mono-light</title><g transform="translate(0 0) scale(1.00000000)" stroke-linecap="round" stroke-linejoin="round">
+ <path d="M176 27 Q192 18 208 27 L333 100 Q346 108 346 123 V261 Q346 276 333 284 L208 357 Q192 366 176 357 L51 284 Q38 276 38 261 V123 Q38 108 51 100Z" fill="none" stroke="#06111F" stroke-width="12"/>
+ <path d="M105 112 C87 112 83 126 83 142 V154 Q83 172 65 181 Q83 190 83 208 V220 C83 236 87 250 105 250 M279 112 C297 112 301 126 301 142 V154 Q301 172 319 181 Q301 190 301 208 V220 C301 236 297 250 279 250" fill="none" stroke="#06111F" stroke-width="14"/>
+ <path d="M192 98 L145 147 M192 98 L239 147 M192 98 V176" stroke="#06111F" stroke-width="13" fill="none"/>
+ <g fill="#FFFFFF" stroke="#06111F" stroke-width="11"><circle cx="192" cy="88" r="17"/><circle cx="139" cy="153" r="16"/><circle cx="245" cy="153" r="16"/></g>
+ <path d="M192 218 Q154 190 113 208 V267 Q157 256 192 287 Q227 256 271 267 V208 Q230 190 192 218Z" fill="none" stroke="#06111F" stroke-width="13"/>
+ <path d="M192 219 V287" stroke="#06111F" stroke-width="12"/>
+ <path d="M111 289 Q157 279 192 306 Q227 279 273 289" fill="none" stroke="#06111F" stroke-width="9"/>
+ </g></svg>
