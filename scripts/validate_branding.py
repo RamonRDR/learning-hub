@@ -1,4 +1,4 @@
-"""Validate V1 static institutional SVGs and catalog snapshot titles offline."""
+"""Validate V1 static institutional SVGs and catalog-derived titles offline."""
 import re
 import sys
 from pathlib import Path
@@ -6,8 +6,10 @@ from xml.etree import ElementTree as ET
 
 if __package__:
     from .catalog import load
+    from .hub_metrics import hub_metrics
 else:
     from catalog import load
+    from hub_metrics import hub_metrics
 
 ROOT = Path(__file__).resolve().parents[1]
 ASSETS = "docs/assets/learning-hub"
@@ -54,8 +56,7 @@ def validate(root=ROOT):
     try:
         catalog = load(root / "catalog/technologies.json")
         guides = catalog["guides"]
-        metrics = (len(guides), sum(g["inventory"]["modules"] for g in guides),
-                   sum(g["inventory"]["entries"] for g in guides), len(catalog["supported_locales"]))
+        metrics = hub_metrics(catalog)
         for name, dimensions in sorted(DIMENSIONS.items()):
             path = root / ASSETS / name
             if path.is_symlink() or not path.resolve().is_relative_to(root.resolve()):

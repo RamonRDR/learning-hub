@@ -5,8 +5,10 @@ from pathlib import Path
 
 if __package__:
     from .catalog import ROOT, READMES, START, END, check_catalog, load, render_block
+    from .hub_metrics import hub_metrics
 else:
     from catalog import ROOT, READMES, START, END, check_catalog, load, render_block
+    from hub_metrics import hub_metrics
 
 PSTART = "<!-- hub-presentation:start -->"
 PEND = "<!-- hub-presentation:end -->"
@@ -59,8 +61,7 @@ def replace_block(body, start, end, replacement):
 
 def presentation(data, locale, root):
     guides = data["guides"]
-    counts = (len(guides), sum(g["inventory"]["modules"] for g in guides),
-              sum(g["inventory"]["entries"] for g in guides), len(data["supported_locales"]))
+    counts = hub_metrics(data)
     labels = LABELS[locale]
     key = locale.lower()
     prefix = "" if locale == "en" else "../../"
