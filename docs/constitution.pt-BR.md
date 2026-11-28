@@ -38,6 +38,10 @@ Use ativos oficiais localizados, identidades independentes dos guias e marca ins
 
 As trilhas iniciais destinam-se a desenvolvedores Junior e Pleno. Uma trilha referencia objetos de aprendizagem aprovados e não substitui um guia nem promete emprego.
 
+Todo novo Study Guide deve planejar e oferecer estudo, prática, preparação de entrevistas e simulados localizados, com cobertura explícita para Junior, Mid-level e Senior. Registre o público recomendado e objetivos observáveis da prática separadamente da dificuldade (easy, medium, hard). Níveis de entrevista descrevem profundidade esperada, não padrões universais de contratação. Inclua rubricas proporcionais e orientação de autoavaliação. Preserve IDs estáveis, pré-requisitos, classificações de execução e versões de origem.
+
+[Política de prática e entrevistas](practice-policy.pt-BR.md)
+
 ## 10. Custo e entrega
 
 Prefira arquivos estáticos, ferramentas da biblioteca padrão e hospedagem gratuita. O site do portfólio é um consumidor separado; mudanças no registro não introduzem deploy nem infraestrutura paga.

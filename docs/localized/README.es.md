@@ -14,9 +14,11 @@ Hub de aprendizaje gratuito, de código abierto y multilingüe para ingeniería 
 
 <h2 align="center">Guías de estudio publicadas</h2>
 
+<!-- hub-presentation:start -->
 ![Learning Hub: 2 guías publicadas, 32 módulos, 256 entradas curriculares, 3 idiomas disponibles](../../docs/assets/learning-hub/learning-hub-card-es.svg)
 
 [![Estudia Python](../../docs/assets/learning-hub/study-python-es.svg)](https://github.com/RamonRDR/python-study-guide/blob/main/docs/localized/README.es.md) [![Estudia Git](../../docs/assets/learning-hub/study-git-es.svg)](https://github.com/RamonRDR/git-study-guide/blob/main/docs/localized/README.es.md)
+<!-- hub-presentation:end -->
 
 </div>
 
@@ -33,3 +35,4 @@ El catálogo indexa guías publicadas; automatización entre repositorios y ruta
 - [Decisión de arquitectura del registro](../../docs/adr/0001-central-registry.es.md)
 - [Contribución](../../CONTRIBUTING.es.md)
 - [Licencia](../../LICENSE)
+- [Política de práctica y entrevistas](../../docs/practice-policy.es.md)

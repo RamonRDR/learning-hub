@@ -13,3 +13,5 @@ Run `python scripts/catalog.py` and `python -m unittest discover -s tests -v`. O
 [JSON](../catalog/technologies.json) · [Schema](../schemas/technology-catalog.schema.json)
 
 Presentation order follows the catalog array in initial publication order, not alphabetical ID order. Python precedes Git. Append each newly published guide at the end; new releases of existing guides retain their positions. README lists and badge rows must follow that order.
+
+Regenerate README projections with `python scripts/generate_readmes.py --write`; check with `python scripts/generate_readmes.py`. The catalog order determines badge order and the study guide list; the card alt text derives from inventory totals. The SVG card itself remains a reviewed snapshot until LH-03D1B. Only marked blocks are changed. All input paths are confined; no network or other repository writes.

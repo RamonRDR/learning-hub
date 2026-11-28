@@ -38,6 +38,10 @@ Usa recursos oficiales localizados, identidades independientes de las guías y m
 
 Las rutas iniciales se dirigen a desarrolladores Junior y de nivel intermedio. Una ruta referencia objetos de aprendizaje aprobados y no sustituye una guía ni promete empleo.
 
+Toda nueva Study Guide debe planificar y ofrecer estudio, práctica, preparación de entrevistas y simulacros localizados, con cobertura explícita para Junior, Mid-level y Senior. Registra público recomendado y objetivos observables de práctica por separado de la dificultad (easy, medium, hard). Los niveles de entrevista describen profundidad esperada, no estándares universales de contratación. Incluye rúbricas proporcionales y orientación de autoevaluación. Conserva IDs estables, prerrequisitos, clasificaciones de ejecución y versiones de origen.
+
+[Política de práctica y entrevistas](practice-policy.es.md)
+
 ## 10. Coste y entrega
 
 Prefiere archivos estáticos, herramientas de la biblioteca estándar y alojamiento gratuito. El sitio del portafolio es un consumidor separado; los cambios del registro no introducen despliegues ni infraestructura de pago.

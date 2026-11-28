@@ -36,3 +36,5 @@ jobs:
         run: python scripts/catalog.py
       - name: Validate institutional branding
         run: python scripts/validate_branding.py
+      - name: Check generated README projections
+        run: python scripts/generate_readmes.py
