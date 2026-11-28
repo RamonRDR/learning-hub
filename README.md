@@ -14,9 +14,11 @@ Free, open-source, multilingual learning hub for software engineering. Study gui
 
 <h2 align="center">Published study guides</h2>
 
+<!-- hub-presentation:start -->
 ![Learning Hub: 2 published guides, 32 modules, 256 curriculum entries, 3 supported languages](docs/assets/learning-hub/learning-hub-card-en.svg)
 
 [![Study Python](docs/assets/learning-hub/study-python-en.svg)](https://github.com/RamonRDR/python-study-guide/blob/main/README.md) [![Study Git](docs/assets/learning-hub/study-git-en.svg)](https://github.com/RamonRDR/git-study-guide/blob/main/README.md)
+<!-- hub-presentation:end -->
 
 </div>
 
@@ -33,3 +35,4 @@ The catalog indexes published guides; cross-repository automation and career pat
 - [Registry architecture decision](docs/adr/0001-central-registry.md)
 - [Contributing](CONTRIBUTING.md)
 - [License](LICENSE)
+- [Practice and interview policy](docs/practice-policy.md)

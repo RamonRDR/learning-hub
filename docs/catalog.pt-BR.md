@@ -13,3 +13,5 @@ Execute `python scripts/catalog.py` e `python -m unittest discover -s tests -v`.
 [JSON](../catalog/technologies.json) · [Schema](../schemas/technology-catalog.schema.json)
 
 A ordem de apresentação segue o array do catálogo, na sequência de publicação inicial, e não a ordem alfabética dos IDs. Python precede Git. Acrescente cada novo guia publicado ao final; novas releases de guias existentes mantêm suas posições. Listas e badges dos READMEs devem seguir essa ordem.
+
+Regenere as projeções dos READMEs com `python scripts/generate_readmes.py --write`; confira com `python scripts/generate_readmes.py`. A ordem do catálogo determina badges e lista de guias; o alt text do card deriva dos totais. O SVG permanece snapshot revisado até LH-03D1B. Somente blocos delimitados são alterados. Caminhos confinados; sem rede ou escrita em outros repositórios.

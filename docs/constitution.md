@@ -38,6 +38,10 @@ Use official localized assets, independent guide identities and a consistent ins
 
 Initial pathways target Junior and Mid-level developers. A pathway references approved learning objects and does not replace a guide or promise employment.
 
+Every new Study Guide must plan and provide localized study, practice, interview preparation and mock assessments, with explicit coverage for Junior, Mid-level and Senior. Record recommended audience and observable learning objectives for practice separately from difficulty (easy, medium, hard). Interview levels describe expected depth, not universal hiring standards. Include proportionate rubrics and self-assessment guidance. Preserve stable IDs, prerequisites, execution classifications and upstream versions.
+
+[Practice and interview policy](practice-policy.md)
+
 ## 10. Cost and delivery
 
 Prefer static files, standard-library tooling and free hosting. The portfolio website is a separate consumer; no deployment or paid infrastructure is introduced by registry changes.
