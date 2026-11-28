@@ -10,6 +10,7 @@ GROUPS = [
     ("docs/adr/0001-central-registry.md", "docs/adr/0001-central-registry.pt-BR.md", "docs/adr/0001-central-registry.es.md"),
     ("CONTRIBUTING.md", "CONTRIBUTING.pt-BR.md", "CONTRIBUTING.es.md"),
     ("docs/catalog.md", "docs/catalog.pt-BR.md", "docs/catalog.es.md"),
+    ("docs/branding.md", "docs/branding.pt-BR.md", "docs/branding.es.md"),
 ]
 LINK = re.compile(r"!?\[[^\]\n]+\]\(([^)\s]+)\)")
 PRINCIPLE = re.compile(r"^## (\d{2})\. ", re.M)
