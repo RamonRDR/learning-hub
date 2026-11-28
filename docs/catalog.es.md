@@ -1,0 +1,13 @@
+# Contrato del catálogo de tecnologías
+
+[English](catalog.md) · [Português](catalog.pt-BR.md) · [Español](catalog.es.md)
+
+El catálogo JSON es el metadato canónico del registro, no un banco de lecciones ni un lock activo de despliegue. Solo enumera guías publicadas. Son obligatorios los IDs estables y las tres descripciones. Añadir una guía requiere adaptador revisado, evidencia de fuentes y ampliación del esquema/validador cuando sea necesario.
+
+Main protegida sirve para navegación localizada actual; la etiqueta de versión y su commit resuelto identifican la presentación; consumer_lock.revision identifica el contenido inmutable. Resuelve las rutas de documentación y validador de referencia en el commit de la versión. Confía en las herramientas de forma independiente y aplica el validador de origen de cada guía antes de activar un lock de consumo.
+
+Los inventarios se verificaron en los manifests fijados, índices/registros de evaluaciones y categorías de comandos Git. Las entradas incluyen lesson, project, reference y assessment cuando corresponda. Los desafíos Git no son ejercicios Python. Conserva los nombres y versiones exactos de los locks de origen; no sumes evaluaciones heterogéneas como competencia. Sin duplicación, runtime, importación ni despliegue.
+
+Ejecuta `python scripts/catalog.py` y `python -m unittest discover -s tests -v`. La validación offline comprueba JSON estricto, palabras clave estructurales restringidas del esquema en uso, semántica de metadatos y proyección exacta de los README. No demuestra publicación remota, existencia de fuentes, validez integral del contenido, seguridad completa ni calidad de traducción.
+
+[JSON](../catalog/technologies.json) · [Schema](../schemas/technology-catalog.schema.json)
