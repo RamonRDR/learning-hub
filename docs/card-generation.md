@@ -1,0 +1,7 @@
+# LH-03D1B: Card generation specification and acceptance
+
+[English](card-generation.md) · [Português](card-generation.pt-BR.md) · [Español](card-generation.es.md)
+
+Run `python scripts/generate_cards.py` (check) and `python scripts/generate_cards.py --write` (explicit regeneration). Shared `hub_metrics` supplies card title, visible values and README alt text. Templates retain the exact approved 640 × 400 artwork. The four slots use the original scale, fixed anchors, digit advances without kerning, and a 250 px width ceiling. No shrink, clipping, new badge or release. Plan all three locales before writing; invalid input fails without writes, but filesystem failure is not atomic. Tasks: establish baseline and provenance; extract digit subset; implement shared metrics and generator; test baseline, digits, boundaries, invalid catalog, templates, path confinement, drift, idempotence and preflight; add CI; independent review and squash approval. Acceptance: three byte-identical baseline outputs, deterministic changed values, valid static SVGs, unchanged other assets/pins, no fonts or network, public locale parity, Actions/Codex/final audit. Verify changed inventory rendering in a review before approving future visual changes. Roll back by reviewed revert PR.
+
+[ADR 0002](adr/0002-deterministic-cards.md) · [OFL 1.1](assets/card-templates/OFL-1.1.txt)

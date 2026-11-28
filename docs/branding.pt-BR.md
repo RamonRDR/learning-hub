@@ -4,11 +4,13 @@
 
 A identidade institucional aprovada é independente de qualquer linguagem de programação ou guia. A geometria vetorial V1 e o banner em inglês originais foram preservados; as variantes usam a mesma geometria e contornos da fonte Inter (SIL OFL 1.1). Não há fontes binárias, dependências externas ou raster embutido. A arte segue a licença MIT do repositório. As explorações raster são referências de arquivo, não fonte vetorial. Os exports PNG estão arquivados separadamente no pacote do mantenedor; o repositório versiona os SVGs.
 
-Símbolos, logotipos, banners e badges permanentes não contêm contagens variáveis. Os cards localizados são um snapshot do catálogo: dois guias publicados, 32 módulos, 256 entradas curriculares e três idiomas disponíveis (en, pt-BR, es). Atualize a arte e o texto acessível quando os totais mudarem. Os badges Git e Python mantêm a arte original das releases e apontam à main localizada atual. Os seletores de idioma são cópias da release Python.
+Símbolos, logotipos, banners e badges permanentes não contêm contagens variáveis. Os cards localizados projetam os inventários do catálogo e os idiomas suportados. Regenere os cards e READMEs quando os totais mudarem. Os badges Git e Python mantêm a arte original das releases e apontam à main localizada atual. Os seletores de idioma são cópias da release Python.
 
-O SVG 1280 × 640 é a fonte do social preview. Faça upload manual do PNG correspondente nas configurações do GitHub; a presença do SVG não comprova a configuração. Confira renderização, contraste e mobile antes da release. Sincronização de badges entre repositórios e geração automática de cards ficam para a LH-03D.
+O SVG 1280 × 640 é a fonte do social preview. Faça upload manual do PNG correspondente nas configurações do GitHub; a presença do SVG não comprova a configuração. Confira renderização, contraste e mobile antes da release. Sincronização de badges entre repositórios permanece para LH-03D2.
 
 - [Símbolo](assets/learning-hub/logo-mark.svg)
 - [Banner](assets/learning-hub/banner.svg)
 - [Prévia social](assets/learning-hub/repository-preview.svg)
 - [Catálogo](../catalog/technologies.json)
+
+As projeções numéricas localizadas dos cards são geradas offline pelo catálogo. Use o gerador e confira drift; a baseline V1 aprovada permanece idêntica byte a byte. [LH-03D1B](card-generation.pt-BR.md).
