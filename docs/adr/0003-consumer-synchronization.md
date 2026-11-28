@@ -1,0 +1,7 @@
+# ADR 0003: Deterministic consumer synchronization
+
+[English](0003-consumer-synchronization.md) · [Português](0003-consumer-synchronization.pt-BR.md) · [Español](0003-consumer-synchronization.es.md)
+
+Decision: maintain the registry as the single source of guide metadata and approved SVG artwork. Pin the source snapshot by full registry commit and Git blob IDs for catalog and nine assets; verify bytes offline before planning. Git blob identities prove consistency with a separately reviewed source tree, not authenticity by themselves. The lock is deliberately reviewed and refreshed when the source changes; no floating main downloads. Each consumer uses its own checked-out main-derived branch and an explicit target adapter. Institutional links go to localized current registry main for navigation only, while source content and release references remain pinned. Preserve six existing study badges per consumer, add three institutional badges, and change only recognized marked blocks. The profile adapter inserts a link while preserving its authored table; changed guide inventory or release links require editorial adapter review. Alternatives rejected: live remote images, network-dependent CI, automatic multi-repo commits and whole-README replacement. No new guide adapters, deploy or paid infrastructure. Rollback by reviewed revert PR.
+
+[Specification](../synchronization.md) · [Lock](../../catalog/synchronization-lock.json)

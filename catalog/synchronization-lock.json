@@ -1,0 +1,17 @@
+{
+  "version": "1.0.0",
+  "source_repository": "RamonRDR/learning-hub",
+  "source_commit": "fcd310d4d721122fa417ba8f3505b516a83b3044",
+  "catalog_blob": "2d5f56ac4b681b06ea4926f4292d2ee2ccac8e63",
+  "assets": {
+    "badge-en.svg": "71f9275e7ab409693ff24376da4e4e91f6f04750",
+    "badge-es.svg": "0c2bcbb096f4d5a03d7289f5666aac829ba2fe70",
+    "badge-pt-br.svg": "1b5b9a01e211e0ea95b3c7fed7f7a53fe18659d4",
+    "study-git-en.svg": "c5827b705d4958b062801f32b6f23e9baf047328",
+    "study-git-es.svg": "c468216142cfb23309a688dfc720fef727aefb39",
+    "study-git-pt-br.svg": "473b516265df1311948b0aadd5cc5a41e21d0d2d",
+    "study-python-en.svg": "0bec7b58bc1a22f10c97f864e908df3beb5aa85f",
+    "study-python-es.svg": "7c006963fbdadb3efc47234116e0f47428c9d678",
+    "study-python-pt-br.svg": "a000d8543d96b651f6d973b2a2489dcfd1d607c8"
+  }
+}

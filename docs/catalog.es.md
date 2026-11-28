@@ -17,3 +17,5 @@ El orden de presentación sigue el array del catálogo, según la publicación i
 Regenera las proyecciones de README con `python scripts/generate_readmes.py --write`; comprueba con `python scripts/generate_readmes.py`. El orden del catálogo determina insignias y lista; el texto alternativo deriva de los totales. El SVG se genera mediante LH-03D1B. Solo se modifican bloques delimitados. Rutas confinadas; sin red ni escritura en otros repositorios.
 
 Las proyecciones numéricas localizadas de las tarjetas se generan offline desde el catálogo. Usa el generador y comprueba drift; la baseline V1 aprobada permanece idéntica byte a byte. [LH-03D1B](card-generation.es.md).
+
+La sincronización de consumidores utiliza el lock revisado; consulta [LH-03D2](synchronization.es.md).

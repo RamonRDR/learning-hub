@@ -1,0 +1,267 @@
+"""Offline, explicit one-consumer projection from a pinned registry snapshot."""
+import argparse
+import hashlib
+import html
+import os
+import posixpath
+import re
+import sys
+from xml.etree import ElementTree as ET
+from pathlib import Path
+
+if __package__:
+    from .catalog import ROOT, READMES, check_catalog, load
+    from .generate_readmes import block_range, confined
+    from .validate_branding import inspect_svg
+else:
+    from catalog import ROOT, READMES, check_catalog, load
+    from generate_readmes import block_range, confined
+    from validate_branding import inspect_svg
+
+SOURCE_REPO = "RamonRDR/learning-hub"
+LOCK = "catalog/synchronization-lock.json"
+ASSETS = "docs/assets/learning-hub"
+TARGETS = ("python-study-guide", "git-study-guide", "RamonRDR")
+PROFILE_READMES = {"en": "README.md", "pt-BR": "docs/README.pt-BR.md",
+                   "es": "docs/README.es.md"}
+RELATED = {"python-study-guide": "docs/specs/learning-hub-foundation",
+           "git-study-guide": "docs/specs/project-foundation"}
+START, END = "<!-- learning-hub:start -->", "<!-- learning-hub:end -->"
+LABELS = {
+    "en": ("Explore. Learn. Build.", "Explore Learning Hub", "Study",
+           "Current guide", "Related learning topics: ", " and "),
+    "pt-BR": ("Explore. Aprenda. Construa.", "Explore o Learning Hub", "Estude",
+              "Guia atual", "Temas de estudo relacionados: ", " e "),
+    "es": ("Explora. Aprende. Construye.", "Explora Learning Hub", "Estudia",
+           "Guía actual", "Temas de estudio relacionados: ", " y "),
+}
+NAMES = {"python": "Python", "git": "Git"}
+SHA = re.compile(r"[0-9a-f]{40}")
+
+
+def blob_id(data):
+    """Git blob identity; not an authenticity or signature assertion."""
+    return hashlib.sha1(f"blob {len(data)}\0".encode() + data).hexdigest()
+
+
+def verify_source(root=ROOT):
+    root = root.resolve()
+    lock = load(confined(root, LOCK))
+    if (type(lock) is not dict
+            or set(lock) != {"version", "source_repository", "source_commit", "catalog_blob", "assets"}
+            or lock["version"] != "1.0.0" or lock["source_repository"] != SOURCE_REPO
+            or not isinstance(lock["source_commit"], str) or not SHA.fullmatch(lock["source_commit"])):
+        raise ValueError("invalid synchronization lock")
+    catalog_path = confined(root, "catalog/technologies.json")
+    if blob_id(catalog_path.read_bytes()) != lock["catalog_blob"]:
+        raise ValueError("catalog snapshot drift")
+    data = load(catalog_path)
+    if check_catalog(data, load(confined(root, "schemas/technology-catalog.schema.json"))):
+        raise ValueError("invalid catalog")
+    # V1 consumers have exactly two known adapters; additions require adapter review.
+    if [g["adapter"] for g in data["guides"]] != ["python", "git"]:
+        raise ValueError("unsupported publication order or adapter inventory")
+    names = {f"{prefix}-{locale.lower()}.svg" for locale in READMES
+             for prefix in ("badge", *(f"study-{g['adapter']}" for g in data["guides"]))}
+    if type(lock["assets"]) is not dict or set(lock["assets"]) != names:
+        raise ValueError("asset lock inventory mismatch")
+    assets = {}
+    for name in sorted(names):
+        raw = confined(root, f"{ASSETS}/{name}").read_bytes()
+        if blob_id(raw) != lock["assets"][name]:
+            raise ValueError("asset snapshot drift")
+        inspect_svg(raw.decode("utf-8"), (207, 34), study_badge=name.startswith("study-"))
+        assets[name] = raw
+    return data, lock, assets
+
+
+def target_path(root, relative, allow_missing=False):
+    """Only fixed adapter paths; reject symlinks, hard links and missing parents."""
+    p = root / relative
+    if not p.resolve().is_relative_to(root) or any(
+            x.is_symlink() for x in (p, *p.parents) if x.is_relative_to(root)):
+        raise ValueError("unsafe target path")
+    if not p.parent.is_dir():
+        raise ValueError("missing target directory")
+    if p.exists():
+        if not p.is_file() or p.stat().st_nlink != 1:
+            raise ValueError("unsafe target file")
+    elif not allow_missing:
+        raise ValueError("missing target file")
+    return p
+
+
+def local_ref(readme, path):
+    return posixpath.relpath(path, posixpath.dirname(readme) or ".")
+
+
+def image_link(href, src, alt, title=None):
+    a = f' title="{html.escape(title, quote=True)}"' if title else ""
+    return (f'<a href="{html.escape(href, quote=True)}"{a}>'
+            f'<img src="{html.escape(src, quote=True)}" alt="{html.escape(alt, quote=True)}" '
+            'width="207" height="34" /></a>')
+
+
+def guide_url(guide, locale):
+    return f"https://github.com/{guide['repository']}/blob/{guide['navigation']['branch']}/{guide['navigation']['readme'][locale]}"
+
+
+def hub_badge(readme, asset_dir, locale):
+    url = f"https://github.com/{SOURCE_REPO}/blob/main/{READMES[locale]}"
+    src = local_ref(readme, f"{asset_dir}/badge-{locale.lower()}.svg")
+    return '<p align="center">' + image_link(url, src, LABELS[locale][1]) + "</p>"
+
+
+def related_path(target, locale):
+    suffix = "" if locale == "en" else "." + locale
+    return f"{RELATED[target]}/related-guides{suffix}.md"
+
+
+def guide_block(data, target, readme, locale, legacy=False):
+    slogan, _, study, current, related, join = LABELS[locale]
+    guides = data["guides"]
+    own = next(g for g in guides if g["guide_id"] == target)
+    own_name = NAMES[own["adapter"]]
+    # Only Git's legacy projection places the current guide first.
+    ordered = list(reversed(guides)) if legacy and target == "git-study-guide" else guides
+    lines = [START, '<p align="center"><strong>Ramon Rodriguez Learning Hub</strong>'
+             f'<br/><sub>{slogan}</sub></p>']
+    if not legacy:
+        lines.append(hub_badge(readme, ASSETS, locale))
+    lines.append('<p align="center">')
+    for g in ordered:
+        adapter = g["adapter"]
+        is_own = g["guide_id"] == target
+        name = NAMES[adapter]
+        alt = f"{study} {name}"
+        title = None
+        if is_own and (not legacy or target == "python-study-guide"):
+            title = current
+            alt += f" ({current})"
+        href = posixpath.basename(readme) if is_own else guide_url(g, locale)
+        # Keep the existing Git localized asset-path spelling, equivalent to ../assets.
+        prefix = "../../" if target == "git-study-guide" and locale != "en" else ""
+        asset = f"{ASSETS}/study-{adapter}-{locale.lower()}.svg"
+        src = prefix + asset if prefix else local_ref(readme, asset)
+        lines.append("  " + image_link(href, src, alt, title))
+    lines.append(f"  <br/><sub>{current}: {own_name}</sub>")
+    lines.append("</p>")
+    # Preserve the independently authored related-topics link and its existing label.
+    topic_order = [own_name, next(NAMES[g["adapter"]] for g in guides if g is not own)]
+    # English and Spanish Git legacy wording is intentionally retained.
+    lines.append(f'<p align="center"><a href="{local_ref(readme, related_path(target, locale))}">'
+                 f'{related}{join.join(topic_order)}</a></p>')
+    lines.append(END)
+    return "\n".join(lines)
+
+
+def profile_block(body, data, readme, locale):
+    """Preserve authored profile table verbatim; verify catalog links/order/tags."""
+    slogan = f'<p align="center"><strong>{LABELS[locale][0]}</strong></p>'
+    badge = hub_badge(readme, "assets/learning-hub", locale)
+    if body.count(slogan) != 1 or body.count(badge) > 1:
+        raise ValueError("unexpected profile heading or duplicate badge")
+    # Only the supported original or already-generated badge line is accepted.
+    if body.count(badge) == 1:
+        if slogan + "\n" + badge not in body:
+            raise ValueError("unexpected profile badge position")
+        original = body.replace(slogan + "\n" + badge, slogan, 1)
+    else:
+        original = body
+    if re.search(r'badge-(?:en|pt-br|es)\.svg|github\.com/RamonRDR/learning-hub(?:/|")', original):
+        raise ValueError("unexpected registry link in profile block")
+    if original.count("<table>") != 1 or original.count("</table>") != 1:
+        raise ValueError("unexpected profile table")
+    table = original.split("<table>", 1)[1].split("</table>", 1)[0]
+    if table.count('<td width="50%" valign="top">') != len(data["guides"]):
+        raise ValueError("profile adapter requires editorial review")
+    positions = []
+    for g in data["guides"]:
+        dest = guide_url(g, locale)
+        heading = f'<h3><a href="{dest}">{html.escape(g["title"])}</a></h3>'
+        source = local_ref(readme, f"assets/learning-hub/study-{g['adapter']}-{locale.lower()}.svg")
+        link = image_link(dest, source, f"{LABELS[locale][2]} {NAMES[g['adapter']]}")
+        release = f'https://github.com/{g["repository"]}/releases/tag/{g["release"]["tag"]}'
+        if table.count(heading) != 1 or table.count(link) != 1 or table.count(f'href="{release}"') != 1:
+            raise ValueError("profile catalog mismatch; requires editorial review")
+        positions.append(table.index(heading))
+    if positions != sorted(positions):
+        raise ValueError("profile publication order mismatch")
+    return original.replace(slogan, slogan + "\n" + badge, 1)
+
+
+def plan(target, target_root, source_root=ROOT):
+    if target not in TARGETS:
+        raise ValueError("unsupported target")
+    # Resolve explicitly supplied checkout roots. The registry must never be a target.
+    source_root = source_root.resolve()
+    root = target_root.resolve()
+    if (not root.is_dir() or root == source_root or root.is_relative_to(source_root)
+            or source_root.is_relative_to(root)):
+        raise ValueError("target must be a separate existing checkout")
+    data, _, assets = verify_source(source_root)
+    profile = target == "RamonRDR"
+    readmes = PROFILE_READMES if profile else next(
+        g["navigation"]["readme"] for g in data["guides"] if g["guide_id"] == target)
+    asset_dir = "assets/learning-hub" if profile else ASSETS
+    outputs = {}
+    # All six existing study badge copies must agree with the pinned source.
+    # Institutional badges may be new, but divergent existing artwork requires review.
+    for name, raw in assets.items():
+        institutional = name.startswith("badge-")
+        path = target_path(root, f"{asset_dir}/{name}", allow_missing=institutional)
+        old = path.read_bytes() if path.exists() else None
+        if old is not None and old != raw:
+            raise ValueError("consumer asset differs from pinned source")
+        if institutional:
+            outputs[path] = (old, raw)
+    for locale, readme in readmes.items():
+        path = target_path(root, readme)
+        old = path.read_bytes()
+        body = old.decode("utf-8")
+        start, finish = block_range(body, START, END)
+        block = body[start:finish]
+        if profile:
+            projected = profile_block(block, data, readme, locale)
+        else:
+            target_path(root, related_path(target, locale))
+            projected = guide_block(data, target, readme, locale)
+            legacy = guide_block(data, target, readme, locale, legacy=True)
+            if block not in (legacy, projected):
+                raise ValueError("unrecognized guide block; review before rewriting")
+        outputs[path] = (old, (body[:start] + projected + body[finish:]).encode("utf-8"))
+    return outputs
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--target", choices=TARGETS)
+    parser.add_argument("--root", type=Path, help="separate trusted consumer checkout")
+    parser.add_argument("--write", action="store_true", help="write only planned consumer paths")
+    args = parser.parse_args()
+    if bool(args.target) != bool(args.root) or (args.write and not args.target):
+        parser.error("--target and --root are required together; --write requires both")
+    try:
+        if not args.target:
+            _, lock, assets = verify_source()
+            print(f"Synchronization source: PASS ({len(assets)} locked assets; {lock['source_commit']})")
+            return 0
+        outputs = plan(args.target, args.root)
+        changes = [p for p, (old, new) in outputs.items() if old != new]
+        for path in changes:
+            print(f"Projection differs: {path.relative_to(args.root.resolve()).as_posix()}")
+        if changes and not args.write:
+            return 1
+        if args.write:
+            for path in changes:
+                path.write_bytes(outputs[path][1])
+        print("Consumer projections: PASS")
+        return 0
+    except (OSError, UnicodeError, ValueError, KeyError, TypeError, AttributeError,
+            StopIteration, re.error, ET.ParseError):
+        print("Synchronization failed (details withheld; inspect source/target compatibility)")
+        return 1
+
+
+if __name__ == "__main__":
+    sys.exit(main())
