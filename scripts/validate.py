@@ -12,6 +12,8 @@ GROUPS = [
     ("docs/catalog.md", "docs/catalog.pt-BR.md", "docs/catalog.es.md"),
     ("docs/branding.md", "docs/branding.pt-BR.md", "docs/branding.es.md"),
     ("docs/adr/0002-deterministic-cards.md", "docs/adr/0002-deterministic-cards.pt-BR.md", "docs/adr/0002-deterministic-cards.es.md"),
+    ("docs/adr/0003-consumer-synchronization.md", "docs/adr/0003-consumer-synchronization.pt-BR.md", "docs/adr/0003-consumer-synchronization.es.md"),
+    ("docs/synchronization.md", "docs/synchronization.pt-BR.md", "docs/synchronization.es.md"),
     ("docs/card-generation.md", "docs/card-generation.pt-BR.md", "docs/card-generation.es.md"),
     ("docs/practice-policy.md", "docs/practice-policy.pt-BR.md", "docs/practice-policy.es.md"),
 ]

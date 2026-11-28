@@ -40,3 +40,5 @@ jobs:
         run: python scripts/generate_readmes.py
       - name: Check generated card projections
         run: python scripts/generate_cards.py
+      - name: Check synchronization source lock
+        run: python scripts/synchronize_consumers.py

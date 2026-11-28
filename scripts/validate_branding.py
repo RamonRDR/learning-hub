@@ -33,7 +33,7 @@ for locale in LABELS:
     DIMENSIONS[f"learning-hub-card-{locale}.svg"] = (640, 400)
 
 
-def inspect_svg(raw, dimensions):
+def inspect_svg(raw, dimensions, *, study_badge=False):
     if re.search(r"<!DOCTYPE|<!ENTITY|<\?", raw, re.I):
         raise ValueError("unsafe XML")
     root = ET.fromstring(raw)
@@ -41,7 +41,13 @@ def inspect_svg(raw, dimensions):
     if root.tag != NS + "svg" or root.get("width") != str(w) or root.get("height") != str(h) or root.get("viewBox") != f"0 0 {w} {h}":
         raise ValueError("wrong dimensions")
     for e in root.iter():
-        if e.tag not in {NS + t for t in TAGS} or set(e.attrib) - ATTRS:
+        allowed_tags = TAGS | ({"text"} if study_badge else set())
+        allowed_attrs = ATTRS
+        if study_badge and e.tag == NS + "text":
+            allowed_attrs = ATTRS | {"text-anchor", "font-family", "font-size", "font-weight"}
+        elif study_badge and e.tag == NS + "g":
+            allowed_attrs = ATTRS | {"aria-label"}
+        if e.tag not in {NS + t for t in allowed_tags} or set(e.attrib) - allowed_attrs:
             raise ValueError("unsupported SVG element or attribute")
         if any(re.search(r"url\s*\(|javascript:|https?://|data:", v, re.I) for v in e.attrib.values()):
             raise ValueError("external or active reference")
