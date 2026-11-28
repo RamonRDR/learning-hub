@@ -11,3 +11,5 @@ Os inventários foram verificados nos manifests fixados, índices/registros de a
 Execute `python scripts/catalog.py` e `python -m unittest discover -s tests -v`. A validação offline verifica JSON estrito, palavras-chave estruturais restritas do schema em uso, semântica dos metadados e projeção exata dos READMEs. Não comprova publicação remota, existência das fontes, validade integral do conteúdo, segurança abrangente ou qualidade de tradução.
 
 [JSON](../catalog/technologies.json) · [Schema](../schemas/technology-catalog.schema.json)
+
+A ordem de apresentação segue o array do catálogo, na sequência de publicação inicial, e não a ordem alfabética dos IDs. Python precede Git. Acrescente cada novo guia publicado ao final; novas releases de guias existentes mantêm suas posições. Listas e badges dos READMEs devem seguir essa ordem.

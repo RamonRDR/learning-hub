@@ -10,6 +10,7 @@ GROUPS = [
     ("docs/adr/0001-central-registry.md", "docs/adr/0001-central-registry.pt-BR.md", "docs/adr/0001-central-registry.es.md"),
     ("CONTRIBUTING.md", "CONTRIBUTING.pt-BR.md", "CONTRIBUTING.es.md"),
     ("docs/catalog.md", "docs/catalog.pt-BR.md", "docs/catalog.es.md"),
+    ("docs/branding.md", "docs/branding.pt-BR.md", "docs/branding.es.md"),
 ]
 LINK = re.compile(r"!?\[[^\]\n]+\]\(([^)\s]+)\)")
 PRINCIPLE = re.compile(r"^## (\d{2})\. ", re.M)
@@ -55,7 +56,8 @@ def validate(root):
         except (OSError, UnicodeError):
             errors.append(f"{name}: unreadable UTF-8")
             continue
-        if not body.startswith("# ") or not body.strip():
+        centered_title = name in GROUPS[0] and body.startswith('<div align="center">\n\n<h1 align="center">Ramon Rodriguez Learning Hub</h1>\n')
+        if not (body.startswith("# ") or centered_title) or not body.strip():
             errors.append(f"{name}: missing title")
         if SECRET.search(body):
             errors.append(f"{name}: suspected secret (value withheld)")

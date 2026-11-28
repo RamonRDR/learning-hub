@@ -8,73 +8,6 @@
   ],
   "guides": [
     {
-      "guide_id": "git-study-guide",
-      "adapter": "git",
-      "title": "Git Study Guide",
-      "description": {
-        "en": "Version control, collaboration, command reference and professional workflows.",
-        "pt-BR": "Controle de versão, colaboração, referência de comandos e fluxos profissionais.",
-        "es": "Control de versiones, colaboración, referencia de comandos y flujos profesionales."
-      },
-      "release": {
-        "tag": "v1.0.0",
-        "commit": "706105ee5ef51befd2282a143e7deafd256c61a8"
-      },
-      "consumer_lock": {
-        "guide_id": "git-study-guide",
-        "revision": "03c30438a5490d6c8f9b22dbf457a644658e042f",
-        "manifest_version": "1.0.0",
-        "assessment_version": 1,
-        "command_catalog_version": 1
-      },
-      "inventory": {
-        "modules": 18,
-        "entries": 141,
-        "kinds": {
-          "lesson": 115,
-          "reference": 14,
-          "project": 8,
-          "assessment": 4
-        },
-        "quizzes": 36,
-        "exercises": 12,
-        "exercise_kind": "challenge",
-        "interviews": 24,
-        "mocks": 3,
-        "commands": 120,
-        "command_categories": 14
-      },
-      "repository": "RamonRDR/git-study-guide",
-      "status": "published",
-      "license": "MIT",
-      "navigation": {
-        "branch": "main",
-        "readme": {
-          "en": "README.md",
-          "pt-BR": "docs/localized/README.pt-BR.md",
-          "es": "docs/localized/README.es.md"
-        }
-      },
-      "content": {
-        "manifest": "curriculum/manifest.json",
-        "tree": "281efc5a6e2d186bea0fa11ffa07fa3aa56d46ff",
-        "manifest_blob": "1e59cc209252333859eed619e2ec929650faf8d3"
-      },
-      "documentation": {
-        "handoff": {
-          "en": "docs/specs/project-foundation/handoff.md",
-          "pt-BR": "docs/specs/project-foundation/handoff.pt-BR.md",
-          "es": "docs/specs/project-foundation/handoff.es.md"
-        },
-        "integration_contract": {
-          "en": "docs/specs/project-foundation/integration-contract.md",
-          "pt-BR": "docs/specs/project-foundation/integration-contract.pt-BR.md",
-          "es": "docs/specs/project-foundation/integration-contract.es.md"
-        },
-        "reference_validator": "scripts/learning_hub_consumer.py"
-      }
-    },
-    {
       "guide_id": "python-study-guide",
       "adapter": "python",
       "title": "Python Study Guide",
@@ -139,6 +72,73 @@
           "es": "docs/specs/learning-hub-foundation/integration-contract.es.md"
         },
         "reference_validator": "scripts/curriculum_consumer.py"
+      }
+    },
+    {
+      "guide_id": "git-study-guide",
+      "adapter": "git",
+      "title": "Git Study Guide",
+      "description": {
+        "en": "Version control, collaboration, command reference and professional workflows.",
+        "pt-BR": "Controle de versão, colaboração, referência de comandos e fluxos profissionais.",
+        "es": "Control de versiones, colaboración, referencia de comandos y flujos profesionales."
+      },
+      "release": {
+        "tag": "v1.0.0",
+        "commit": "706105ee5ef51befd2282a143e7deafd256c61a8"
+      },
+      "consumer_lock": {
+        "guide_id": "git-study-guide",
+        "revision": "03c30438a5490d6c8f9b22dbf457a644658e042f",
+        "manifest_version": "1.0.0",
+        "assessment_version": 1,
+        "command_catalog_version": 1
+      },
+      "inventory": {
+        "modules": 18,
+        "entries": 141,
+        "kinds": {
+          "lesson": 115,
+          "reference": 14,
+          "project": 8,
+          "assessment": 4
+        },
+        "quizzes": 36,
+        "exercises": 12,
+        "exercise_kind": "challenge",
+        "interviews": 24,
+        "mocks": 3,
+        "commands": 120,
+        "command_categories": 14
+      },
+      "repository": "RamonRDR/git-study-guide",
+      "status": "published",
+      "license": "MIT",
+      "navigation": {
+        "branch": "main",
+        "readme": {
+          "en": "README.md",
+          "pt-BR": "docs/localized/README.pt-BR.md",
+          "es": "docs/localized/README.es.md"
+        }
+      },
+      "content": {
+        "manifest": "curriculum/manifest.json",
+        "tree": "281efc5a6e2d186bea0fa11ffa07fa3aa56d46ff",
+        "manifest_blob": "1e59cc209252333859eed619e2ec929650faf8d3"
+      },
+      "documentation": {
+        "handoff": {
+          "en": "docs/specs/project-foundation/handoff.md",
+          "pt-BR": "docs/specs/project-foundation/handoff.pt-BR.md",
+          "es": "docs/specs/project-foundation/handoff.es.md"
+        },
+        "integration_contract": {
+          "en": "docs/specs/project-foundation/integration-contract.md",
+          "pt-BR": "docs/specs/project-foundation/integration-contract.pt-BR.md",
+          "es": "docs/specs/project-foundation/integration-contract.es.md"
+        },
+        "reference_validator": "scripts/learning_hub_consumer.py"
       }
     }
   ]
