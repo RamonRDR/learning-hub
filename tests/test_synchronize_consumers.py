@@ -47,6 +47,18 @@ class SynchronizationTests(unittest.TestCase):
             shutil.copytree(ROOT / directory, root / directory)
         return root
 
+    def test_study_badge_policy_is_narrow(self):
+        from scripts.validate_branding import inspect_svg
+        raw = self.assets["study-python-en.svg"].decode()
+        with self.assertRaises(ValueError):
+            inspect_svg(raw, (207, 34))
+        inspect_svg(raw, (207, 34), study_badge=True)
+        for bad in (raw.replace("<text ", '<text onload="x" '),
+                    raw.replace("Arial,Helvetica,sans-serif", "url(https://example.com)"),
+                    raw.replace("</svg>", "<script/></svg>")):
+            with self.assertRaises(ValueError):
+                inspect_svg(bad, (207, 34), study_badge=True)
+
     def test_source_lock(self):
         self.assertEqual(len(self.assets), 9)
         self.assertEqual(len(self.lock["source_commit"]), 40)

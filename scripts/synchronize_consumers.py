@@ -6,6 +6,7 @@ import os
 import posixpath
 import re
 import sys
+from xml.etree import ElementTree as ET
 from pathlib import Path
 
 if __package__:
@@ -69,7 +70,7 @@ def verify_source(root=ROOT):
         raw = confined(root, f"{ASSETS}/{name}").read_bytes()
         if blob_id(raw) != lock["assets"][name]:
             raise ValueError("asset snapshot drift")
-        inspect_svg(raw.decode("utf-8"), (207, 34))
+        inspect_svg(raw.decode("utf-8"), (207, 34), study_badge=name.startswith("study-"))
         assets[name] = raw
     return data, lock, assets
 
@@ -138,7 +139,10 @@ def guide_block(data, target, readme, locale, legacy=False):
             title = current
             alt += f" ({current})"
         href = posixpath.basename(readme) if is_own else guide_url(g, locale)
-        src = local_ref(readme, f"{ASSETS}/study-{adapter}-{locale.lower()}.svg")
+        # Keep the existing Git localized asset-path spelling, equivalent to ../assets.
+        prefix = "../../" if target == "git-study-guide" and locale != "en" else ""
+        asset = f"{ASSETS}/study-{adapter}-{locale.lower()}.svg"
+        src = prefix + asset if prefix else local_ref(readme, asset)
         lines.append("  " + image_link(href, src, alt, title))
     lines.append(f"  <br/><sub>{current}: {own_name}</sub>")
     lines.append("</p>")
@@ -254,7 +258,7 @@ def main():
         print("Consumer projections: PASS")
         return 0
     except (OSError, UnicodeError, ValueError, KeyError, TypeError, AttributeError,
-            StopIteration, re.error):
+            StopIteration, re.error, ET.ParseError):
         print("Synchronization failed (details withheld; inspect source/target compatibility)")
         return 1
 
