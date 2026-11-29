@@ -137,12 +137,24 @@ def png_dimensions(path):
     return list(struct.unpack(">II", data[16:24]))
 
 
+def automated_status(checks):
+    return "pass" if checks.get("keyboard_focus") is True and all(checks.values()) else "fail"
+
+
+def blocked_result(s, reason):
+    return {"id": s["id"], "url": s["url"], "expected_sha": s["sha"], "language": s["language"],
+            "device": s["device"], "requested_theme": s["theme"], "viewport": VIEWPORTS[s["device"]],
+            "utc": utc(), "status": "blocked", "visual_acceptance": "pending", "checks": {},
+            "block_reason": reason, "attempted": False}
+
+
 def capture(browser, s, output, link_cache):
     viewport = VIEWPORTS[s["device"]]
     mobile = s["device"] == "mobile"
     result = {"id": s["id"], "url": s["url"], "expected_sha": s["sha"], "language": s["language"],
               "device": s["device"], "requested_theme": s["theme"], "viewport": viewport,
               "utc": utc(), "status": "blocked", "visual_acceptance": "pending", "checks": {}}
+    result["attempted"] = True
     checks = result["checks"]
     blocked = set()
     ctx = browser.new_context(viewport=viewport, screen=viewport, device_scale_factor=1, is_mobile=mobile,
@@ -250,7 +262,8 @@ def capture(browser, s, output, link_cache):
         # Check one real tab focus traversal; not a complete keyboard/a11y audit.
         page.keyboard.press("Tab")
         result["keyboard_focus"] = bool(page.evaluate("() => document.activeElement && document.activeElement !== document.body"))
-        result["status"] = "pass" if all(checks.values()) else "fail"
+        checks["keyboard_focus"] = result["keyboard_focus"]
+        result["status"] = automated_status(checks)
     except Exception as exc:
         # Do not dump arbitrary page content, URLs, headers or exception strings to CI.
         result["error_type"] = type(exc).__name__
@@ -258,6 +271,87 @@ def capture(browser, s, output, link_cache):
         result["blocked_resource_hosts"] = sorted(blocked)
         ctx.close()
     return result
+
+
+def lookup_baseline():
+    try:
+        refs = main_refs()
+    except (OSError, RuntimeError, subprocess.SubprocessError) as exc:
+        return None, {"status": "unavailable", "error_type": type(exc).__name__}
+    return refs, {"status": "verified" if refs == BASELINE else "drift"}
+
+
+def apply_final_baseline(results, before, after, outcome):
+    if before != BASELINE or after != BASELINE or outcome["status"] != "verified":
+        for result in results:
+            result["status"] = "blocked"
+            result["baseline_verification"] = outcome["status"]
+            if result.get("attempted"):
+                result["block_reason"] = "final_baseline_" + outcome["status"]
+    return results
+
+
+def sandbox_preflight(browser):
+    ctx = browser.new_context(service_workers="block", offline=True)
+    try:
+        page = ctx.new_page()
+        page.set_content("<button>Sandbox probe</button>")
+        if page.locator("button").inner_text() != "Sandbox probe":
+            raise RuntimeError("Sandbox renderer probe failed")
+    finally:
+        ctx.close()
+
+
+def run_pilot(pilot, output):
+    before, before_outcome = lookup_baseline()
+    results = [blocked_result(item, "baseline_before_" + before_outcome["status"]) for item in pilot]
+    version = None
+    preflight = {"status": "not_run"}
+    dependency_version = None
+    if before_outcome["status"] == "verified":
+        results = [blocked_result(item, "browser_preflight_failed") for item in pilot]
+        try:
+            from playwright.sync_api import sync_playwright
+            dependency_version = importlib.metadata.version("playwright")
+            with sync_playwright() as pw:
+                options = {"headless": True, "chromium_sandbox": True}
+                if os.getenv("GITHUB_ACTIONS") == "true":
+                    executable = "/opt/lh-visual-qa/chrome-headless-shell-linux64/chrome-headless-shell"
+                    if not Path(executable).is_file():
+                        raise RuntimeError("Scoped browser executable unavailable")
+                    options["executable_path"] = executable
+                browser = pw.chromium.launch(**options)
+                try:
+                    version = browser.version
+                    sandbox_preflight(browser)
+                    preflight = {"status": "passed", "chromium_sandbox": True}
+                    cache = {}
+                    for index, item in enumerate(pilot):
+                        try:
+                            results[index] = capture(browser, item, output, cache)
+                        except Exception as exc:
+                            results[index] = blocked_result(item, "capture_infrastructure_failure")
+                            results[index]["attempted"] = True
+                            results[index]["error_type"] = type(exc).__name__
+                finally:
+                    browser.close()
+        except Exception as exc:
+            if preflight["status"] != "passed":
+                preflight = {"status": "failed", "error_type": type(exc).__name__, "chromium_sandbox": True}
+            else:
+                preflight["cleanup_error_type"] = type(exc).__name__
+                for result in results:
+                    result["status"] = "blocked"
+                    result["block_reason"] = "browser_cleanup_failure"
+    after, after_outcome = lookup_baseline()
+    apply_final_baseline(results, before, after, after_outcome)
+    return {"schema_version": 1, "mode": "pilot", "run_id": os.getenv("GITHUB_RUN_ID", "local"),
+            "head": os.getenv("VISUAL_QA_HEAD", "local"), "utc": utc(),
+            "playwright": dependency_version, "browser": version, "preflight": preflight,
+            "baseline_before": before, "baseline_after": after,
+            "baseline_before_outcome": before_outcome, "baseline_after_outcome": after_outcome,
+            "results": results, "visual_acceptance": "pending",
+            "upload_status": "blocked_pending_free_storage_verification"}
 
 
 def main():
@@ -269,29 +363,9 @@ def main():
         raise SystemExit("Output must be a fresh directory")
     matrix = json.loads((ROOT / "qa/visual/matrix.json").read_text(encoding="utf-8"))
     pilot = select_pilot(matrix)
-    before = main_refs()
-    if before != BASELINE:
-        raise SystemExit("Baseline drift before capture; no scenarios executed")
     output.mkdir(parents=True)
-    from playwright.sync_api import sync_playwright
-    with sync_playwright() as pw:
-        browser = pw.chromium.launch(headless=True, chromium_sandbox=True)
-        version = browser.version
-        cache = {}
-        try:
-            results = [capture(browser, item, output, cache) for item in pilot]
-        finally:
-            browser.close()
-    after = main_refs()
-    if before != after:
-        for r in results:
-            r["status"] = "blocked"
-            r["baseline_drift"] = True
-    report = {"schema_version": 1, "mode": "pilot", "run_id": os.getenv("GITHUB_RUN_ID", "local"),
-              "head": os.getenv("VISUAL_QA_HEAD", "local"), "utc": utc(),
-              "playwright": importlib.metadata.version("playwright"), "browser": version,
-              "baseline_before": before, "baseline_after": after, "results": results,
-              "visual_acceptance": "pending", "upload_status": "blocked_pending_free_storage_verification"}
+    report = run_pilot(pilot, output)
+    results = report["results"]
     (output / "manifest.json").write_text(json.dumps(report, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     summary = "# Visual QA capture pilot\n\nVisual acceptance: PENDING; artifact upload: BLOCKED (free storage unverified).\n\n"
     summary += "\n".join(f'- {r["id"]}: {r["status"]}' for r in results) + "\n"
@@ -302,7 +376,7 @@ def main():
     if os.getenv("GITHUB_STEP_SUMMARY"):
         with open(os.environ["GITHUB_STEP_SUMMARY"], "a", encoding="utf-8") as stream:
             stream.write(summary)
-    return int(any(r["status"] != "pass" for r in results) or after != BASELINE)
+    return int(any(r["status"] != "pass" for r in results) or report["baseline_after"] != BASELINE)
 
 
 if __name__ == "__main__":

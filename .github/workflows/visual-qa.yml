@@ -23,7 +23,7 @@ jobs:
   pilot:
     if: github.event.pull_request.head.repo.full_name == github.repository && github.event.pull_request.head.ref == 'test/lh-03d3c-visual-qa-pilot' && github.event.pull_request.user.login == 'RamonRDR'
     name: Visual QA capture (4 scenarios; upload gated)
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-26.04
     timeout-minutes: 15
     steps:
       - name: Checkout exact candidate
@@ -44,10 +44,31 @@ jobs:
           python -m pip install --only-binary=:all: --no-deps -r qa/visual/requirements.lock
           python -m pip check
           python -m playwright install --with-deps chromium
+      - name: Prepare scoped Chromium user namespace profile
+        run: |
+          set -euo pipefail
+          source_dir="$HOME/.cache/ms-playwright/chromium_headless_shell-1255/chrome-headless-shell-linux64"
+          target_dir=/opt/lh-visual-qa/chrome-headless-shell-linux64
+          test -x "$source_dir/chrome-headless-shell"
+          sudo install -d -o root -g root -m 0755 /opt/lh-visual-qa
+          sudo cp -a -- "$source_dir" "$target_dir"
+          sudo chown -R root:root "$target_dir"
+          sudo chmod -R go-w "$target_dir"
+          printf '%s\n' 'abi <abi/4.0>,' 'include <tunables/global>' 'profile lh-visual-qa /opt/lh-visual-qa/chrome-headless-shell-linux64/chrome-headless-shell flags=(unconfined) {' '  userns,' '}' | sudo tee /etc/apparmor.d/lh-visual-qa >/dev/null
+          sudo apparmor_parser -r /etc/apparmor.d/lh-visual-qa
+          test "$(stat -c %U "$target_dir/chrome-headless-shell")" = root
       - name: Capture four real scenarios
         env:
           VISUAL_QA_HEAD: ${{ github.event.pull_request.head.sha }}
         run: python scripts/run_visual_qa.py --output "$RUNNER_TEMP/visual-qa-evidence"
+      - name: Remove scoped profile from ephemeral runner
+        if: always()
+        run: |
+          if test -f /etc/apparmor.d/lh-visual-qa; then
+            sudo apparmor_parser -R /etc/apparmor.d/lh-visual-qa
+            sudo rm -- /etc/apparmor.d/lh-visual-qa
+          fi
+          sudo rm -rf -- /opt/lh-visual-qa
       - name: Storage gate (no upload)
         if: always()
         run: |

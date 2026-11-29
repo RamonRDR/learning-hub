@@ -3,6 +3,9 @@ import copy
 import json
 import tempfile
 import unittest
+import subprocess
+from unittest.mock import patch
+from scripts import run_visual_qa as qa
 from pathlib import Path
 from scripts.run_visual_qa import validate_matrix, select_pilot, permitted_request, pack_evidence, evaluate_layout, ROOT
 
@@ -66,3 +69,58 @@ class VisualQAContractTests(unittest.TestCase):
             except OSError:
                 self.skipTest("symlink unavailable on this host")
             with self.assertRaises(ValueError): pack_evidence(root, 10000)
+
+    def test_keyboard_focus_is_mandatory(self):
+        self.assertEqual(qa.automated_status({"capture": True, "keyboard_focus": False}), "fail")
+        self.assertEqual(qa.automated_status({"capture": True}), "fail")
+        self.assertEqual(qa.automated_status({"capture": True, "keyboard_focus": True}), "pass")
+
+    def test_final_lookup_failure_preserves_blocked_evidence(self):
+        for error in (subprocess.TimeoutExpired("git", 20), subprocess.CalledProcessError(1, "git"), RuntimeError("bad ref")):
+            with self.subTest(error=type(error).__name__), tempfile.TemporaryDirectory() as tmp:
+                root = Path(tmp)
+                shot = root / "shot.png"
+                shot.write_bytes(b"existing screenshot bytes")
+                results = [qa.blocked_result(s, "capture_incomplete") for s in select_pilot(self.matrix)]
+                for result in results:
+                    result.update(status="pass", attempted=True, screenshots={"full": {"path": "shot.png"}})
+                with patch.object(qa, "main_refs", side_effect=error):
+                    after, outcome = qa.lookup_baseline()
+                qa.apply_final_baseline(results, qa.BASELINE, after, outcome)
+                self.assertIsNone(after)
+                self.assertEqual(outcome["status"], "unavailable")
+                self.assertEqual([r["status"] for r in results], ["blocked"] * 4)
+                self.assertTrue(all(r["attempted"] and "screenshots" in r for r in results))
+                (root / "manifest.json").write_text(json.dumps({"results": results, "baseline_after": after}), encoding="utf-8")
+                hashes = pack_evidence(root, 100000)
+                self.assertIn("shot.png", hashes)
+                self.assertIn("manifest.json", hashes)
+
+    def test_initial_baseline_failure_records_four_unattempted_cases(self):
+        with tempfile.TemporaryDirectory() as tmp, patch.object(qa, "main_refs", side_effect=RuntimeError("unavailable")):
+            report = qa.run_pilot(select_pilot(self.matrix), Path(tmp))
+        self.assertEqual(report["preflight"]["status"], "not_run")
+        self.assertIsNone(report["baseline_before"])
+        self.assertEqual(len(report["results"]), 4)
+        self.assertTrue(all(r["status"] == "blocked" and not r["attempted"] for r in report["results"]))
+
+    def test_final_drift_blocks_even_successful_capture(self):
+        results = [{"status": "pass", "attempted": True, "screenshots": {"full": "retained"}}]
+        qa.apply_final_baseline(results, qa.BASELINE, {}, {"status": "drift"})
+        self.assertEqual(results[0]["status"], "blocked")
+        self.assertEqual(results[0]["screenshots"]["full"], "retained")
+
+    def test_browser_startup_failure_records_four_blocked_cases(self):
+        import sys
+        from types import ModuleType
+        from unittest.mock import MagicMock
+        api = ModuleType("playwright.sync_api")
+        api.sync_playwright = MagicMock()
+        pw = api.sync_playwright.return_value.__enter__.return_value
+        pw.chromium.launch.side_effect = RuntimeError("no sandbox")
+        with tempfile.TemporaryDirectory() as tmp, patch.dict(sys.modules, {"playwright.sync_api": api}), patch.object(qa, "main_refs", return_value=qa.BASELINE), patch.object(qa.importlib.metadata, "version", return_value="test"), patch.dict(qa.os.environ, {"GITHUB_ACTIONS": "false"}):
+            report = qa.run_pilot(select_pilot(self.matrix), Path(tmp))
+        pw.chromium.launch.assert_called_once_with(headless=True, chromium_sandbox=True)
+        self.assertEqual(report["preflight"]["status"], "failed")
+        self.assertTrue(all(r["status"] == "blocked" and not r["attempted"] for r in report["results"]))
+        self.assertEqual(report["baseline_after_outcome"]["status"], "verified")

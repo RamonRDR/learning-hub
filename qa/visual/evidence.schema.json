@@ -14,7 +14,10 @@
     "baseline_after",
     "results",
     "visual_acceptance",
-    "upload_status"
+    "upload_status",
+    "preflight",
+    "baseline_before_outcome",
+    "baseline_after_outcome"
   ],
   "properties": {
     "schema_version": {
@@ -34,16 +37,28 @@
       "format": "date-time"
     },
     "playwright": {
-      "type": "string"
+      "type": [
+        "string",
+        "null"
+      ]
     },
     "browser": {
-      "type": "string"
+      "type": [
+        "string",
+        "null"
+      ]
     },
     "baseline_before": {
-      "type": "object"
+      "type": [
+        "object",
+        "null"
+      ]
     },
     "baseline_after": {
-      "type": "object"
+      "type": [
+        "object",
+        "null"
+      ]
     },
     "results": {
       "type": "array",
@@ -60,7 +75,8 @@
           "requested_theme",
           "viewport",
           "status",
-          "visual_acceptance"
+          "visual_acceptance",
+          "attempted"
         ],
         "properties": {
           "status": {
@@ -72,6 +88,9 @@
           },
           "visual_acceptance": {
             "const": "pending"
+          },
+          "attempted": {
+            "type": "boolean"
           }
         }
       }
@@ -81,6 +100,63 @@
     },
     "upload_status": {
       "const": "blocked_pending_free_storage_verification"
+    },
+    "baseline_before_outcome": {
+      "type": "object",
+      "required": [
+        "status"
+      ],
+      "properties": {
+        "status": {
+          "enum": [
+            "verified",
+            "drift",
+            "unavailable"
+          ]
+        },
+        "error_type": {
+          "type": "string"
+        }
+      }
+    },
+    "baseline_after_outcome": {
+      "type": "object",
+      "required": [
+        "status"
+      ],
+      "properties": {
+        "status": {
+          "enum": [
+            "verified",
+            "drift",
+            "unavailable"
+          ]
+        },
+        "error_type": {
+          "type": "string"
+        }
+      }
+    },
+    "preflight": {
+      "type": "object",
+      "required": [
+        "status"
+      ],
+      "properties": {
+        "status": {
+          "enum": [
+            "not_run",
+            "passed",
+            "failed"
+          ]
+        },
+        "chromium_sandbox": {
+          "const": true
+        },
+        "error_type": {
+          "type": "string"
+        }
+      }
     }
   }
 }
