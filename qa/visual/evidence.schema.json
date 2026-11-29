@@ -1,0 +1,86 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Visual QA pilot evidence v1",
+  "type": "object",
+  "required": [
+    "schema_version",
+    "mode",
+    "run_id",
+    "head",
+    "utc",
+    "playwright",
+    "browser",
+    "baseline_before",
+    "baseline_after",
+    "results",
+    "visual_acceptance",
+    "upload_status"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": 1
+    },
+    "mode": {
+      "const": "pilot"
+    },
+    "run_id": {
+      "type": "string"
+    },
+    "head": {
+      "type": "string"
+    },
+    "utc": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "playwright": {
+      "type": "string"
+    },
+    "browser": {
+      "type": "string"
+    },
+    "baseline_before": {
+      "type": "object"
+    },
+    "baseline_after": {
+      "type": "object"
+    },
+    "results": {
+      "type": "array",
+      "minItems": 4,
+      "maxItems": 4,
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "url",
+          "expected_sha",
+          "language",
+          "device",
+          "requested_theme",
+          "viewport",
+          "status",
+          "visual_acceptance"
+        ],
+        "properties": {
+          "status": {
+            "enum": [
+              "pass",
+              "fail",
+              "blocked"
+            ]
+          },
+          "visual_acceptance": {
+            "const": "pending"
+          }
+        }
+      }
+    },
+    "visual_acceptance": {
+      "const": "pending"
+    },
+    "upload_status": {
+      "const": "blocked_pending_free_storage_verification"
+    }
+  }
+}

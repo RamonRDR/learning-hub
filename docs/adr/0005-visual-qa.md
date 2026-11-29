@@ -1,0 +1,3 @@
+# ADR 0005 — Centralized visual QA
+Status: accepted for pilot; full matrix and artifact upload gated.
+Context: static integration QA does not prove live rendering. Decision: isolated registry workflow, anonymous Chromium with pinned QA dependencies, explicit 48-case matrix and four-case pilot, no consumer execution or writes. Record effective theme/viewport, live URL and before/after refs, capture hashes. No screenshot upload until verified free storage and reviewed enablement. Consequences: repeatable method, external GitHub UI and network remain variable; visual review required. Alternatives: 48 manual checks or local approximate rendering (not equivalent). Rollback: close/revert focused PR, preserve tags/pins. See [visual QA](../visual-qa.md).

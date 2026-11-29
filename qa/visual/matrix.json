@@ -1,0 +1,501 @@
+{
+  "schema_version": 1,
+  "viewports": {
+    "desktop": {
+      "width": 1440,
+      "height": 900
+    },
+    "mobile": {
+      "width": 390,
+      "height": 844
+    }
+  },
+  "pilot": [
+    "learning-hub--en--desktop--light",
+    "python-study-guide--pt-br--desktop--dark",
+    "git-study-guide--es--mobile--light",
+    "RamonRDR--en--mobile--dark"
+  ],
+  "scenarios": [
+    {
+      "id": "learning-hub--en--desktop--light",
+      "repo": "learning-hub",
+      "sha": "2091dd15ccadd97c2950831ca6da1e3c7c3e4e61",
+      "language": "EN",
+      "device": "desktop",
+      "theme": "light",
+      "path": "README.md",
+      "url": "https://github.com/RamonRDR/learning-hub/blob/main/README.md"
+    },
+    {
+      "id": "learning-hub--en--desktop--dark",
+      "repo": "learning-hub",
+      "sha": "2091dd15ccadd97c2950831ca6da1e3c7c3e4e61",
+      "language": "EN",
+      "device": "desktop",
+      "theme": "dark",
+      "path": "README.md",
+      "url": "https://github.com/RamonRDR/learning-hub/blob/main/README.md"
+    },
+    {
+      "id": "learning-hub--en--mobile--light",
+      "repo": "learning-hub",
+      "sha": "2091dd15ccadd97c2950831ca6da1e3c7c3e4e61",
+      "language": "EN",
+      "device": "mobile",
+      "theme": "light",
+      "path": "README.md",
+      "url": "https://github.com/RamonRDR/learning-hub/blob/main/README.md"
+    },
+    {
+      "id": "learning-hub--en--mobile--dark",
+      "repo": "learning-hub",
+      "sha": "2091dd15ccadd97c2950831ca6da1e3c7c3e4e61",
+      "language": "EN",
+      "device": "mobile",
+      "theme": "dark",
+      "path": "README.md",
+      "url": "https://github.com/RamonRDR/learning-hub/blob/main/README.md"
+    },
+    {
+      "id": "learning-hub--pt-br--desktop--light",
+      "repo": "learning-hub",
+      "sha": "2091dd15ccadd97c2950831ca6da1e3c7c3e4e61",
+      "language": "PT-BR",
+      "device": "desktop",
+      "theme": "light",
+      "path": "docs/localized/README.pt-BR.md",
+      "url": "https://github.com/RamonRDR/learning-hub/blob/main/docs/localized/README.pt-BR.md"
+    },
+    {
+      "id": "learning-hub--pt-br--desktop--dark",
+      "repo": "learning-hub",
+      "sha": "2091dd15ccadd97c2950831ca6da1e3c7c3e4e61",
+      "language": "PT-BR",
+      "device": "desktop",
+      "theme": "dark",
+      "path": "docs/localized/README.pt-BR.md",
+      "url": "https://github.com/RamonRDR/learning-hub/blob/main/docs/localized/README.pt-BR.md"
+    },
+    {
+      "id": "learning-hub--pt-br--mobile--light",
+      "repo": "learning-hub",
+      "sha": "2091dd15ccadd97c2950831ca6da1e3c7c3e4e61",
+      "language": "PT-BR",
+      "device": "mobile",
+      "theme": "light",
+      "path": "docs/localized/README.pt-BR.md",
+      "url": "https://github.com/RamonRDR/learning-hub/blob/main/docs/localized/README.pt-BR.md"
+    },
+    {
+      "id": "learning-hub--pt-br--mobile--dark",
+      "repo": "learning-hub",
+      "sha": "2091dd15ccadd97c2950831ca6da1e3c7c3e4e61",
+      "language": "PT-BR",
+      "device": "mobile",
+      "theme": "dark",
+      "path": "docs/localized/README.pt-BR.md",
+      "url": "https://github.com/RamonRDR/learning-hub/blob/main/docs/localized/README.pt-BR.md"
+    },
+    {
+      "id": "learning-hub--es--desktop--light",
+      "repo": "learning-hub",
+      "sha": "2091dd15ccadd97c2950831ca6da1e3c7c3e4e61",
+      "language": "ES",
+      "device": "desktop",
+      "theme": "light",
+      "path": "docs/localized/README.es.md",
+      "url": "https://github.com/RamonRDR/learning-hub/blob/main/docs/localized/README.es.md"
+    },
+    {
+      "id": "learning-hub--es--desktop--dark",
+      "repo": "learning-hub",
+      "sha": "2091dd15ccadd97c2950831ca6da1e3c7c3e4e61",
+      "language": "ES",
+      "device": "desktop",
+      "theme": "dark",
+      "path": "docs/localized/README.es.md",
+      "url": "https://github.com/RamonRDR/learning-hub/blob/main/docs/localized/README.es.md"
+    },
+    {
+      "id": "learning-hub--es--mobile--light",
+      "repo": "learning-hub",
+      "sha": "2091dd15ccadd97c2950831ca6da1e3c7c3e4e61",
+      "language": "ES",
+      "device": "mobile",
+      "theme": "light",
+      "path": "docs/localized/README.es.md",
+      "url": "https://github.com/RamonRDR/learning-hub/blob/main/docs/localized/README.es.md"
+    },
+    {
+      "id": "learning-hub--es--mobile--dark",
+      "repo": "learning-hub",
+      "sha": "2091dd15ccadd97c2950831ca6da1e3c7c3e4e61",
+      "language": "ES",
+      "device": "mobile",
+      "theme": "dark",
+      "path": "docs/localized/README.es.md",
+      "url": "https://github.com/RamonRDR/learning-hub/blob/main/docs/localized/README.es.md"
+    },
+    {
+      "id": "python-study-guide--en--desktop--light",
+      "repo": "python-study-guide",
+      "sha": "8d7b167ec09e2b8c5d794bf6c7b76dc791b44c58",
+      "language": "EN",
+      "device": "desktop",
+      "theme": "light",
+      "path": "README.md",
+      "url": "https://github.com/RamonRDR/python-study-guide/blob/main/README.md"
+    },
+    {
+      "id": "python-study-guide--en--desktop--dark",
+      "repo": "python-study-guide",
+      "sha": "8d7b167ec09e2b8c5d794bf6c7b76dc791b44c58",
+      "language": "EN",
+      "device": "desktop",
+      "theme": "dark",
+      "path": "README.md",
+      "url": "https://github.com/RamonRDR/python-study-guide/blob/main/README.md"
+    },
+    {
+      "id": "python-study-guide--en--mobile--light",
+      "repo": "python-study-guide",
+      "sha": "8d7b167ec09e2b8c5d794bf6c7b76dc791b44c58",
+      "language": "EN",
+      "device": "mobile",
+      "theme": "light",
+      "path": "README.md",
+      "url": "https://github.com/RamonRDR/python-study-guide/blob/main/README.md"
+    },
+    {
+      "id": "python-study-guide--en--mobile--dark",
+      "repo": "python-study-guide",
+      "sha": "8d7b167ec09e2b8c5d794bf6c7b76dc791b44c58",
+      "language": "EN",
+      "device": "mobile",
+      "theme": "dark",
+      "path": "README.md",
+      "url": "https://github.com/RamonRDR/python-study-guide/blob/main/README.md"
+    },
+    {
+      "id": "python-study-guide--pt-br--desktop--light",
+      "repo": "python-study-guide",
+      "sha": "8d7b167ec09e2b8c5d794bf6c7b76dc791b44c58",
+      "language": "PT-BR",
+      "device": "desktop",
+      "theme": "light",
+      "path": "docs/localized/README.pt-BR.md",
+      "url": "https://github.com/RamonRDR/python-study-guide/blob/main/docs/localized/README.pt-BR.md"
+    },
+    {
+      "id": "python-study-guide--pt-br--desktop--dark",
+      "repo": "python-study-guide",
+      "sha": "8d7b167ec09e2b8c5d794bf6c7b76dc791b44c58",
+      "language": "PT-BR",
+      "device": "desktop",
+      "theme": "dark",
+      "path": "docs/localized/README.pt-BR.md",
+      "url": "https://github.com/RamonRDR/python-study-guide/blob/main/docs/localized/README.pt-BR.md"
+    },
+    {
+      "id": "python-study-guide--pt-br--mobile--light",
+      "repo": "python-study-guide",
+      "sha": "8d7b167ec09e2b8c5d794bf6c7b76dc791b44c58",
+      "language": "PT-BR",
+      "device": "mobile",
+      "theme": "light",
+      "path": "docs/localized/README.pt-BR.md",
+      "url": "https://github.com/RamonRDR/python-study-guide/blob/main/docs/localized/README.pt-BR.md"
+    },
+    {
+      "id": "python-study-guide--pt-br--mobile--dark",
+      "repo": "python-study-guide",
+      "sha": "8d7b167ec09e2b8c5d794bf6c7b76dc791b44c58",
+      "language": "PT-BR",
+      "device": "mobile",
+      "theme": "dark",
+      "path": "docs/localized/README.pt-BR.md",
+      "url": "https://github.com/RamonRDR/python-study-guide/blob/main/docs/localized/README.pt-BR.md"
+    },
+    {
+      "id": "python-study-guide--es--desktop--light",
+      "repo": "python-study-guide",
+      "sha": "8d7b167ec09e2b8c5d794bf6c7b76dc791b44c58",
+      "language": "ES",
+      "device": "desktop",
+      "theme": "light",
+      "path": "docs/localized/README.es.md",
+      "url": "https://github.com/RamonRDR/python-study-guide/blob/main/docs/localized/README.es.md"
+    },
+    {
+      "id": "python-study-guide--es--desktop--dark",
+      "repo": "python-study-guide",
+      "sha": "8d7b167ec09e2b8c5d794bf6c7b76dc791b44c58",
+      "language": "ES",
+      "device": "desktop",
+      "theme": "dark",
+      "path": "docs/localized/README.es.md",
+      "url": "https://github.com/RamonRDR/python-study-guide/blob/main/docs/localized/README.es.md"
+    },
+    {
+      "id": "python-study-guide--es--mobile--light",
+      "repo": "python-study-guide",
+      "sha": "8d7b167ec09e2b8c5d794bf6c7b76dc791b44c58",
+      "language": "ES",
+      "device": "mobile",
+      "theme": "light",
+      "path": "docs/localized/README.es.md",
+      "url": "https://github.com/RamonRDR/python-study-guide/blob/main/docs/localized/README.es.md"
+    },
+    {
+      "id": "python-study-guide--es--mobile--dark",
+      "repo": "python-study-guide",
+      "sha": "8d7b167ec09e2b8c5d794bf6c7b76dc791b44c58",
+      "language": "ES",
+      "device": "mobile",
+      "theme": "dark",
+      "path": "docs/localized/README.es.md",
+      "url": "https://github.com/RamonRDR/python-study-guide/blob/main/docs/localized/README.es.md"
+    },
+    {
+      "id": "git-study-guide--en--desktop--light",
+      "repo": "git-study-guide",
+      "sha": "c0b8b35e285cf9632868810500aec625f2501478",
+      "language": "EN",
+      "device": "desktop",
+      "theme": "light",
+      "path": "README.md",
+      "url": "https://github.com/RamonRDR/git-study-guide/blob/main/README.md"
+    },
+    {
+      "id": "git-study-guide--en--desktop--dark",
+      "repo": "git-study-guide",
+      "sha": "c0b8b35e285cf9632868810500aec625f2501478",
+      "language": "EN",
+      "device": "desktop",
+      "theme": "dark",
+      "path": "README.md",
+      "url": "https://github.com/RamonRDR/git-study-guide/blob/main/README.md"
+    },
+    {
+      "id": "git-study-guide--en--mobile--light",
+      "repo": "git-study-guide",
+      "sha": "c0b8b35e285cf9632868810500aec625f2501478",
+      "language": "EN",
+      "device": "mobile",
+      "theme": "light",
+      "path": "README.md",
+      "url": "https://github.com/RamonRDR/git-study-guide/blob/main/README.md"
+    },
+    {
+      "id": "git-study-guide--en--mobile--dark",
+      "repo": "git-study-guide",
+      "sha": "c0b8b35e285cf9632868810500aec625f2501478",
+      "language": "EN",
+      "device": "mobile",
+      "theme": "dark",
+      "path": "README.md",
+      "url": "https://github.com/RamonRDR/git-study-guide/blob/main/README.md"
+    },
+    {
+      "id": "git-study-guide--pt-br--desktop--light",
+      "repo": "git-study-guide",
+      "sha": "c0b8b35e285cf9632868810500aec625f2501478",
+      "language": "PT-BR",
+      "device": "desktop",
+      "theme": "light",
+      "path": "docs/localized/README.pt-BR.md",
+      "url": "https://github.com/RamonRDR/git-study-guide/blob/main/docs/localized/README.pt-BR.md"
+    },
+    {
+      "id": "git-study-guide--pt-br--desktop--dark",
+      "repo": "git-study-guide",
+      "sha": "c0b8b35e285cf9632868810500aec625f2501478",
+      "language": "PT-BR",
+      "device": "desktop",
+      "theme": "dark",
+      "path": "docs/localized/README.pt-BR.md",
+      "url": "https://github.com/RamonRDR/git-study-guide/blob/main/docs/localized/README.pt-BR.md"
+    },
+    {
+      "id": "git-study-guide--pt-br--mobile--light",
+      "repo": "git-study-guide",
+      "sha": "c0b8b35e285cf9632868810500aec625f2501478",
+      "language": "PT-BR",
+      "device": "mobile",
+      "theme": "light",
+      "path": "docs/localized/README.pt-BR.md",
+      "url": "https://github.com/RamonRDR/git-study-guide/blob/main/docs/localized/README.pt-BR.md"
+    },
+    {
+      "id": "git-study-guide--pt-br--mobile--dark",
+      "repo": "git-study-guide",
+      "sha": "c0b8b35e285cf9632868810500aec625f2501478",
+      "language": "PT-BR",
+      "device": "mobile",
+      "theme": "dark",
+      "path": "docs/localized/README.pt-BR.md",
+      "url": "https://github.com/RamonRDR/git-study-guide/blob/main/docs/localized/README.pt-BR.md"
+    },
+    {
+      "id": "git-study-guide--es--desktop--light",
+      "repo": "git-study-guide",
+      "sha": "c0b8b35e285cf9632868810500aec625f2501478",
+      "language": "ES",
+      "device": "desktop",
+      "theme": "light",
+      "path": "docs/localized/README.es.md",
+      "url": "https://github.com/RamonRDR/git-study-guide/blob/main/docs/localized/README.es.md"
+    },
+    {
+      "id": "git-study-guide--es--desktop--dark",
+      "repo": "git-study-guide",
+      "sha": "c0b8b35e285cf9632868810500aec625f2501478",
+      "language": "ES",
+      "device": "desktop",
+      "theme": "dark",
+      "path": "docs/localized/README.es.md",
+      "url": "https://github.com/RamonRDR/git-study-guide/blob/main/docs/localized/README.es.md"
+    },
+    {
+      "id": "git-study-guide--es--mobile--light",
+      "repo": "git-study-guide",
+      "sha": "c0b8b35e285cf9632868810500aec625f2501478",
+      "language": "ES",
+      "device": "mobile",
+      "theme": "light",
+      "path": "docs/localized/README.es.md",
+      "url": "https://github.com/RamonRDR/git-study-guide/blob/main/docs/localized/README.es.md"
+    },
+    {
+      "id": "git-study-guide--es--mobile--dark",
+      "repo": "git-study-guide",
+      "sha": "c0b8b35e285cf9632868810500aec625f2501478",
+      "language": "ES",
+      "device": "mobile",
+      "theme": "dark",
+      "path": "docs/localized/README.es.md",
+      "url": "https://github.com/RamonRDR/git-study-guide/blob/main/docs/localized/README.es.md"
+    },
+    {
+      "id": "RamonRDR--en--desktop--light",
+      "repo": "RamonRDR",
+      "sha": "cff8b11d0d738f97bfe3bd6574b58feff3fa25a5",
+      "language": "EN",
+      "device": "desktop",
+      "theme": "light",
+      "path": "README.md",
+      "url": "https://github.com/RamonRDR"
+    },
+    {
+      "id": "RamonRDR--en--desktop--dark",
+      "repo": "RamonRDR",
+      "sha": "cff8b11d0d738f97bfe3bd6574b58feff3fa25a5",
+      "language": "EN",
+      "device": "desktop",
+      "theme": "dark",
+      "path": "README.md",
+      "url": "https://github.com/RamonRDR"
+    },
+    {
+      "id": "RamonRDR--en--mobile--light",
+      "repo": "RamonRDR",
+      "sha": "cff8b11d0d738f97bfe3bd6574b58feff3fa25a5",
+      "language": "EN",
+      "device": "mobile",
+      "theme": "light",
+      "path": "README.md",
+      "url": "https://github.com/RamonRDR"
+    },
+    {
+      "id": "RamonRDR--en--mobile--dark",
+      "repo": "RamonRDR",
+      "sha": "cff8b11d0d738f97bfe3bd6574b58feff3fa25a5",
+      "language": "EN",
+      "device": "mobile",
+      "theme": "dark",
+      "path": "README.md",
+      "url": "https://github.com/RamonRDR"
+    },
+    {
+      "id": "RamonRDR--pt-br--desktop--light",
+      "repo": "RamonRDR",
+      "sha": "cff8b11d0d738f97bfe3bd6574b58feff3fa25a5",
+      "language": "PT-BR",
+      "device": "desktop",
+      "theme": "light",
+      "path": "docs/README.pt-BR.md",
+      "url": "https://github.com/RamonRDR/RamonRDR/blob/main/docs/README.pt-BR.md"
+    },
+    {
+      "id": "RamonRDR--pt-br--desktop--dark",
+      "repo": "RamonRDR",
+      "sha": "cff8b11d0d738f97bfe3bd6574b58feff3fa25a5",
+      "language": "PT-BR",
+      "device": "desktop",
+      "theme": "dark",
+      "path": "docs/README.pt-BR.md",
+      "url": "https://github.com/RamonRDR/RamonRDR/blob/main/docs/README.pt-BR.md"
+    },
+    {
+      "id": "RamonRDR--pt-br--mobile--light",
+      "repo": "RamonRDR",
+      "sha": "cff8b11d0d738f97bfe3bd6574b58feff3fa25a5",
+      "language": "PT-BR",
+      "device": "mobile",
+      "theme": "light",
+      "path": "docs/README.pt-BR.md",
+      "url": "https://github.com/RamonRDR/RamonRDR/blob/main/docs/README.pt-BR.md"
+    },
+    {
+      "id": "RamonRDR--pt-br--mobile--dark",
+      "repo": "RamonRDR",
+      "sha": "cff8b11d0d738f97bfe3bd6574b58feff3fa25a5",
+      "language": "PT-BR",
+      "device": "mobile",
+      "theme": "dark",
+      "path": "docs/README.pt-BR.md",
+      "url": "https://github.com/RamonRDR/RamonRDR/blob/main/docs/README.pt-BR.md"
+    },
+    {
+      "id": "RamonRDR--es--desktop--light",
+      "repo": "RamonRDR",
+      "sha": "cff8b11d0d738f97bfe3bd6574b58feff3fa25a5",
+      "language": "ES",
+      "device": "desktop",
+      "theme": "light",
+      "path": "docs/README.es.md",
+      "url": "https://github.com/RamonRDR/RamonRDR/blob/main/docs/README.es.md"
+    },
+    {
+      "id": "RamonRDR--es--desktop--dark",
+      "repo": "RamonRDR",
+      "sha": "cff8b11d0d738f97bfe3bd6574b58feff3fa25a5",
+      "language": "ES",
+      "device": "desktop",
+      "theme": "dark",
+      "path": "docs/README.es.md",
+      "url": "https://github.com/RamonRDR/RamonRDR/blob/main/docs/README.es.md"
+    },
+    {
+      "id": "RamonRDR--es--mobile--light",
+      "repo": "RamonRDR",
+      "sha": "cff8b11d0d738f97bfe3bd6574b58feff3fa25a5",
+      "language": "ES",
+      "device": "mobile",
+      "theme": "light",
+      "path": "docs/README.es.md",
+      "url": "https://github.com/RamonRDR/RamonRDR/blob/main/docs/README.es.md"
+    },
+    {
+      "id": "RamonRDR--es--mobile--dark",
+      "repo": "RamonRDR",
+      "sha": "cff8b11d0d738f97bfe3bd6574b58feff3fa25a5",
+      "language": "ES",
+      "device": "mobile",
+      "theme": "dark",
+      "path": "docs/README.es.md",
+      "url": "https://github.com/RamonRDR/RamonRDR/blob/main/docs/README.es.md"
+    }
+  ]
+}
