@@ -1,0 +1,309 @@
+"""Real anonymous GitHub visual QA: four-case capture pilot only."""
+from __future__ import annotations
+
+import argparse
+import hashlib
+import importlib.metadata
+import itertools
+import json
+import os
+import re
+import struct
+import subprocess
+from datetime import datetime, timezone
+from pathlib import Path
+from urllib.parse import urlsplit
+
+ROOT = Path(__file__).resolve().parents[1]
+BASELINE = {
+    "learning-hub": "2091dd15ccadd97c2950831ca6da1e3c7c3e4e61",
+    "python-study-guide": "8d7b167ec09e2b8c5d794bf6c7b76dc791b44c58",
+    "git-study-guide": "c0b8b35e285cf9632868810500aec625f2501478",
+    "RamonRDR": "cff8b11d0d738f97bfe3bd6574b58feff3fa25a5",
+}
+LANGUAGES = ("EN", "PT-BR", "ES")
+VIEWPORTS = {"desktop": {"width": 1440, "height": 900}, "mobile": {"width": 390, "height": 844}}
+THEMES = ("light", "dark")
+PILOT = [
+    "learning-hub--en--desktop--light",
+    "python-study-guide--pt-br--desktop--dark",
+    "git-study-guide--es--mobile--light",
+    "RamonRDR--en--mobile--dark",
+]
+LIMIT = 10_000_000
+HOSTS = {"github.com", "github.githubassets.com", "avatars.githubusercontent.com",
+         "raw.githubusercontent.com", "user-images.githubusercontent.com",
+         "private-user-images.githubusercontent.com", "camo.githubusercontent.com",
+         "media.githubusercontent.com", "objects.githubusercontent.com", "img.shields.io",
+         "github-readme-stats.vercel.app"}
+
+
+def readme_path(repo, lang):
+    if lang == "EN":
+        return "README.md"
+    prefix = "docs/" if repo == "RamonRDR" else "docs/localized/"
+    return prefix + ("README.pt-BR.md" if lang == "PT-BR" else "README.es.md")
+
+
+def blob_url(repo, lang):
+    return f"https://github.com/RamonRDR/{repo}/blob/main/{readme_path(repo, lang)}"
+
+
+def scenario(repo, lang, device, theme):
+    return {"id": f"{repo}--{lang.lower()}--{device}--{theme}", "repo": repo,
+            "sha": BASELINE[repo], "language": lang, "device": device, "theme": theme,
+            "path": readme_path(repo, lang),
+            "url": "https://github.com/RamonRDR" if repo == "RamonRDR" and lang == "EN"
+            else blob_url(repo, lang)}
+
+
+def validate_matrix(matrix):
+    expected = [scenario(*args) for args in itertools.product(BASELINE, LANGUAGES, VIEWPORTS, THEMES)]
+    if (matrix.get("schema_version") != 1 or matrix.get("viewports") != VIEWPORTS
+            or matrix.get("pilot") != PILOT or matrix.get("scenarios") != expected):
+        raise ValueError("Matrix differs from the approved 48 scenarios and four pilot cases")
+
+
+def select_pilot(matrix):
+    validate_matrix(matrix)
+    by_id = {s["id"]: s for s in matrix["scenarios"]}
+    return [by_id[key] for key in PILOT]
+
+
+def permitted_request(url, method):
+    try:
+        parsed = urlsplit(url)
+        return (method in {"GET", "HEAD"} and parsed.scheme == "https"
+                and parsed.hostname in HOSTS and parsed.port in (None, 443)
+                and not parsed.username and not parsed.password)
+    except ValueError:
+        return False
+
+
+def evaluate_layout(metrics, width):
+    # Internal table scrolling is allowed, document/README overflow is not.
+    return (abs(metrics["viewport"] - width) <= 2
+            and metrics["scroll"] <= metrics["viewport"] + 2
+            and metrics["article_scroll"] <= metrics["article"] + 2)
+
+
+def pack_evidence(root, limit):
+    hashes = {}
+    for p in sorted(root.rglob("*")):
+        if p.is_symlink():
+            raise ValueError("Evidence may not contain symlinks")
+        if p.is_file() and p.name != "checksums.sha256":
+            data = p.read_bytes()
+            hashes[p.relative_to(root).as_posix()] = {"sha256": hashlib.sha256(data).hexdigest(), "bytes": len(data)}
+    if not hashes:
+        raise ValueError("No evidence files")
+    checksums = "".join(f'{v["sha256"]}  {k}\n' for k, v in hashes.items())
+    if sum(v["bytes"] for v in hashes.values()) + len(checksums.encode()) > limit:
+        raise ValueError("Evidence exceeds pilot storage ceiling")
+    (root / "checksums.sha256").write_text(checksums, encoding="utf-8")
+    return hashes
+
+
+def utc():
+    return datetime.now(timezone.utc).isoformat()
+
+
+def main_refs():
+    refs = {}
+    env = {k: v for k, v in os.environ.items() if k in {"PATH", "HOME", "SSL_CERT_FILE", "SSL_CERT_DIR"}}
+    env.update({"GIT_TERMINAL_PROMPT": "0", "GIT_CONFIG_NOSYSTEM": "1", "GIT_CONFIG_GLOBAL": os.devnull})
+    for repo in BASELINE:
+        out = subprocess.run(["git", "-c", "credential.helper=", "ls-remote",
+                              f"https://github.com/RamonRDR/{repo}.git", "refs/heads/main"],
+                             check=True, capture_output=True, text=True, timeout=20, env=env).stdout
+        match = re.fullmatch(r"([0-9a-f]{40})\s+refs/heads/main\s*", out)
+        if not match:
+            raise RuntimeError("Could not identify public main ref")
+        refs[repo] = match.group(1)
+    return refs
+
+
+def expected_links(s):
+    repo, lang = s["repo"], s["language"]
+    return set([blob_url(repo, l) for l in LANGUAGES] +
+               [blob_url(r, lang) for r in ("learning-hub", "python-study-guide", "git-study-guide") if r != repo])
+
+
+def png_dimensions(path):
+    with path.open("rb") as fh:
+        data = fh.read(24)
+    if len(data) != 24 or data[:8] != b"\x89PNG\r\n\x1a\n" or data[12:16] != b"IHDR":
+        raise ValueError("Screenshot is not PNG")
+    return list(struct.unpack(">II", data[16:24]))
+
+
+def capture(browser, s, output, link_cache):
+    viewport = VIEWPORTS[s["device"]]
+    mobile = s["device"] == "mobile"
+    result = {"id": s["id"], "url": s["url"], "expected_sha": s["sha"], "language": s["language"],
+              "device": s["device"], "requested_theme": s["theme"], "viewport": viewport,
+              "utc": utc(), "status": "blocked", "visual_acceptance": "pending", "checks": {}}
+    checks = result["checks"]
+    blocked = set()
+    ctx = browser.new_context(viewport=viewport, screen=viewport, device_scale_factor=1, is_mobile=mobile,
+                              has_touch=mobile, color_scheme=s["theme"], service_workers="block",
+                              locale="en-US", reduced_motion="reduce", accept_downloads=False)
+    def network(route):
+        req = route.request
+        if permitted_request(req.url, req.method):
+            route.continue_()
+        else:
+            if req.resource_type in {"image", "stylesheet", "font", "document", "script"}:
+                blocked.add(urlsplit(req.url).hostname or "non-https")
+            route.abort()
+    ctx.route("**/*", network)
+    ctx.route_web_socket("**/*", lambda ws: ws.close())
+    page = ctx.new_page()
+    page.set_default_timeout(15_000)
+    try:
+        response = page.goto(s["url"], wait_until="domcontentloaded", timeout=35_000)
+        result["final_url"] = page.url if permitted_request(page.url, "GET") else "unexpected destination"
+        result["http_status"] = response.status if response else None
+        checks["live_page"] = bool(response and response.status == 200 and page.url.rstrip("/") == s["url"].rstrip("/"))
+        if not checks["live_page"]:
+            raise RuntimeError("Live page identity not proven")
+        article = page.locator("article.markdown-body")
+        article.wait_for(state="visible")
+        if article.count() != 1:
+            raise RuntimeError("README container not unique")
+        text = article.inner_text()
+        markers = {
+            "learning-hub": ["Ramon Rodriguez Learning Hub", "Explore. Learn. Build."],
+            "python-study-guide": ["Guia de Estudos de Python", "Estude. Entenda. Pratique."],
+            "git-study-guide": ["Git Study Guide", "Estudia. Comprende. Practica."],
+            "RamonRDR": ["Ramon Rodriguez", "Explore. Learn. Build.", "Software Developer"],
+        }
+        checks["identity_language"] = all(marker in text for marker in markers[s["repo"]])
+        checks["semantic_heading"] = article.locator("h1").count() >= 1
+        checks["accessible_links"] = article.locator("a[href]").evaluate_all(
+            "(links) => links.every(a => Boolean((a.innerText || a.getAttribute('aria-label') || a.getAttribute('title') || '').trim() || [...a.querySelectorAll('img')].some(i => (i.alt || '').trim()) || a.querySelector('svg[aria-hidden=true]')))")
+        # GitHub uses lazy loading. Request all README images without changing layout.
+        article.locator("img").evaluate_all("(imgs) => imgs.forEach(i => i.loading = 'eager')")
+        try:
+            page.wait_for_function("() => [...document.querySelectorAll('article.markdown-body img')].every(i => i.complete && i.naturalWidth > 0)", timeout=25_000)
+        except Exception:
+            pass
+        image_metrics = article.locator("img").evaluate_all("""imgs => ({
+          total: imgs.length,
+          loaded: imgs.filter(i => i.complete && i.naturalWidth > 0).length,
+          alt: imgs.filter(i => (i.alt || '').trim()).length,
+          outside: imgs.filter(i => i.getBoundingClientRect().width > i.closest('article').clientWidth + 2).length
+        })""")
+        result["images"] = image_metrics
+        checks["images_loaded"] = image_metrics["total"] > 0 and image_metrics["loaded"] == image_metrics["total"]
+        checks["alt_present"] = image_metrics["alt"] == image_metrics["total"]
+        checks["image_width"] = image_metrics["outside"] == 0
+        theme = page.evaluate("""() => {
+          const root = document.documentElement;
+          const dark = matchMedia('(prefers-color-scheme: dark)').matches;
+          const mode = root.getAttribute('data-color-mode');
+          let bg = getComputedStyle(document.body).backgroundColor;
+          if (bg === 'rgba(0, 0, 0, 0)' || bg === 'transparent') bg = getComputedStyle(root).backgroundColor;
+          const rgb = bg.match(/[\\d.]+/g)?.slice(0, 3).map(Number);
+          const luminance = rgb?.length === 3 ? (0.2126*rgb[0]+0.7152*rgb[1]+0.0722*rgb[2])/255 : null;
+          return {mode, prefers_dark: dark, background: bg, luminance,
+                  effective: luminance === null ? 'unknown' : luminance < .5 ? 'dark' : 'light'};
+        }""")
+        result["theme"] = theme
+        checks["theme_applied"] = theme["effective"] == s["theme"] and theme["prefers_dark"] == (s["theme"] == "dark") and theme["mode"] in {"auto", s["theme"]}
+        metrics = article.evaluate("""a => ({
+          viewport: window.innerWidth, scroll: document.documentElement.scrollWidth,
+          article: a.clientWidth, article_scroll: a.scrollWidth,
+          height: document.documentElement.scrollHeight,
+          touch: navigator.maxTouchPoints
+        })""")
+        result["layout"] = metrics
+        checks["viewport_overflow"] = evaluate_layout(metrics, viewport["width"]) and (metrics["touch"] > 0) == mobile
+        hrefs = set(article.locator("a[href]").evaluate_all("(links) => links.map(a => a.href)"))
+        expected = expected_links(s)
+        checks["institutional_links_present"] = expected.issubset(hrefs)
+        # Explicit, bounded targets only. No redirects or arbitrary link crawling.
+        for url in sorted(expected):
+            if url not in link_cache:
+                try:
+                    resp = ctx.request.get(url, timeout=15_000, max_redirects=0)
+                    link_cache[url] = resp.status
+                    resp.dispose()
+                except Exception:
+                    link_cache[url] = None
+        result["institutional_links"] = {url: link_cache[url] for url in sorted(expected)}
+        checks["institutional_links_reachable"] = all(link_cache[url] == 200 for url in expected)
+        # Capture top and full page; all visual judgments remain pending.
+        page.evaluate("window.scrollTo(0,0)")
+        shotdir = output / "screenshots"
+        shotdir.mkdir(exist_ok=True)
+        shots = {}
+        for kind, full in (("viewport", False), ("full", True)):
+            path = shotdir / f'{s["id"]}--{kind}.png'
+            page.screenshot(path=str(path), full_page=full, animations="disabled", scale="css", timeout=25_000)
+            dims = png_dimensions(path)
+            shots[kind] = {"path": path.relative_to(output).as_posix(), "dimensions": dims}
+        result["screenshots"] = shots
+        checks["capture"] = (shots["viewport"]["dimensions"] == [viewport["width"], viewport["height"]]
+                             and shots["full"]["dimensions"][1] >= metrics["height"])
+        checks["network_policy"] = not blocked
+        # Check one real tab focus traversal; not a complete keyboard/a11y audit.
+        page.keyboard.press("Tab")
+        result["keyboard_focus"] = bool(page.evaluate("() => document.activeElement && document.activeElement !== document.body"))
+        result["status"] = "pass" if all(checks.values()) else "fail"
+    except Exception as exc:
+        # Do not dump arbitrary page content, URLs, headers or exception strings to CI.
+        result["error_type"] = type(exc).__name__
+    finally:
+        result["blocked_resource_hosts"] = sorted(blocked)
+        ctx.close()
+    return result
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--output", type=Path, required=True)
+    args = parser.parse_args()
+    output = args.output.resolve()
+    if output.exists():
+        raise SystemExit("Output must be a fresh directory")
+    matrix = json.loads((ROOT / "qa/visual/matrix.json").read_text(encoding="utf-8"))
+    pilot = select_pilot(matrix)
+    before = main_refs()
+    if before != BASELINE:
+        raise SystemExit("Baseline drift before capture; no scenarios executed")
+    output.mkdir(parents=True)
+    from playwright.sync_api import sync_playwright
+    with sync_playwright() as pw:
+        browser = pw.chromium.launch(headless=True, chromium_sandbox=True)
+        version = browser.version
+        cache = {}
+        try:
+            results = [capture(browser, item, output, cache) for item in pilot]
+        finally:
+            browser.close()
+    after = main_refs()
+    if before != after:
+        for r in results:
+            r["status"] = "blocked"
+            r["baseline_drift"] = True
+    report = {"schema_version": 1, "mode": "pilot", "run_id": os.getenv("GITHUB_RUN_ID", "local"),
+              "head": os.getenv("VISUAL_QA_HEAD", "local"), "utc": utc(),
+              "playwright": importlib.metadata.version("playwright"), "browser": version,
+              "baseline_before": before, "baseline_after": after, "results": results,
+              "visual_acceptance": "pending", "upload_status": "blocked_pending_free_storage_verification"}
+    (output / "manifest.json").write_text(json.dumps(report, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    summary = "# Visual QA capture pilot\n\nVisual acceptance: PENDING; artifact upload: BLOCKED (free storage unverified).\n\n"
+    summary += "\n".join(f'- {r["id"]}: {r["status"]}' for r in results) + "\n"
+    (output / "summary.md").write_text(summary, encoding="utf-8")
+    print(json.dumps(report, ensure_ascii=True, sort_keys=True))
+    hashes = pack_evidence(output, LIMIT)
+    print(json.dumps({"files": hashes, "upload_status": report["upload_status"]}, sort_keys=True))
+    if os.getenv("GITHUB_STEP_SUMMARY"):
+        with open(os.environ["GITHUB_STEP_SUMMARY"], "a", encoding="utf-8") as stream:
+            stream.write(summary)
+    return int(any(r["status"] != "pass" for r in results) or after != BASELINE)
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

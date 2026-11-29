@@ -1,0 +1,55 @@
+name: Visual QA Pilot
+
+on:
+  pull_request:
+    branches: [main]
+    types: [opened, synchronize, reopened]
+    paths:
+      - '.github/workflows/visual-qa.yml'
+      - 'scripts/run_visual_qa.py'
+      - 'qa/visual/**'
+      - 'tests/test_visual_qa.py'
+      - 'docs/visual-qa*.md'
+      - 'docs/adr/0005-visual-qa*.md'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: visual-qa-pilot-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  pilot:
+    if: github.event.pull_request.head.repo.full_name == github.repository && github.event.pull_request.head.ref == 'test/lh-03d3c-visual-qa-pilot' && github.event.pull_request.user.login == 'RamonRDR'
+    name: Visual QA capture (4 scenarios; upload gated)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout exact candidate
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          persist-credentials: false
+          submodules: false
+          lfs: false
+      - name: Set up Python
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.12'
+      - name: Offline pilot contract tests
+        run: python -m unittest discover -s tests -p test_visual_qa.py -v
+      - name: Install pinned QA dependencies
+        run: |
+          python -m pip install --only-binary=:all: --no-deps -r qa/visual/requirements.lock
+          python -m pip check
+          python -m playwright install --with-deps chromium
+      - name: Capture four real scenarios
+        env:
+          VISUAL_QA_HEAD: ${{ github.event.pull_request.head.sha }}
+        run: python scripts/run_visual_qa.py --output "$RUNNER_TEMP/visual-qa-evidence"
+      - name: Storage gate (no upload)
+        if: always()
+        run: |
+          echo "BLOCKED: artifact storage allowance and zero-spend protection not verified. No screenshots uploaded."
+          echo "Visual acceptance remains PENDING; no artifact retrieval has been demonstrated." >> "$GITHUB_STEP_SUMMARY"
