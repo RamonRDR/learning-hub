@@ -16,6 +16,8 @@ GROUPS = [
     ("docs/synchronization.md", "docs/synchronization.pt-BR.md", "docs/synchronization.es.md"),
     ("docs/card-generation.md", "docs/card-generation.pt-BR.md", "docs/card-generation.es.md"),
     ("docs/practice-policy.md", "docs/practice-policy.pt-BR.md", "docs/practice-policy.es.md"),
+    ("docs/integration-qa-ac27.md", "docs/integration-qa-ac27.pt-BR.md", "docs/integration-qa-ac27.es.md"),
+    ("docs/adr/0004-pinned-consumer-qa.md", "docs/adr/0004-pinned-consumer-qa.pt-BR.md", "docs/adr/0004-pinned-consumer-qa.es.md"),
 ]
 LINK = re.compile(r"!?\[[^\]\n]+\]\(([^)\s]+)\)")
 PRINCIPLE = re.compile(r"^## (\d{2})\. ", re.M)
