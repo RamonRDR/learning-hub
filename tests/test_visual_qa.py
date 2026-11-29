@@ -205,3 +205,54 @@ class VisualQAContractTests(unittest.TestCase):
         ]:
             self.assertFalse(qa.permitted_mermaid_request(url, method, kind, initiator, parent, target))
         self.assertFalse(qa.permitted_request(frame, "GET"))
+
+    def test_redirect_is_never_delivered_to_browser(self):
+        from unittest.mock import MagicMock
+        for status in (301, 302, 303, 307, 308, 200):
+            with self.subTest(status=status):
+                route = MagicMock()
+                response = MagicMock(status=status)
+                route.fetch.return_value = response
+                self.assertEqual(qa.deliver_without_redirect(route), status == 200)
+                route.fetch.assert_called_once_with(max_redirects=0, max_retries=0, timeout=15000)
+                response.dispose.assert_called_once()
+                if status == 200:
+                    route.fulfill.assert_called_once_with(response=response)
+                else:
+                    route.abort.assert_called_once()
+                    route.fulfill.assert_not_called()
+
+    def test_runtime_schema_rejects_invalid_manifest(self):
+        with tempfile.TemporaryDirectory() as tmp, patch.object(qa, "main_refs", side_effect=RuntimeError("unavailable")):
+            pilot = select_pilot(self.matrix)
+            report = qa.run_pilot(pilot, Path(tmp))
+        schema = json.loads((ROOT / "qa/visual/evidence.schema.json").read_text(encoding="utf-8"))
+        qa.validate_report(report, pilot, schema)
+        for kind in ("missing", "duplicate", "bad_sha", "false_pass"):
+            altered = copy.deepcopy(report)
+            if kind == "missing": del altered["preflight"]
+            elif kind == "duplicate": altered["results"][1] = altered["results"][0]
+            elif kind == "bad_sha": altered["results"][0]["expected_sha"] = "bad"
+            else: altered["results"][0]["status"] = "pass"
+            with self.subTest(kind=kind), self.assertRaises(ValueError):
+                qa.validate_report(altered, pilot, schema)
+
+    def test_evidence_inventory_and_digest_are_verified(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            (root / "manifest.json").write_text("{}", encoding="utf-8")
+            (root / "summary.md").write_text("summary", encoding="utf-8")
+            report = {"results": []}
+            hashes = pack_evidence(root, 10000)
+            self.assertGreater(qa.verify_evidence(root, report, hashes, 10000), 0)
+            (root / "summary.md").write_text("tampered", encoding="utf-8")
+            with self.assertRaises(ValueError):
+                qa.verify_evidence(root, report, hashes, 10000)
+            (root / "summary.md").write_text("summary", encoding="utf-8")
+            (root / "unexpected.txt").write_text("extra", encoding="utf-8")
+            with self.assertRaises(ValueError):
+                qa.verify_evidence(root, report, hashes, 10000)
+
+    def test_runtime_schema_fails_closed_on_unknown_keyword(self):
+        with self.assertRaises(ValueError):
+            qa.validate_schema({}, {"unsupported": True})

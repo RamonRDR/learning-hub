@@ -209,6 +209,19 @@ def finalize_links(result, verifier, request):
         result["status"] = automated_status(checks)
 
 
+def deliver_without_redirect(route):
+    """Fetch the real response once; never hand a redirect to the browser."""
+    response = route.fetch(max_redirects=0, max_retries=0, timeout=15000)
+    try:
+        if 300 <= response.status < 400 and response.status != 304:
+            route.abort()
+            return False
+        route.fulfill(response=response)
+        return True
+    finally:
+        response.dispose()
+
+
 def evaluate_layout(metrics, width):
     # Internal table scrolling is allowed, document/README overflow is not.
     return (abs(metrics["viewport"] - width) <= 2
@@ -288,24 +301,35 @@ def capture(browser, s, output, verifier):
     blocked = set()
     blocked_details = set()
     mermaid_requests = set()
+    redirect_blocks = set()
+    transport_errors = set()
     ctx = browser.new_context(viewport=viewport, screen=viewport, device_scale_factor=1, is_mobile=mobile,
                               has_touch=mobile, color_scheme=s["theme"], service_workers="block",
                               locale="en-US", reduced_motion="reduce", accept_downloads=False)
     def network(route):
         req = route.request
-        if permitted_request(req.url, req.method):
-            route.continue_()
-            return
-        try:
-            frame = req.frame
-            parent = frame.parent_frame
-            allowed = permitted_mermaid_request(req.url, req.method, req.resource_type,
-                                                frame.url, parent.url if parent else "", s["url"])
-        except Exception:
-            allowed = False
+        host = urlsplit(req.url).hostname or "non-https"
+        allowed = permitted_request(req.url, req.method)
+        if not allowed:
+            try:
+                frame = req.frame
+                parent = frame.parent_frame
+                allowed = permitted_mermaid_request(req.url, req.method, req.resource_type,
+                                                    frame.url, parent.url if parent else "", s["url"])
+            except Exception:
+                allowed = False
+            if allowed:
+                mermaid_requests.add(req.resource_type)
         if allowed:
-            mermaid_requests.add(req.resource_type)
-            route.continue_()
+            try:
+                if not deliver_without_redirect(route):
+                    redirect_blocks.add((host, req.resource_type))
+            except Exception:
+                transport_errors.add((host, req.resource_type))
+                try:
+                    route.abort()
+                except Exception:
+                    pass
             return
         if req.resource_type in {"image", "stylesheet", "font", "document", "script"}:
             host = urlsplit(req.url).hostname or "non-https"
@@ -402,11 +426,24 @@ def capture(browser, s, output, verifier):
             except Exception:
                 result["mermaid"] = {"expected": MERMAID_COUNT, "frames": frames.count(), "rendered": 0}
                 checks["mermaid_rendered"] = False
+        # Measure again after rich rendering, immediately before screenshots.
+        result["layout_before_rich_render"] = metrics
+        metrics = article.evaluate("""a => ({
+          viewport: window.innerWidth, scroll: document.documentElement.scrollWidth,
+          article: a.clientWidth, article_scroll: a.scrollWidth,
+          height: document.documentElement.scrollHeight,
+          touch: navigator.maxTouchPoints
+        })""")
+        result["layout"] = metrics
+        checks["viewport_overflow"] = evaluate_layout(metrics, viewport["width"]) and (metrics["touch"] > 0) == mobile
+        checks["image_width"] = article.locator("img").evaluate_all(
+            "(imgs) => imgs.every(i => i.getBoundingClientRect().width <= i.closest('article').clientWidth + 2)")
         # Capture top and full page; all visual judgments remain pending.
         page.evaluate("window.scrollTo(0,0)")
         shotdir = output / "screenshots"
         shotdir.mkdir(exist_ok=True)
         shots = {}
+        result["screenshots"] = shots
         for kind, full in (("viewport", False), ("full", True)):
             path = shotdir / f'{s["id"]}--{kind}.png'
             page.screenshot(path=str(path), full_page=full, animations="disabled", scale="css", timeout=25_000)
@@ -430,8 +467,10 @@ def capture(browser, s, output, verifier):
         result["blocked_resource_hosts"] = sorted(blocked)
         result["blocked_resource_types"] = [list(item) for item in sorted(blocked_details)]
         result["mermaid_allowed_resource_types"] = sorted(mermaid_requests)
+        result["redirect_blocks"] = [list(item) for item in sorted(redirect_blocks)]
+        result["transport_errors"] = [list(item) for item in sorted(transport_errors)]
         if result.get("capture_complete"):
-            checks["network_policy"] = not blocked
+            checks["network_policy"] = not blocked and not redirect_blocks and not transport_errors
         ctx.close()
     return result
 
@@ -529,6 +568,111 @@ def run_pilot(pilot, output):
             "upload_status": "blocked_pending_free_storage_verification"}
 
 
+def validate_schema(value, schema, path="$"):
+    """Strict, offline validator for the explicitly supported contract vocabulary."""
+    supported = {"$schema", "title", "type", "required", "properties", "items", "minItems",
+                 "maxItems", "const", "enum", "format", "pattern", "minimum"}
+    if set(schema) - supported:
+        raise ValueError("Unsupported schema keyword at " + path)
+    kinds = {"object": dict, "array": list, "string": str, "boolean": bool,
+             "integer": int, "null": type(None), "number": (int, float)}
+    if "type" in schema:
+        types = schema["type"] if isinstance(schema["type"], list) else [schema["type"]]
+        if not any(isinstance(value, kinds[t]) and not (isinstance(value, bool) and t in {"integer", "number"}) for t in types):
+            raise ValueError("Schema type mismatch at " + path)
+    if "const" in schema and (value != schema["const"] or type(value) is not type(schema["const"])):
+        raise ValueError("Schema constant mismatch at " + path)
+    if "enum" in schema and value not in schema["enum"]:
+        raise ValueError("Schema enum mismatch at " + path)
+    if "pattern" in schema and (not isinstance(value, str) or not re.fullmatch(schema["pattern"], value)):
+        raise ValueError("Schema pattern mismatch at " + path)
+    if schema.get("format") == "date-time":
+        try:
+            parsed = datetime.fromisoformat(value.replace("Z", "+00:00"))
+            if parsed.tzinfo is None:
+                raise ValueError("timezone required")
+        except (ValueError, AttributeError, TypeError) as exc:
+            raise ValueError("Schema date-time mismatch at " + path) from exc
+    if "minimum" in schema and value < schema["minimum"]:
+        raise ValueError("Schema minimum mismatch at " + path)
+    if isinstance(value, dict):
+        if set(schema.get("required", [])) - set(value):
+            raise ValueError("Missing required field at " + path)
+        for key, child in schema.get("properties", {}).items():
+            if key in value:
+                validate_schema(value[key], child, path + "." + key)
+    if isinstance(value, list):
+        if len(value) < schema.get("minItems", 0) or len(value) > schema.get("maxItems", len(value)):
+            raise ValueError("Schema array size mismatch at " + path)
+        if "items" in schema:
+            for index, item in enumerate(value):
+                validate_schema(item, schema["items"], f"{path}[{index}]")
+
+
+def validate_report(report, pilot, schema):
+    validate_schema(report, schema)
+    if [r["id"] for r in report["results"]] != [s["id"] for s in pilot]:
+        raise ValueError("Evidence IDs differ from approved pilot")
+    required_checks = {"live_page", "identity_language", "semantic_heading", "accessible_links",
+                       "images_loaded", "alt_present", "image_width", "theme_applied",
+                       "viewport_overflow", "institutional_links_present", "institutional_links_reachable",
+                       "capture", "network_policy", "keyboard_focus"}
+    for result, scenario_item in zip(report["results"], pilot):
+        for result_key, scenario_key in (("url", "url"), ("expected_sha", "sha"), ("language", "language"),
+                                         ("device", "device"), ("requested_theme", "theme")):
+            if result[result_key] != scenario_item[scenario_key]:
+                raise ValueError("Evidence identity mismatch")
+        if result["viewport"] != VIEWPORTS[scenario_item["device"]]:
+            raise ValueError("Evidence viewport mismatch")
+        shots = result.get("screenshots", {})
+        for kind, shot in shots.items():
+            if kind not in {"viewport", "full"} or shot["path"] != f'screenshots/{result["id"]}--{kind}.png':
+                raise ValueError("Unexpected screenshot path")
+        if result["status"] == "pass":
+            required = required_checks | ({"mermaid_rendered"} if scenario_item["url"] == PROFILE_URL else set())
+            checks = result["checks"]
+            if not result["attempted"] or not required.issubset(checks) or not all(v is True for v in checks.values()):
+                raise ValueError("PASS lacks mandatory successful checks")
+            if set(shots) != {"viewport", "full"}:
+                raise ValueError("PASS lacks screenshot pair")
+            if report["baseline_before"] != BASELINE or report["baseline_after"] != BASELINE:
+                raise ValueError("PASS without verified baseline")
+            if report["preflight"].get("status") != "passed" or report["preflight"].get("chromium_sandbox") is not True:
+                raise ValueError("PASS without sandbox preflight")
+
+
+def verify_evidence(root, report, hashes, limit):
+    expected = {"manifest.json", "summary.md"}
+    for result in report["results"]:
+        for shot in result.get("screenshots", {}).values():
+            name = shot["path"]
+            expected.add(name)
+            if png_dimensions(root / name) != shot["dimensions"]:
+                raise ValueError("Screenshot dimensions mismatch")
+    if set(hashes) != expected:
+        raise ValueError("Evidence inventory differs from manifest")
+    actual = set()
+    for path in root.rglob("*"):
+        if path.is_symlink():
+            raise ValueError("Evidence may not contain symlinks")
+        if path.is_file():
+            actual.add(path.relative_to(root).as_posix())
+    if actual != expected | {"checksums.sha256"}:
+        raise ValueError("Unexpected or missing evidence file")
+    checksum_text = "".join(f'{hashes[name]["sha256"]}  {name}\n' for name in sorted(expected))
+    if (root / "checksums.sha256").read_text(encoding="utf-8") != checksum_text:
+        raise ValueError("Checksums inventory mismatch")
+    total = (root / "checksums.sha256").stat().st_size
+    for name in sorted(expected):
+        data = (root / name).read_bytes()
+        total += len(data)
+        if hashes[name] != {"sha256": hashlib.sha256(data).hexdigest(), "bytes": len(data)}:
+            raise ValueError("Evidence digest or size mismatch")
+    if total > limit:
+        raise ValueError("Evidence exceeds pilot storage ceiling")
+    return total
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--output", type=Path, required=True)
@@ -546,8 +690,16 @@ def main():
     summary += "\n".join(f'- {r["id"]}: {r["status"]}' for r in results) + "\n"
     (output / "summary.md").write_text(summary, encoding="utf-8")
     print(json.dumps(report, ensure_ascii=True, sort_keys=True))
-    hashes = pack_evidence(output, LIMIT)
-    print(json.dumps({"files": hashes, "upload_status": report["upload_status"]}, sort_keys=True))
+    try:
+        schema = json.loads((ROOT / "qa/visual/evidence.schema.json").read_text(encoding="utf-8"))
+        validate_report(report, pilot, schema)
+        hashes = pack_evidence(output, LIMIT)
+        total = verify_evidence(output, report, hashes, LIMIT)
+        print(json.dumps({"files": hashes, "verified_bytes": total, "evidence_validation": "pass",
+                          "upload_status": report["upload_status"]}, sort_keys=True))
+    except (ValueError, OSError, KeyError, TypeError) as exc:
+        print(json.dumps({"evidence_validation": "blocked", "error_type": type(exc).__name__}))
+        return 1
     if os.getenv("GITHUB_STEP_SUMMARY"):
         with open(os.environ["GITHUB_STEP_SUMMARY"], "a", encoding="utf-8") as stream:
             stream.write(summary)

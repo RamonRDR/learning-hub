@@ -76,7 +76,9 @@
           "viewport",
           "status",
           "visual_acceptance",
-          "attempted"
+          "attempted",
+          "checks",
+          "utc"
         ],
         "properties": {
           "status": {
@@ -91,6 +93,62 @@
           },
           "attempted": {
             "type": "boolean"
+          },
+          "id": {
+            "type": "string"
+          },
+          "url": {
+            "type": "string"
+          },
+          "expected_sha": {
+            "type": "string",
+            "pattern": "[0-9a-f]{40}"
+          },
+          "language": {
+            "enum": [
+              "EN",
+              "PT-BR",
+              "ES"
+            ]
+          },
+          "device": {
+            "enum": [
+              "desktop",
+              "mobile"
+            ]
+          },
+          "requested_theme": {
+            "enum": [
+              "light",
+              "dark"
+            ]
+          },
+          "viewport": {
+            "type": "object",
+            "required": [
+              "width",
+              "height"
+            ],
+            "properties": {
+              "width": {
+                "type": "integer",
+                "minimum": 1
+              },
+              "height": {
+                "type": "integer",
+                "minimum": 1
+              }
+            }
+          },
+          "checks": {
+            "type": "object"
+          },
+          "utc": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "screenshots": {
+            "type": "object"
           }
         }
       }
