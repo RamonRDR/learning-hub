@@ -10,7 +10,7 @@
 
 [![English](docs/assets/language-badges/language-en-v2.svg)](README.md) [![Português](docs/assets/language-badges/language-pt-br-v2.svg)](docs/localized/README.pt-BR.md) [![Español](docs/assets/language-badges/language-es-v2.svg)](docs/localized/README.es.md)
 
-Free, open-source, multilingual learning hub for software engineering. Study guides, practical learning resources, technology roadmaps, and career paths for Junior and Mid-level developers.
+Free, open-source, multilingual learning hub for software engineering. Study, practice and prepare for technical interviews at Junior, Mid-level and Senior depth.
 
 <h2 align="center">Published study guides</h2>
 
@@ -27,7 +27,48 @@ Free, open-source, multilingual learning hub for software engineering. Study gui
 - [Git Study Guide](https://github.com/RamonRDR/git-study-guide/blob/main/README.md) · [v1.0.0](https://github.com/RamonRDR/git-study-guide/releases/tag/v1.0.0) — Version control, collaboration, command reference and professional workflows.
 <!-- technology-catalog:end -->
 
-The catalog indexes published guides; cross-repository automation and career paths remain separate stages.
+## Practice Hub
+
+| Resource | Python | Git |
+|---|---|---|
+| Quizzes | [160](https://github.com/RamonRDR/python-study-guide/blob/v2.0.0/quizzes/README.md) | [36](https://github.com/RamonRDR/git-study-guide/blob/v1.0.0/exercises/01-quizzes/README.md) |
+| Exercises and challenges | [30](https://github.com/RamonRDR/python-study-guide/blob/v2.0.0/exercises/README.md) | [12](https://github.com/RamonRDR/git-study-guide/blob/v1.0.0/exercises/02-challenges/README.md) |
+| Practical projects | [8](https://github.com/RamonRDR/python-study-guide/blob/v2.0.0/practical-projects/README.md) | [8](https://github.com/RamonRDR/git-study-guide/blob/v1.0.0/practical-projects/README.md) |
+
+## Practice by Seniority
+
+Recommended audience, not a formal seniority classification. The examples retain their native difficulty; explore the full banks above. Choose according to prerequisites and experience.
+
+| Recommended level | Python | Git |
+|---|---|---|
+| Junior | [Vowel counter](https://github.com/RamonRDR/python-study-guide/blob/v2.0.0/exercises/problem-solving/vowel-counter/README.md) (Easy) | [First committed snapshot](https://github.com/RamonRDR/git-study-guide/blob/v1.0.0/exercises/02-challenges/README.md#first-committed-snapshot) (Easy) |
+| Mid-level | [Binary insertion index](https://github.com/RamonRDR/python-study-guide/blob/v2.0.0/exercises/problem-solving/binary-insertion-index/README.md) (Medium) | [Resolve a conflict](https://github.com/RamonRDR/git-study-guide/blob/v1.0.0/exercises/02-challenges/README.md#resolve-a-conflict) (Medium) |
+| Senior | [Inventory reconciliation](https://github.com/RamonRDR/python-study-guide/blob/v2.0.0/exercises/problem-solving/inventory-reconciliation/README.md) (Hard) | [Recover a displaced tip](https://github.com/RamonRDR/git-study-guide/blob/v1.0.0/exercises/02-challenges/README.md#recover-a-displaced-tip) (Hard) |
+
+## Technical Interview Hub
+
+Python has 60 questions with native seniority (24 Junior, 24 Mid-level, 12 Senior). Git has 24 questions with native difficulty, not native seniority. The Git samples are suggested starting points.
+
+Full question banks: [Python (60)](https://github.com/RamonRDR/python-study-guide/blob/v2.0.0/technical-interview-preparation/22-technical-interview-question-bank/README.md) · [Git (24)](https://github.com/RamonRDR/git-study-guide/blob/v1.0.0/exercises/03-interviews/README.md)
+
+| Level | Python questions | Sample Python question | Git sample (native difficulty) |
+|---|---:|---|---|
+| Junior | 24 | [Open](https://github.com/RamonRDR/python-study-guide/blob/v2.0.0/technical-interview-preparation/22-technical-interview-question-bank/README.md#interviewallowed-tools) | [Version control](https://github.com/RamonRDR/git-study-guide/blob/v1.0.0/exercises/03-interviews/README.md#version-control) (Easy) |
+| Mid-level | 24 | [Open](https://github.com/RamonRDR/python-study-guide/blob/v2.0.0/technical-interview-preparation/22-technical-interview-question-bank/README.md#interviewincomplete-live-task) | [Fetch vs pull](https://github.com/RamonRDR/git-study-guide/blob/v1.0.0/exercises/03-interviews/README.md#fetch-vs-pull) (Medium) |
+| Senior | 12 | [Open](https://github.com/RamonRDR/python-study-guide/blob/v2.0.0/technical-interview-preparation/22-technical-interview-question-bank/README.md#interviewscope-prioritization) | [Object model](https://github.com/RamonRDR/git-study-guide/blob/v1.0.0/exercises/03-interviews/README.md#object-model) (Hard) |
+
+## Mock Interviews
+
+Python mocks have native seniority; Git assessments have native difficulty (easy, medium, hard). These are suggested practice paths, not hiring standards. Use local tools and the guides' own self-assessment rubrics.
+
+| Recommended level | Python | Git |
+|---|---|---|
+| Junior | [Junior mock](https://github.com/RamonRDR/python-study-guide/blob/v2.0.0/technical-interview-preparation/24-mock-interviews-and-self-assessment/README.md#junior-mock) (30 min) | [Foundation assessment](https://github.com/RamonRDR/git-study-guide/blob/v1.0.0/exercises/04-mock-assessments/README.md#foundation-assessment) (35 min, Easy) |
+| Mid-level | [Mid-level mock](https://github.com/RamonRDR/python-study-guide/blob/v2.0.0/technical-interview-preparation/24-mock-interviews-and-self-assessment/README.md#mid-level-mock) (45 min) | [Collaboration assessment](https://github.com/RamonRDR/git-study-guide/blob/v1.0.0/exercises/04-mock-assessments/README.md#collaboration-assessment) (45 min, Medium) |
+| Senior | [Senior mock](https://github.com/RamonRDR/python-study-guide/blob/v2.0.0/technical-interview-preparation/24-mock-interviews-and-self-assessment/README.md#senior-mock) (60 min) | [Professional assessment](https://github.com/RamonRDR/git-study-guide/blob/v1.0.0/exercises/04-mock-assessments/README.md#professional-assessment) (60 min, Hard) |
+
+## Project documentation
+
 
 - [Brand and assets](docs/branding.md)
 - [Technology catalog contract](docs/catalog.md)
