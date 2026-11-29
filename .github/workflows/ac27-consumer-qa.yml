@@ -1,0 +1,78 @@
+name: AC-27 Pinned Consumer QA
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - '.github/workflows/ac27-consumer-qa.yml'
+      - 'scripts/check_pinned_consumers.py'
+      - 'tests/test_check_pinned_consumers.py'
+      - 'docs/integration-qa-ac27*.md'
+      - 'docs/adr/0004-pinned-consumer-qa*.md'
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/ac27-consumer-qa.yml'
+      - 'scripts/check_pinned_consumers.py'
+      - 'tests/test_check_pinned_consumers.py'
+      - 'docs/integration-qa-ac27*.md'
+      - 'docs/adr/0004-pinned-consumer-qa*.md'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  consumer:
+    name: AC-27 (${{ matrix.target }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - target: python-study-guide
+            current: 8d7b167ec09e2b8c5d794bf6c7b76dc791b44c58
+            legacy: 0a77edc9f7b2841524c09b78e6651abd9ad0133a
+          - target: git-study-guide
+            current: c0b8b35e285cf9632868810500aec625f2501478
+            legacy: 533331e5ada82a45651e58151dbc33fb3de55f04
+          - target: RamonRDR
+            current: cff8b11d0d738f97bfe3bd6574b58feff3fa25a5
+            legacy: 9f22a21c68160931d985390913b0be1e68bc6b74
+    steps:
+      - name: Checkout registry
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          path: registry
+          persist-credentials: false
+      - name: Checkout pinned integrated consumer
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: RamonRDR/${{ matrix.target }}
+          ref: '${{ matrix.current }}'
+          path: inputs/current
+          persist-credentials: false
+          submodules: false
+          lfs: false
+      - name: Checkout pinned pre-integration consumer
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: RamonRDR/${{ matrix.target }}
+          ref: '${{ matrix.legacy }}'
+          path: inputs/legacy
+          persist-credentials: false
+          submodules: false
+          lfs: false
+      - name: Set up Python
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.12'
+      - name: Check actual consumer and regenerate disposable legacy copy
+        working-directory: registry
+        env:
+          TARGET: '${{ matrix.target }}'
+          CURRENT_SHA: '${{ matrix.current }}'
+          LEGACY_SHA: '${{ matrix.legacy }}'
+        run: |
+          python scripts/check_pinned_consumers.py --target "$TARGET" --current ../inputs/current --current-sha "$CURRENT_SHA" --legacy ../inputs/legacy --legacy-sha "$LEGACY_SHA"
