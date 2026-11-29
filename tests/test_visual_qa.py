@@ -211,9 +211,12 @@ class VisualQAContractTests(unittest.TestCase):
         for status in (301, 302, 303, 307, 308, 200):
             with self.subTest(status=status):
                 route = MagicMock()
-                response = MagicMock(status=status)
+                route.request.url = "https://github.com/RamonRDR"
+                route.request.method = "GET"
+                route.request.resource_type = "document"
+                response = MagicMock(status=status, headers={"location": "https://github.com/other"})
                 route.fetch.return_value = response
-                self.assertEqual(qa.deliver_without_redirect(route), status == 200)
+                self.assertEqual(qa.deliver_checked_response(route, set()), status == 200)
                 route.fetch.assert_called_once_with(max_redirects=0, max_retries=0, timeout=15000)
                 response.dispose.assert_called_once()
                 if status == 200:
@@ -221,6 +224,73 @@ class VisualQAContractTests(unittest.TestCase):
                 else:
                     route.abort.assert_called_once()
                     route.fulfill.assert_not_called()
+
+    def test_allowed_image_redirect_is_fetched_once_with_clean_headers(self):
+        from unittest.mock import MagicMock
+        route = MagicMock()
+        route.request.url = "https://github.com/RamonRDR/learning-hub/raw/main/a.png"
+        route.request.method = "GET"
+        route.request.resource_type = "image"
+        target = "https://raw.githubusercontent.com/RamonRDR/learning-hub/main/a.png"
+        first = MagicMock(status=302, headers={"location": target})
+        second = MagicMock(status=200, headers={"content-type": "image/png"})
+        second.body.return_value = b"png bytes"
+        route.fetch.side_effect = [first, second]
+        log = set()
+        self.assertTrue(qa.deliver_checked_response(route, log))
+        self.assertEqual(route.fetch.call_count, 2)
+        self.assertEqual(route.fetch.call_args.kwargs["url"], target)
+        self.assertEqual(route.fetch.call_args.kwargs["headers"], {"accept": "image/*"})
+        route.fulfill.assert_called_once_with(status=200, headers={"content-type": "image/png", "x-content-type-options": "nosniff"}, body=b"png bytes")
+        self.assertIn(("github.com", "raw.githubusercontent.com", "image", "allowed"), log)
+        first.dispose.assert_called_once()
+        second.dispose.assert_called_once()
+
+    def test_image_redirect_denies_unsafe_destination(self):
+        from unittest.mock import MagicMock
+        src = "https://github.com/RamonRDR/learning-hub/raw/main/a.png"
+        for target in ("http://raw.githubusercontent.com/a", "https://evil.test/a",
+                       "https://raw.githubusercontent.com.evil.test/a", "https://user@raw.githubusercontent.com/a",
+                       "https://raw.githubusercontent.com:444/a", "https://127.0.0.1/a",
+                       "https://viewscreen.githubusercontent.com/markdown/mermaid", src):
+            with self.subTest(target=target):
+                route = MagicMock()
+                route.request.url = src
+                route.request.method = "GET"
+                route.request.resource_type = "image"
+                route.fetch.return_value = MagicMock(status=302, headers={"location": target})
+                self.assertFalse(qa.deliver_checked_response(route, set()))
+                self.assertEqual(route.fetch.call_count, 1)
+                route.fulfill.assert_not_called()
+
+    def test_image_redirect_limit_and_final_mime(self):
+        from unittest.mock import MagicMock
+        for non_image in (False, True):
+            route = MagicMock()
+            route.request.url = "https://github.com/start"
+            route.request.method = "GET"
+            route.request.resource_type = "image"
+            responses = [MagicMock(status=302, headers={"location": f"https://raw.githubusercontent.com/a{i}"}) for i in range(qa.REDIRECT_LIMIT + 1)]
+            if non_image:
+                responses = [responses[0], MagicMock(status=200, headers={"content-type": "text/html"})]
+            route.fetch.side_effect = responses
+            self.assertFalse(qa.deliver_checked_response(route, set()))
+            self.assertEqual(route.fetch.call_count, len(responses))
+            route.fulfill.assert_not_called()
+
+    def test_navigation_503_has_one_bounded_retry(self):
+        from unittest.mock import MagicMock
+        url = qa.blob_url("python-study-guide", "PT-BR")
+        for header, expected in [("2", [503, 200]), ("120", [503])]:
+            with self.subTest(header=header):
+                page = MagicMock(url=url)
+                page.goto.side_effect = [MagicMock(status=503, headers={"retry-after": header}), MagicMock(status=200)]
+                waits = []
+                verifier = qa.LinkVerifier(sleep=waits.append)
+                _, statuses = qa.navigate_pilot(page, url, verifier)
+                self.assertEqual(statuses, expected)
+                self.assertEqual(page.goto.call_count, len(expected))
+                self.assertEqual(waits, [2] if len(expected) == 2 else [])
 
     def test_runtime_schema_rejects_invalid_manifest(self):
         with tempfile.TemporaryDirectory() as tmp, patch.object(qa, "main_refs", side_effect=RuntimeError("unavailable")):

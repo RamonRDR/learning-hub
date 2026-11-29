@@ -14,7 +14,7 @@ import time
 from email.utils import parsedate_to_datetime
 from datetime import datetime, timezone
 from pathlib import Path
-from urllib.parse import urlsplit
+from urllib.parse import urlsplit, urljoin
 
 ROOT = Path(__file__).resolve().parents[1]
 BASELINE = {
@@ -209,17 +209,87 @@ def finalize_links(result, verifier, request):
         result["status"] = automated_status(checks)
 
 
-def deliver_without_redirect(route):
-    """Fetch the real response once; never hand a redirect to the browser."""
-    response = route.fetch(max_redirects=0, max_retries=0, timeout=15000)
+REDIRECT_LIMIT = 3
+REDIRECT_STATUSES = {301, 302, 303, 307, 308}
+IMAGE_REDIRECT_HOSTS = {"github.com", "raw.githubusercontent.com", "media.githubusercontent.com",
+                        "user-images.githubusercontent.com", "camo.githubusercontent.com",
+                        "objects.githubusercontent.com"}
+
+
+def image_redirect_target(current, location, method, resource_type):
+    # Only public image delivery on existing explicitly approved GitHub hosts.
+    # Documents, scripts, styles, Mermaid frames and other requests cannot redirect.
+    if not location or resource_type != "image" or method not in {"GET", "HEAD"}:
+        return None
+    if any(ord(ch) < 33 or ord(ch) == 127 or ch == chr(92) for ch in location):
+        return None
     try:
-        if 300 <= response.status < 400 and response.status != 304:
-            route.abort()
-            return False
-        route.fulfill(response=response)
-        return True
-    finally:
-        response.dispose()
+        target = urljoin(current, location)
+        src, dst = urlsplit(current), urlsplit(target)
+        if (src.hostname not in IMAGE_REDIRECT_HOSTS or dst.hostname not in IMAGE_REDIRECT_HOSTS
+                or not permitted_request(target, method) or dst.fragment):
+            return None
+        return target
+    except ValueError:
+        return None
+
+
+def deliver_checked_response(route, redirect_log):
+    """No automatic redirect; validate each image hop before requesting it."""
+    req = route.request
+    current = req.url
+    visited = {current}
+    for hop in range(REDIRECT_LIMIT + 1):
+        options = {"max_redirects": 0, "max_retries": 0, "timeout": 15000}
+        if hop:
+            # Do not forward authentication, cookies, referer or arbitrary headers.
+            options.update(url=current, method=req.method, headers={"accept": "image/*"})
+        response = route.fetch(**options)
+        try:
+            if response.status in REDIRECT_STATUSES:
+                target = image_redirect_target(current, response.headers.get("location"), req.method, req.resource_type)
+                source_host = urlsplit(current).hostname or "unknown"
+                target_host = urlsplit(target).hostname if target else "denied"
+                if not target or target in visited or hop == REDIRECT_LIMIT:
+                    redirect_log.add((source_host, target_host, req.resource_type, "blocked"))
+                    route.abort()
+                    return False
+                redirect_log.add((source_host, target_host, req.resource_type, "allowed"))
+                visited.add(target)
+                current = target
+                continue
+            if 300 <= response.status < 400 and response.status != 304:
+                route.abort()
+                return False
+            if hop:
+                # A redirect may not convert an image request into executable HTML.
+                if response.status != 200 or not response.headers.get("content-type", "").lower().startswith("image/"):
+                    route.abort()
+                    return False
+                route.fulfill(status=response.status,
+                              headers={"content-type": response.headers["content-type"],
+                                       "x-content-type-options": "nosniff"},
+                              body=response.body())
+            else:
+                route.fulfill(response=response)
+            return True
+        finally:
+            response.dispose()
+    raise AssertionError("unreachable")
+
+
+def navigate_pilot(page, url, verifier):
+    response = page.goto(url, wait_until="domcontentloaded", timeout=35000)
+    statuses = [response.status if response else None]
+    if response and response.status == 503 and page.url.rstrip("/") == url.rstrip("/"):
+        # One bounded retry for a transient 503, sharing the existing wait budget.
+        delay = max(LINK_INTERVAL, retry_delay(response.headers.get("retry-after")))
+        if not verifier.stopped and delay <= verifier.budget:
+            verifier.budget -= delay
+            verifier.sleep(delay)
+            response = page.goto(url, wait_until="domcontentloaded", timeout=35000)
+            statuses.append(response.status if response else None)
+    return response, statuses
 
 
 def evaluate_layout(metrics, width):
@@ -302,6 +372,7 @@ def capture(browser, s, output, verifier):
     blocked_details = set()
     mermaid_requests = set()
     redirect_blocks = set()
+    redirect_hops = set()
     transport_errors = set()
     ctx = browser.new_context(viewport=viewport, screen=viewport, device_scale_factor=1, is_mobile=mobile,
                               has_touch=mobile, color_scheme=s["theme"], service_workers="block",
@@ -322,7 +393,7 @@ def capture(browser, s, output, verifier):
                 mermaid_requests.add(req.resource_type)
         if allowed:
             try:
-                if not deliver_without_redirect(route):
+                if not deliver_checked_response(route, redirect_hops):
                     redirect_blocks.add((host, req.resource_type))
             except Exception:
                 transport_errors.add((host, req.resource_type))
@@ -341,13 +412,15 @@ def capture(browser, s, output, verifier):
     page = ctx.new_page()
     page.set_default_timeout(15_000)
     try:
-        response = page.goto(s["url"], wait_until="domcontentloaded", timeout=35_000)
+        response, statuses = navigate_pilot(page, s["url"], verifier)
+        result["navigation_statuses"] = statuses
         result["final_url"] = page.url if permitted_request(page.url, "GET") else "unexpected destination"
         result["http_status"] = response.status if response else None
         checks["live_page"] = bool(response and response.status == 200 and page.url.rstrip("/") == s["url"].rstrip("/"))
         if response and page.url.rstrip("/") == s["url"].rstrip("/"):
             verifier.observe_navigation(s["url"], response.status)
         if not checks["live_page"]:
+            result["block_reason"] = "navigation_http_" + str(result["http_status"])
             raise RuntimeError("Live page identity not proven")
         article = page.locator("article.markdown-body")
         article.wait_for(state="visible")
@@ -468,6 +541,7 @@ def capture(browser, s, output, verifier):
         result["blocked_resource_types"] = [list(item) for item in sorted(blocked_details)]
         result["mermaid_allowed_resource_types"] = sorted(mermaid_requests)
         result["redirect_blocks"] = [list(item) for item in sorted(redirect_blocks)]
+        result["redirect_hops"] = [list(item) for item in sorted(redirect_hops)]
         result["transport_errors"] = [list(item) for item in sorted(transport_errors)]
         if result.get("capture_complete"):
             checks["network_policy"] = not blocked and not redirect_blocks and not transport_errors
