@@ -124,3 +124,84 @@ class VisualQAContractTests(unittest.TestCase):
         self.assertEqual(report["preflight"]["status"], "failed")
         self.assertTrue(all(r["status"] == "blocked" and not r["attempted"] for r in report["results"]))
         self.assertEqual(report["baseline_after_outcome"]["status"], "verified")
+
+    def test_retry_after_seconds_and_date(self):
+        from datetime import datetime, timezone
+        now = datetime(2026, 11, 29, 0, 0, tzinfo=timezone.utc)
+        self.assertEqual(qa.retry_delay("12", now), 12)
+        self.assertEqual(qa.retry_delay("Sun, 29 Nov 2026 00:00:20 GMT", now), 20)
+        self.assertEqual(qa.retry_delay(None, now), 60)
+        self.assertEqual(qa.retry_delay("invalid", now), 60)
+
+    def test_link_navigation_cache_and_bounded_retry(self):
+        from unittest.mock import MagicMock
+        clock = [0.0]
+        waits = []
+        def sleep(seconds):
+            waits.append(seconds)
+            clock[0] += seconds
+        verifier = qa.LinkVerifier(sleep=sleep, clock=lambda: clock[0])
+        url = qa.blob_url("learning-hub", "EN")
+        other = qa.blob_url("learning-hub", "ES")
+        request = MagicMock()
+        first, second = MagicMock(status=429, headers={"retry-after": "5"}), MagicMock(status=200, headers={})
+        request.get.side_effect = [first, second]
+        verifier.observe_navigation(url, 200)
+        self.assertEqual(verifier.check(url, request)["source"], "live_navigation")
+        self.assertEqual(request.get.call_count, 0)
+        self.assertEqual(verifier.check(other, request)["status"], 200)
+        self.assertEqual(request.get.call_count, 2)
+        self.assertGreaterEqual(sum(waits), 5)
+        self.assertEqual(verifier.check(other, request)["attempts"], 2)
+        self.assertEqual(request.get.call_count, 2)
+
+    def test_persistent_429_or_long_wait_stops_remaining_probes(self):
+        from unittest.mock import MagicMock
+        for header, attempts in [("120", 1), ("1", 2)]:
+            with self.subTest(header=header):
+                request = MagicMock()
+                request.get.return_value = MagicMock(status=429, headers={"retry-after": header})
+                verifier = qa.LinkVerifier(sleep=lambda _: None, clock=lambda: 0)
+                self.assertEqual(verifier.check(qa.blob_url("learning-hub", "EN"), request)["status"], 429)
+                self.assertTrue(verifier.stopped)
+                self.assertEqual(verifier.check(qa.blob_url("learning-hub", "ES"), request)["source"], "rate_limit_stop")
+                self.assertEqual(request.get.call_count, attempts)
+
+    def test_navigation_429_stops_probes_and_preserves_status(self):
+        from unittest.mock import MagicMock
+        request = MagicMock()
+        verifier = qa.LinkVerifier()
+        url = qa.blob_url("learning-hub", "EN")
+        verifier.observe_navigation(url, 429)
+        self.assertEqual(verifier.check(url, request)["status"], 429)
+        self.assertIsNone(verifier.check(qa.blob_url("learning-hub", "ES"), request)["status"])
+        request.get.assert_not_called()
+
+    def test_rate_limit_blocks_not_pass_and_real_failure_remains_failure(self):
+        from unittest.mock import MagicMock
+        url = qa.blob_url("learning-hub", "EN")
+        verifier = qa.LinkVerifier()
+        verifier.observe_navigation(url, 429)
+        for focus, expected in [(True, "blocked"), (False, "fail")]:
+            result = {"capture_complete": True, "expected_links": [url], "checks": {"keyboard_focus": focus}}
+            qa.finalize_links(result, verifier, MagicMock())
+            self.assertEqual(result["status"], expected)
+            self.assertFalse(result["checks"]["institutional_links_reachable"])
+
+    def test_mermaid_permission_is_scoped(self):
+        frame = "https://viewscreen.githubusercontent.com/markdown/mermaid?color_mode=dark"
+        profile = qa.PROFILE_URL
+        self.assertTrue(qa.permitted_mermaid_request(frame, "GET", "document", "about:blank", profile, profile))
+        asset = "https://viewscreen.githubusercontent.com/static/assets/mermaid.js"
+        self.assertTrue(qa.permitted_mermaid_request(asset, "GET", "script", frame, profile, profile))
+        for url, method, kind, initiator, parent, target in [
+            (frame, "POST", "document", "about:blank", profile, profile),
+            (frame, "GET", "document", "about:blank", "", profile),
+            (frame, "GET", "document", "about:blank", profile, "https://github.com/other"),
+            (frame.replace("mermaid?", "geojson?"), "GET", "document", "about:blank", profile, profile),
+            (asset, "GET", "script", "https://evil.test", profile, profile),
+            (asset.replace("mermaid.js", "%2e%2e/a.js"), "GET", "script", frame, profile, profile),
+            (asset.replace("viewscreen.githubusercontent.com", "viewscreen.githubusercontent.com.evil.test"), "GET", "script", frame, profile, profile),
+        ]:
+            self.assertFalse(qa.permitted_mermaid_request(url, method, kind, initiator, parent, target))
+        self.assertFalse(qa.permitted_request(frame, "GET"))

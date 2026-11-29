@@ -10,6 +10,8 @@ import os
 import re
 import struct
 import subprocess
+import time
+from email.utils import parsedate_to_datetime
 from datetime import datetime, timezone
 from pathlib import Path
 from urllib.parse import urlsplit
@@ -80,6 +82,133 @@ def permitted_request(url, method):
         return False
 
 
+VIEWSCREEN = "viewscreen.githubusercontent.com"
+PROFILE_URL = "https://github.com/RamonRDR"
+MERMAID_PATH = "/markdown/mermaid"
+MERMAID_COUNT = 4
+LINK_INTERVAL = 1.0
+LINK_WAIT_BUDGET = 90.0
+
+
+def is_mermaid_frame(url):
+    try:
+        p = urlsplit(url)
+        return (p.scheme == "https" and p.hostname == VIEWSCREEN
+                and p.port in (None, 443) and not p.username and not p.password
+                and p.path == MERMAID_PATH)
+    except ValueError:
+        return False
+
+
+def permitted_mermaid_request(url, method, resource_type, frame_url, parent_url, scenario_url):
+    # Official GitHub rich renderer; required by four Mermaid blocks in pinned Profile EN.
+    # No blanket host permission, no top-level navigation, no other rendering formats.
+    if scenario_url != PROFILE_URL or parent_url.rstrip("/") != PROFILE_URL or method not in {"GET", "HEAD"}:
+        return False
+    if resource_type == "document":
+        return is_mermaid_frame(url)
+    try:
+        p = urlsplit(url)
+        return (is_mermaid_frame(frame_url) and p.scheme == "https"
+                and p.hostname == VIEWSCREEN and p.port in (None, 443)
+                and not p.username and not p.password
+                and resource_type in {"script", "stylesheet", "font", "image"}
+                and p.path.startswith("/static/assets/")
+                and not any(part in {".", ".."} for part in p.path.split("/"))
+                and "%" not in p.path)
+    except ValueError:
+        return False
+
+
+def retry_delay(value, now=None):
+    # Retry-After can be delta-seconds or an HTTP date. Missing/malformed -> 60s.
+    if value:
+        if value.strip().isascii() and value.strip().isdigit():
+            try:
+                return float(int(value.strip()))
+            except (ValueError, OverflowError):
+                return float("inf")
+        try:
+            target = parsedate_to_datetime(value)
+            if target.tzinfo is not None:
+                return max(0.0, (target - (now or datetime.now(timezone.utc))).total_seconds())
+        except (TypeError, ValueError, OverflowError):
+            pass
+    return 60.0
+
+
+class LinkVerifier:
+    """One run-scoped cache; serial probes, one retry, shared wait budget, stop on persistent 429."""
+    def __init__(self, sleep=time.sleep, clock=time.monotonic, budget=LINK_WAIT_BUDGET):
+        self.cache = {}
+        self.sleep = sleep
+        self.clock = clock
+        self.budget = budget
+        self.last_request = None
+        self.stopped = False
+
+    def observe_navigation(self, url, status):
+        if status == 200:
+            self.cache[url] = {"status": 200, "source": "live_navigation", "attempts": 0}
+        elif status == 429:
+            self.cache[url] = {"status": 429, "source": "live_navigation", "attempts": 0}
+            self.stopped = True
+
+    def check(self, url, request):
+        if url in self.cache:
+            return self.cache[url]
+        if self.stopped:
+            return {"status": None, "source": "rate_limit_stop", "attempts": 0}
+        # Only callers' fixed matrix targets are accepted; no redirects.
+        if url not in {blob_url(r, l) for r in BASELINE for l in LANGUAGES}:
+            raise ValueError("Link target outside canonical matrix")
+        attempts = 0
+        for _ in range(2):
+            if self.last_request is not None:
+                self.sleep(max(0.0, LINK_INTERVAL - (self.clock() - self.last_request)))
+            self.last_request = self.clock()
+            attempts += 1
+            try:
+                resp = request.get(url, timeout=15000, max_redirects=0)
+                try:
+                    status = resp.status
+                    header = resp.headers.get("retry-after")
+                finally:
+                    resp.dispose()
+            except Exception:
+                self.cache[url] = {"status": None, "source": "probe_error", "attempts": attempts}
+                return self.cache[url]
+            if status != 429:
+                self.cache[url] = {"status": status, "source": "probe", "attempts": attempts}
+                return self.cache[url]
+            delay = max(LINK_INTERVAL, retry_delay(header))
+            if attempts == 2 or delay > self.budget:
+                self.stopped = True
+                self.cache[url] = {"status": 429, "source": "rate_limit", "attempts": attempts}
+                return self.cache[url]
+            self.budget -= delay
+            self.sleep(delay)
+        raise AssertionError("unreachable")
+
+
+def finalize_links(result, verifier, request):
+    if "expected_links" not in result:
+        return
+    details = {url: verifier.check(url, request) for url in result.pop("expected_links")}
+    result["institutional_links"] = {url: item["status"] for url, item in details.items()}
+    result["link_evidence"] = details
+    checks = result["checks"]
+    checks["institutional_links_reachable"] = all(item["status"] == 200 for item in details.values())
+    transient = any(item["status"] in {None, 429} for item in details.values())
+    other_failure = any(not value for key, value in checks.items() if key != "institutional_links_reachable")
+    hard_link_failure = any(item["status"] not in {None, 429, 200} for item in details.values())
+    if result.get("capture_complete") and transient and not other_failure and not hard_link_failure:
+        result["status"] = "blocked"
+        result["block_reason"] = "link_verification_unavailable"
+    elif result.get("capture_complete"):
+        result["status"] = automated_status(checks)
+
+
 def evaluate_layout(metrics, width):
     # Internal table scrolling is allowed, document/README overflow is not.
     return (abs(metrics["viewport"] - width) <= 2
@@ -148,7 +277,7 @@ def blocked_result(s, reason):
             "block_reason": reason, "attempted": False}
 
 
-def capture(browser, s, output, link_cache):
+def capture(browser, s, output, verifier):
     viewport = VIEWPORTS[s["device"]]
     mobile = s["device"] == "mobile"
     result = {"id": s["id"], "url": s["url"], "expected_sha": s["sha"], "language": s["language"],
@@ -157,6 +286,8 @@ def capture(browser, s, output, link_cache):
     result["attempted"] = True
     checks = result["checks"]
     blocked = set()
+    blocked_details = set()
+    mermaid_requests = set()
     ctx = browser.new_context(viewport=viewport, screen=viewport, device_scale_factor=1, is_mobile=mobile,
                               has_touch=mobile, color_scheme=s["theme"], service_workers="block",
                               locale="en-US", reduced_motion="reduce", accept_downloads=False)
@@ -164,10 +295,23 @@ def capture(browser, s, output, link_cache):
         req = route.request
         if permitted_request(req.url, req.method):
             route.continue_()
-        else:
-            if req.resource_type in {"image", "stylesheet", "font", "document", "script"}:
-                blocked.add(urlsplit(req.url).hostname or "non-https")
-            route.abort()
+            return
+        try:
+            frame = req.frame
+            parent = frame.parent_frame
+            allowed = permitted_mermaid_request(req.url, req.method, req.resource_type,
+                                                frame.url, parent.url if parent else "", s["url"])
+        except Exception:
+            allowed = False
+        if allowed:
+            mermaid_requests.add(req.resource_type)
+            route.continue_()
+            return
+        if req.resource_type in {"image", "stylesheet", "font", "document", "script"}:
+            host = urlsplit(req.url).hostname or "non-https"
+            blocked.add(host)
+            blocked_details.add((host, req.resource_type))
+        route.abort()
     ctx.route("**/*", network)
     ctx.route_web_socket("**/*", lambda ws: ws.close())
     page = ctx.new_page()
@@ -177,6 +321,8 @@ def capture(browser, s, output, link_cache):
         result["final_url"] = page.url if permitted_request(page.url, "GET") else "unexpected destination"
         result["http_status"] = response.status if response else None
         checks["live_page"] = bool(response and response.status == 200 and page.url.rstrip("/") == s["url"].rstrip("/"))
+        if response and page.url.rstrip("/") == s["url"].rstrip("/"):
+            verifier.observe_navigation(s["url"], response.status)
         if not checks["live_page"]:
             raise RuntimeError("Live page identity not proven")
         article = page.locator("article.markdown-body")
@@ -234,17 +380,28 @@ def capture(browser, s, output, link_cache):
         hrefs = set(article.locator("a[href]").evaluate_all("(links) => links.map(a => a.href)"))
         expected = expected_links(s)
         checks["institutional_links_present"] = expected.issubset(hrefs)
-        # Explicit, bounded targets only. No redirects or arbitrary link crawling.
-        for url in sorted(expected):
-            if url not in link_cache:
-                try:
-                    resp = ctx.request.get(url, timeout=15_000, max_redirects=0)
-                    link_cache[url] = resp.status
-                    resp.dispose()
-                except Exception:
-                    link_cache[url] = None
-        result["institutional_links"] = {url: link_cache[url] for url in sorted(expected)}
-        checks["institutional_links_reachable"] = all(link_cache[url] == 200 for url in expected)
+        # Defer link probes until after the four real navigations. Reuse exact HTTP 200 evidence.
+        result["expected_links"] = sorted(expected)
+        if s["url"] == PROFILE_URL:
+            # The four rich displays are part of the pinned README, not optional decoration.
+            frames = article.locator('iframe[src^="https://viewscreen.githubusercontent.com/markdown/mermaid"]')
+            try:
+                frames.first.wait_for(state="attached", timeout=15000)
+                for index in range(min(frames.count(), MERMAID_COUNT)):
+                    frames.nth(index).scroll_into_view_if_needed(timeout=5000)
+                rendered = 0
+                for frame in page.frames:
+                    if is_mermaid_frame(frame.url):
+                        try:
+                            frame.locator("svg").first.wait_for(state="visible", timeout=5000)
+                            rendered += 1
+                        except Exception:
+                            pass
+                result["mermaid"] = {"expected": MERMAID_COUNT, "frames": frames.count(), "rendered": rendered}
+                checks["mermaid_rendered"] = frames.count() == MERMAID_COUNT and rendered == MERMAID_COUNT
+            except Exception:
+                result["mermaid"] = {"expected": MERMAID_COUNT, "frames": frames.count(), "rendered": 0}
+                checks["mermaid_rendered"] = False
         # Capture top and full page; all visual judgments remain pending.
         page.evaluate("window.scrollTo(0,0)")
         shotdir = output / "screenshots"
@@ -263,12 +420,18 @@ def capture(browser, s, output, link_cache):
         page.keyboard.press("Tab")
         result["keyboard_focus"] = bool(page.evaluate("() => document.activeElement && document.activeElement !== document.body"))
         checks["keyboard_focus"] = result["keyboard_focus"]
-        result["status"] = automated_status(checks)
+        result["capture_complete"] = True
+        result["status"] = "blocked"
+        result["block_reason"] = "link_verification_pending"
     except Exception as exc:
         # Do not dump arbitrary page content, URLs, headers or exception strings to CI.
         result["error_type"] = type(exc).__name__
     finally:
         result["blocked_resource_hosts"] = sorted(blocked)
+        result["blocked_resource_types"] = [list(item) for item in sorted(blocked_details)]
+        result["mermaid_allowed_resource_types"] = sorted(mermaid_requests)
+        if result.get("capture_complete"):
+            checks["network_policy"] = not blocked
         ctx.close()
     return result
 
@@ -325,14 +488,26 @@ def run_pilot(pilot, output):
                     version = browser.version
                     sandbox_preflight(browser)
                     preflight = {"status": "passed", "chromium_sandbox": True}
-                    cache = {}
+                    verifier = LinkVerifier()
                     for index, item in enumerate(pilot):
+                        if verifier.stopped:
+                            results[index] = blocked_result(item, "navigation_rate_limit_stop")
+                            continue
                         try:
-                            results[index] = capture(browser, item, output, cache)
+                            results[index] = capture(browser, item, output, verifier)
                         except Exception as exc:
                             results[index] = blocked_result(item, "capture_infrastructure_failure")
                             results[index]["attempted"] = True
                             results[index]["error_type"] = type(exc).__name__
+                    # One anonymous request context and serial, deduplicated fixed-target probes.
+                    request = pw.request.new_context()
+                    try:
+                        for result in results:
+                            finalize_links(result, verifier, request)
+                            if result.get("capture_complete") and result["status"] != "blocked":
+                                result.pop("block_reason", None)
+                    finally:
+                        request.dispose()
                 finally:
                     browser.close()
         except Exception as exc:
