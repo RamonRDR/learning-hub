@@ -14,10 +14,10 @@ else:
 ROOT = Path(__file__).resolve().parents[1]
 ASSETS = "docs/assets/learning-hub"
 NS = "{http://www.w3.org/2000/svg}"
-TAGS = {"svg", "title", "g", "rect", "path", "circle"}
+TAGS = {"svg", "title", "g", "rect", "path", "circle", "ellipse"}
 ATTRS = {"width", "height", "viewBox", "role", "aria-labelledby", "id", "transform",
          "stroke-linecap", "stroke-linejoin", "stroke-width", "fill", "stroke",
-         "x", "y", "rx", "d", "cx", "cy", "r"}
+         "x", "y", "rx", "ry", "d", "cx", "cy", "r"}
 DIMENSIONS = {"logo-mark.svg": (384, 384), "logo-mark-light.svg": (384, 384),
               "logo-mark-mono-dark.svg": (384, 384), "logo-mark-mono-light.svg": (384, 384),
               "logo.svg": (900, 240), "logo-vertical.svg": (420, 320),

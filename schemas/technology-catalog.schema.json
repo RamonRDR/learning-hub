@@ -1,10 +1,10 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "title": "Technology catalog 1.0.0",
+  "title": "Technology catalog 1.1.0",
   "type": "object",
   "properties": {
     "schema_version": {
-      "const": "1.0.0"
+      "const": "1.1.0"
     },
     "default_locale": {
       "const": "en"
@@ -29,7 +29,8 @@
           "adapter": {
             "enum": [
               "git",
-              "python"
+              "python",
+              "sql"
             ]
           },
           "title": {
@@ -224,6 +225,130 @@
                   "command_catalog_version"
                 ],
                 "additionalProperties": false
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "lockVersion": {
+                    "const": "1.0.0"
+                  },
+                  "guideId": {
+                    "const": "sql-study-guide"
+                  },
+                  "revision": {
+                    "type": "string",
+                    "pattern": "^[0-9a-f]{40}$"
+                  },
+                  "tree": {
+                    "type": "string",
+                    "pattern": "^[0-9a-f]{40}$"
+                  },
+                  "versions": {
+                    "type": "object",
+                    "properties": {
+                      "manifest": {
+                        "const": "0.2.0"
+                      },
+                      "references": {
+                        "const": "1.0.0"
+                      },
+                      "assessments": {
+                        "const": "1.0.0"
+                      },
+                      "interviews": {
+                        "const": "1.0.0"
+                      },
+                      "mocks": {
+                        "const": "1.0.0"
+                      }
+                    },
+                    "required": [
+                      "manifest",
+                      "references",
+                      "assessments",
+                      "interviews",
+                      "mocks"
+                    ],
+                    "additionalProperties": false
+                  },
+                  "blobs": {
+                    "type": "object",
+                    "properties": {
+                      "curriculum/manifest.json": {
+                        "type": "string",
+                        "pattern": "^[0-9a-f]{40}$"
+                      },
+                      "curriculum/reference-catalog.json": {
+                        "type": "string",
+                        "pattern": "^[0-9a-f]{40}$"
+                      },
+                      "curriculum/assessment-catalog.json": {
+                        "type": "string",
+                        "pattern": "^[0-9a-f]{40}$"
+                      },
+                      "curriculum/interview-catalog.json": {
+                        "type": "string",
+                        "pattern": "^[0-9a-f]{40}$"
+                      },
+                      "curriculum/mock-catalog.json": {
+                        "type": "string",
+                        "pattern": "^[0-9a-f]{40}$"
+                      },
+                      "schemas/curriculum-manifest.schema.json": {
+                        "type": "string",
+                        "pattern": "^[0-9a-f]{40}$"
+                      },
+                      "schemas/reference-catalog.schema.json": {
+                        "type": "string",
+                        "pattern": "^[0-9a-f]{40}$"
+                      },
+                      "schemas/assessment-catalog.schema.json": {
+                        "type": "string",
+                        "pattern": "^[0-9a-f]{40}$"
+                      },
+                      "schemas/interview-catalog.schema.json": {
+                        "type": "string",
+                        "pattern": "^[0-9a-f]{40}$"
+                      },
+                      "schemas/mock-catalog.schema.json": {
+                        "type": "string",
+                        "pattern": "^[0-9a-f]{40}$"
+                      },
+                      "dataset/inventory/schema.sql": {
+                        "type": "string",
+                        "pattern": "^[0-9a-f]{40}$"
+                      },
+                      "dataset/inventory/seed.sql": {
+                        "type": "string",
+                        "pattern": "^[0-9a-f]{40}$"
+                      }
+                    },
+                    "required": [
+                      "curriculum/manifest.json",
+                      "curriculum/reference-catalog.json",
+                      "curriculum/assessment-catalog.json",
+                      "curriculum/interview-catalog.json",
+                      "curriculum/mock-catalog.json",
+                      "schemas/curriculum-manifest.schema.json",
+                      "schemas/reference-catalog.schema.json",
+                      "schemas/assessment-catalog.schema.json",
+                      "schemas/interview-catalog.schema.json",
+                      "schemas/mock-catalog.schema.json",
+                      "dataset/inventory/schema.sql",
+                      "dataset/inventory/seed.sql"
+                    ],
+                    "additionalProperties": false
+                  }
+                },
+                "required": [
+                  "lockVersion",
+                  "guideId",
+                  "revision",
+                  "tree",
+                  "versions",
+                  "blobs"
+                ],
+                "additionalProperties": false
               }
             ]
           },
@@ -336,7 +461,8 @@
               "exercise_kind": {
                 "enum": [
                   "coding-exercise",
-                  "challenge"
+                  "challenge",
+                  "query-exercise"
                 ]
               },
               "interviews": {
@@ -352,6 +478,14 @@
                 "minimum": 0
               },
               "command_categories": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "operations": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "operation_categories": {
                 "type": "integer",
                 "minimum": 0
               }

@@ -120,13 +120,22 @@ def check_catalog(data, schema):
                [g["title"], *g["description"].values()]):
             errors.append("invalid display text")
         if g["adapter"] == "python":
-            if gid != "python-study-guide" or "versions" not in lock or inv["exercise_kind"] != "coding-exercise" or {"commands", "command_categories"} & inv.keys():
+            if gid != "python-study-guide" or "versions" not in lock or inv["exercise_kind"] != "coding-exercise" or {"commands", "command_categories", "operations", "operation_categories"} & inv.keys():
                 errors.append("Python adapter mismatch")
         elif g["adapter"] == "git":
-            if gid != "git-study-guide" or lock.get("guide_id") != gid or inv["exercise_kind"] != "challenge" or not {"commands", "command_categories"} <= inv.keys():
+            if gid != "git-study-guide" or lock.get("guide_id") != gid or inv["exercise_kind"] != "challenge" or not {"commands", "command_categories"} <= inv.keys() or {"operations", "operation_categories"} & inv.keys():
                 errors.append("Git adapter mismatch")
             elif not 0 < inv["command_categories"] <= inv["commands"]:
                 errors.append("command inventory mismatch")
+        elif g["adapter"] == "sql":
+            if (gid != "sql-study-guide" or lock.get("guideId") != gid or inv["exercise_kind"] != "query-exercise"
+                    or not {"operations", "operation_categories"} <= inv.keys() or {"commands", "command_categories"} & inv.keys()):
+                errors.append("SQL adapter mismatch")
+            elif not 0 < inv["operation_categories"] <= inv["operations"] or inv["kinds"].get("reference") != inv["operation_categories"]:
+                errors.append("operation inventory mismatch")
+            elif (g["content"]["tree"] != lock["tree"]
+                  or g["content"]["manifest_blob"] != lock["blobs"][g["content"]["manifest"]]):
+                errors.append("SQL lock and content snapshot mismatch")
     return errors
 
 
