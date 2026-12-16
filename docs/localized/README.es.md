@@ -2,9 +2,9 @@
 
 <h1 align="center">Ramon Rodriguez Learning Hub</h1>
 
-**Explora. Aprende. Construye.**
+**Estudia. Comprende. Practica.**
 
-![Ramon Rodriguez Learning Hub. Explora. Aprende. Construye.](../../docs/assets/learning-hub/banner-es.svg)
+![Ramon Rodriguez Learning Hub. Estudia. Comprende. Practica.](../../docs/assets/learning-hub/banner-es.svg)
 
 [English](../../README.md) · [Português](../../docs/localized/README.pt-BR.md) · [Español](../../docs/localized/README.es.md)
 

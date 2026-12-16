@@ -7,3 +7,5 @@ D2-A implementa verificación de fuente, planificador offline por consumidor, fi
 [ADR 0003](adr/0003-consumer-synchronization.es.md) · [Lock](../catalog/synchronization-lock.json)
 
 LH-04A añade SQL Study Guide: los destinos son python-study-guide, git-study-guide, sql-study-guide y RamonRDR. Las rutas planificadas por consumidor son sus tres bloques de README, las tres insignias institucionales y las insignias de estudio de las guías que aún no tiene (las tres insignias SQL para Python, Git y el perfil). El destino SQL también exige sus páginas localizadas de guías relacionadas. Cada PR de consumidor (I2 Python, I3 Git, I4 perfil con la celda SQL en una segunda fila de la cuadrícula, I5 SQL) necesita su propia aprobación. [ADR 0005](adr/0005-sql-study-guide.es.md)
+
+LH-05A cambia solo el eslogan proyectado a "Estudia. Comprende. Practica." y sus formas localizadas. Los bloques y encabezados de perfil con el eslogan anterior se aceptan solo como entradas para reescribir, y cada PR de consumidor necesita su propia aprobación. [ADR 0006](adr/0006-guide-slogan.es.md)
