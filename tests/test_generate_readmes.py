@@ -16,7 +16,7 @@ class ProjectionTests(unittest.TestCase):
     def test_metrics_derive_from_catalog(self):
         data = load(ROOT / "catalog/technologies.json")
         data["guides"][0]["inventory"]["modules"] += 1
-        self.assertIn("33 modules", presentation(data, "en", ROOT))
+        self.assertIn("47 modules", presentation(data, "en", ROOT))
 
     def test_order_follows_catalog(self):
         data = load(ROOT / "catalog/technologies.json")
@@ -44,7 +44,7 @@ class ProjectionTests(unittest.TestCase):
                 shutil.copytree(ROOT / relative, root / relative)
             shutil.copy2(ROOT / "README.md", root / "README.md")
             path = root / "README.md"
-            changed = path.read_bytes().replace(b"32 modules", b"99 modules")
+            changed = path.read_bytes().replace(b"46 modules", b"99 modules")
             path.write_bytes(changed)
             outputs = plan(root)
             self.assertEqual(path.read_bytes(), changed)
@@ -72,7 +72,7 @@ class ProjectionTests(unittest.TestCase):
                 shutil.copytree(ROOT / relative, root / relative)
             shutil.copy2(ROOT / "README.md", root / "README.md")
             english = root / "README.md"
-            english.write_bytes(english.read_bytes().replace(b"32 modules", b"99 modules"))
+            english.write_bytes(english.read_bytes().replace(b"46 modules", b"99 modules"))
             spanish = root / "docs/localized/README.es.md"
             body = spanish.read_text(encoding="utf-8")
             body = body.replace(START + "\n", "", 1).replace(PSTART, START + "\n" + PSTART, 1)

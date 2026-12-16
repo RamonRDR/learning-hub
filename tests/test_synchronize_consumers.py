@@ -8,9 +8,12 @@ from unittest.mock import patch
 
 from scripts.catalog import ROOT, READMES, load
 from scripts.synchronize_consumers import (
-    ASSETS, END, LOCK, PROFILE_READMES, START, TARGETS, main, plan,
-    related_path, verify_source,
+    ASSETS, END, LABELS, LOCK, PROFILE_READMES, START, TARGETS, guide_url, image_link,
+    local_ref, main, plan, related_path, verify_source,
 )
+
+FIXTURES = ROOT / "tests/fixtures/synchronization"
+EARLIER = ("python-study-guide", "git-study-guide", "RamonRDR")
 
 
 class SynchronizationTests(unittest.TestCase):
@@ -19,17 +22,42 @@ class SynchronizationTests(unittest.TestCase):
         self.addCleanup(self.temp.cleanup)
         self.work = Path(self.temp.name).resolve()
         self.data, self.lock, self.assets = verify_source()
-        self.fixtures = load(ROOT / "tests/fixtures/synchronization/consumer-blocks.json")
+        # Pre-integration blocks (D2 inputs) and the blocks integrated at the pinned
+        # consumer commits (the two-guide D2 outputs and the SQL v1.0.0 block).
+        self.fixtures = {"legacy": load(FIXTURES / "consumer-blocks.json"),
+                         "integrated": load(FIXTURES / "integrated-blocks.json")}
 
-    def consumer(self, target):
-        root = self.work / target
+    def sql_profile_row(self, block, readme, locale):
+        """Editorial SQL cell in a second two-column row, as the profile maintainer adds it."""
+        sql = next(g for g in self.data["guides"] if g["adapter"] == "sql")
+        dest = guide_url(sql, locale)
+        src = local_ref(readme, f"assets/learning-hub/study-sql-{locale.lower()}.svg")
+        cell = ('<tr>\n<td width="50%" valign="top">\n'
+                f'<h3><a href="{dest}">SQL Study Guide</a></h3>\n'
+                f'<p>{image_link(dest, src, LABELS[locale][2] + " SQL")}</p>\n'
+                '<p><small><a href="https://github.com/RamonRDR/sql-study-guide/releases/tag/v1.0.0">v1.0.0</a></small></p>\n'
+                '</td>\n</tr>\n')
+        self.assertEqual(block.count("</table>"), 1)
+        return block.replace("</table>", cell + "</table>")
+
+    def consumer(self, target, stage=None, sql_row=True):
+        stage = stage or ("integrated" if target == "sql-study-guide" else "legacy")
+        root = self.work / f"{target}-{stage}"
         root.mkdir()
         directory = root / ("assets/learning-hub" if target == "RamonRDR" else ASSETS)
         directory.mkdir(parents=True)
         for name, raw in self.assets.items():
-            if name.startswith("study-"):
+            # Earlier consumers hold only the Python and Git badges; integrated ones
+            # also hold the institutional badges.
+            if target == "sql-study-guide" or (
+                    not name.startswith("study-sql-")
+                    and (name.startswith("study-") or stage == "integrated")):
                 (directory / name).write_bytes(raw)
-        for relative, block in self.fixtures[target]["blocks"].items():
+        readmes = PROFILE_READMES if target == "RamonRDR" else READMES
+        for locale, relative in readmes.items():
+            block = self.fixtures[stage][target]["blocks"][relative]
+            if target == "RamonRDR" and sql_row:
+                block = self.sql_profile_row(block, relative, locale)
             path = root / relative
             path.parent.mkdir(parents=True, exist_ok=True)
             path.write_bytes(("prefix é\n" + block + "\nsuffix ñ\n").encode())
@@ -60,23 +88,34 @@ class SynchronizationTests(unittest.TestCase):
                 inspect_svg(bad, (207, 34), study_badge=True)
 
     def test_source_lock(self):
-        self.assertEqual(len(self.assets), 9)
+        self.assertEqual(len(self.assets), 12)
         self.assertEqual(len(self.lock["source_commit"]), 40)
 
     def test_all_consumers_projection_and_idempotence(self):
-        for target in TARGETS:
-            with self.subTest(target=target):
-                root = self.consumer(target)
+        # (target, stage): planned paths, new files, changed paths
+        cases = {("python-study-guide", "legacy"): (9, 6, 9),
+                 ("python-study-guide", "integrated"): (9, 3, 6),
+                 ("git-study-guide", "legacy"): (9, 6, 9),
+                 ("git-study-guide", "integrated"): (9, 3, 6),
+                 ("sql-study-guide", "integrated"): (6, 0, 3),
+                 ("RamonRDR", "legacy"): (9, 6, 9),
+                 ("RamonRDR", "integrated"): (9, 3, 3)}
+        for (target, stage), (planned, created, changed) in cases.items():
+            with self.subTest(target=target, stage=stage):
+                root = self.consumer(target, stage)
                 outputs = plan(target, root)
-                self.assertEqual(len(outputs), 6)
-                self.assertEqual(sum(old is None for old, _ in outputs.values()), 3)
-                self.assertEqual(sum(old != new for old, new in outputs.values()), 6)
+                self.assertEqual(len(outputs), planned)
+                self.assertEqual(sum(old is None for old, _ in outputs.values()), created)
+                self.assertEqual(sum(old != new for old, new in outputs.values()), changed)
                 for path, (old, new) in outputs.items():
-                    if old is not None:
+                    if old is None:
+                        self.assertTrue(path.name.startswith(("badge-", "study-sql-")))
+                    elif path.suffix == ".md":
                         self.assertEqual(path.read_bytes(), old)
                         self.assertTrue(new.startswith("prefix é\n".encode()))
                         self.assertTrue(new.endswith("\nsuffix ñ\n".encode()))
                         self.assertLess(new.index(b"study-python-"), new.index(b"study-git-"))
+                        self.assertLess(new.index(b"study-git-"), new.index(b"study-sql-"))
                         self.assertIn(b"github.com/RamonRDR/learning-hub/blob/main/", new)
                     path.write_bytes(new)
                 self.assertTrue(all(old == new for old, new in plan(target, root).values()))
@@ -90,9 +129,39 @@ class SynchronizationTests(unittest.TestCase):
                 body = outputs[root / relative][1].decode()
                 self.assertIn("github.com/RamonRDR/learning-hub/blob/main/" + READMES[locale], body)
                 if target != "RamonRDR":
-                    name = "Python" if target == "python-study-guide" else "Git"
+                    name = {"python-study-guide": "Python", "git-study-guide": "Git",
+                            "sql-study-guide": "SQL"}[target]
                     self.assertIn(": " + name + "</sub>", body)
                     self.assertIn("related-guides", body)
+
+    def test_related_topics_list_all_guides(self):
+        expected = {("python-study-guide", "en"): "Related learning topics: Python, Git and SQL",
+                    ("git-study-guide", "pt-BR"): "Temas de estudo relacionados: Git, Python e SQL",
+                    ("sql-study-guide", "es"): "Temas de estudio relacionados: SQL, Python y Git"}
+        for (target, locale), label in expected.items():
+            root = self.consumer(target, "integrated")
+            self.assertIn(label.encode(), plan(target, root)[root / READMES[locale]][1])
+
+    def test_new_guide_badge_drift_rejected(self):
+        root = self.consumer("python-study-guide", "integrated")
+        (root / ASSETS / "study-sql-en.svg").write_bytes(b"wrong")
+        with self.assertRaises(ValueError):
+            plan("python-study-guide", root)
+
+    def test_two_column_profile_requires_editorial_review(self):
+        for stage in ("legacy", "integrated"):
+            root = self.consumer("RamonRDR", stage, sql_row=False)
+            with self.subTest(stage=stage), self.assertRaisesRegex(ValueError, "editorial"):
+                plan("RamonRDR", root)
+
+    def test_sql_initial_form_accepted_only_for_sql(self):
+        root = self.consumer("python-study-guide", "integrated")
+        path = root / "README.md"
+        body = path.read_text(encoding="utf-8")
+        start = body.index('<p align="center"><a href="docs/specs')
+        path.write_text(body[:start] + body[body.index(END):], encoding="utf-8")
+        with self.assertRaises(ValueError):
+            plan("python-study-guide", root)
 
     def test_profile_editorial_table_preserved(self):
         root = self.consumer("RamonRDR")

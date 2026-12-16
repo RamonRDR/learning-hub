@@ -21,11 +21,12 @@ else:
 SOURCE_REPO = "RamonRDR/learning-hub"
 LOCK = "catalog/synchronization-lock.json"
 ASSETS = "docs/assets/learning-hub"
-TARGETS = ("python-study-guide", "git-study-guide", "RamonRDR")
+TARGETS = ("python-study-guide", "git-study-guide", "sql-study-guide", "RamonRDR")
 PROFILE_READMES = {"en": "README.md", "pt-BR": "docs/README.pt-BR.md",
                    "es": "docs/README.es.md"}
 RELATED = {"python-study-guide": "docs/specs/learning-hub-foundation",
-           "git-study-guide": "docs/specs/project-foundation"}
+           "git-study-guide": "docs/specs/project-foundation",
+           "sql-study-guide": "docs/specs/learning-hub-foundation"}
 START, END = "<!-- learning-hub:start -->", "<!-- learning-hub:end -->"
 LABELS = {
     "en": ("Explore. Learn. Build.", "Explore Learning Hub", "Study",
@@ -35,7 +36,11 @@ LABELS = {
     "es": ("Explora. Aprende. Construye.", "Explora Learning Hub", "Estudia",
            "Guía actual", "Temas de estudio relacionados: ", " y "),
 }
-NAMES = {"python": "Python", "git": "Git"}
+NAMES = {"python": "Python", "git": "Git", "sql": "SQL"}
+# Reviewed adapter inventory in publication order; additions require adapter review.
+ADAPTERS = ["python", "git", "sql"]
+# Guides published before SQL; their integrated consumer blocks list only these.
+TWO_GUIDE_ADAPTERS = ["python", "git"]
 SHA = re.compile(r"[0-9a-f]{40}")
 
 
@@ -58,8 +63,7 @@ def verify_source(root=ROOT):
     data = load(catalog_path)
     if check_catalog(data, load(confined(root, "schemas/technology-catalog.schema.json"))):
         raise ValueError("invalid catalog")
-    # V1 consumers have exactly two known adapters; additions require adapter review.
-    if [g["adapter"] for g in data["guides"]] != ["python", "git"]:
+    if [g["adapter"] for g in data["guides"]] != ADAPTERS:
         raise ValueError("unsupported publication order or adapter inventory")
     names = {f"{prefix}-{locale.lower()}.svg" for locale in READMES
              for prefix in ("badge", *(f"study-{g['adapter']}" for g in data["guides"]))}
@@ -117,7 +121,24 @@ def related_path(target, locale):
     return f"{RELATED[target]}/related-guides{suffix}.md"
 
 
-def guide_block(data, target, readme, locale, legacy=False):
+def join_names(names, comma, join):
+    return names[0] if len(names) == 1 else comma.join(names[:-1]) + join + names[-1]
+
+
+def two_guide(data):
+    """Catalog view used by the consumer blocks integrated before SQL was published."""
+    view = dict(data)
+    view["guides"] = [g for g in data["guides"] if g["adapter"] in TWO_GUIDE_ADAPTERS]
+    return view
+
+
+def guide_block(data, target, readme, locale, legacy=False, sql_initial=False):
+    """Project one consumer block.
+
+    legacy: Python/Git blocks before the institutional badge (D2 inputs).
+    sql_initial: the block authored in the SQL v1.0.0 README (no related-topics link,
+    docs-rooted localized asset paths); accepted only as an input to rewrite.
+    """
     slogan, _, study, current, related, join = LABELS[locale]
     guides = data["guides"]
     own = next(g for g in guides if g["guide_id"] == target)
@@ -126,8 +147,12 @@ def guide_block(data, target, readme, locale, legacy=False):
     ordered = list(reversed(guides)) if legacy and target == "git-study-guide" else guides
     lines = [START, '<p align="center"><strong>Ramon Rodriguez Learning Hub</strong>'
              f'<br/><sub>{slogan}</sub></p>']
+    long_prefix = "../../" if locale != "en" and (target == "git-study-guide" or sql_initial) else ""
     if not legacy:
-        lines.append(hub_badge(readme, ASSETS, locale))
+        badge = hub_badge(readme, ASSETS, locale)
+        if sql_initial and long_prefix:
+            badge = badge.replace(f'src="{local_ref(readme, ASSETS)}/', f'src="{long_prefix}{ASSETS}/')
+        lines.append(badge)
     lines.append('<p align="center">')
     for g in ordered:
         adapter = g["adapter"]
@@ -140,17 +165,17 @@ def guide_block(data, target, readme, locale, legacy=False):
             alt += f" ({current})"
         href = posixpath.basename(readme) if is_own else guide_url(g, locale)
         # Keep the existing Git localized asset-path spelling, equivalent to ../assets.
-        prefix = "../../" if target == "git-study-guide" and locale != "en" else ""
         asset = f"{ASSETS}/study-{adapter}-{locale.lower()}.svg"
-        src = prefix + asset if prefix else local_ref(readme, asset)
+        src = long_prefix + asset if long_prefix else local_ref(readme, asset)
         lines.append("  " + image_link(href, src, alt, title))
     lines.append(f"  <br/><sub>{current}: {own_name}</sub>")
     lines.append("</p>")
-    # Preserve the independently authored related-topics link and its existing label.
-    topic_order = [own_name, next(NAMES[g["adapter"]] for g in guides if g is not own)]
-    # English and Spanish Git legacy wording is intentionally retained.
-    lines.append(f'<p align="center"><a href="{local_ref(readme, related_path(target, locale))}">'
-                 f'{related}{join.join(topic_order)}</a></p>')
+    # Preserve the independently authored related-topics link and its existing label:
+    # the current guide first, then the others in publication order.
+    topic_order = [own_name, *(NAMES[g["adapter"]] for g in guides if g is not own)]
+    if not sql_initial:
+        lines.append(f'<p align="center"><a href="{local_ref(readme, related_path(target, locale))}">'
+                     f'{related}{join_names(topic_order, ", ", join)}</a></p>')
     lines.append(END)
     return "\n".join(lines)
 
@@ -205,15 +230,16 @@ def plan(target, target_root, source_root=ROOT):
         g["navigation"]["readme"] for g in data["guides"] if g["guide_id"] == target)
     asset_dir = "assets/learning-hub" if profile else ASSETS
     outputs = {}
-    # All six existing study badge copies must agree with the pinned source.
-    # Institutional badges may be new, but divergent existing artwork requires review.
+    # Existing badge copies must agree with the pinned source. Institutional badges and
+    # badges of guides published after the consumer may be new; divergent existing
+    # artwork requires review.
     for name, raw in assets.items():
         institutional = name.startswith("badge-")
-        path = target_path(root, f"{asset_dir}/{name}", allow_missing=institutional)
+        path = target_path(root, f"{asset_dir}/{name}", allow_missing=True)
         old = path.read_bytes() if path.exists() else None
         if old is not None and old != raw:
             raise ValueError("consumer asset differs from pinned source")
-        if institutional:
+        if institutional or old is None:
             outputs[path] = (old, raw)
     for locale, readme in readmes.items():
         path = target_path(root, readme)
@@ -226,8 +252,14 @@ def plan(target, target_root, source_root=ROOT):
         else:
             target_path(root, related_path(target, locale))
             projected = guide_block(data, target, readme, locale)
-            legacy = guide_block(data, target, readme, locale, legacy=True)
-            if block not in (legacy, projected):
+            known = {projected}
+            if target == "sql-study-guide":
+                known.add(guide_block(data, target, readme, locale, sql_initial=True))
+            else:
+                earlier = two_guide(data)
+                known.add(guide_block(earlier, target, readme, locale))
+                known.add(guide_block(earlier, target, readme, locale, legacy=True))
+            if block not in known:
                 raise ValueError("unrecognized guide block; review before rewriting")
         outputs[path] = (old, (body[:start] + projected + body[finish:]).encode("utf-8"))
     return outputs

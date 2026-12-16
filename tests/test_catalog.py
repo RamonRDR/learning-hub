@@ -57,6 +57,68 @@ class CatalogTests(unittest.TestCase):
         self.data["guides"][0]["consumer_lock"]["revision"] = "abc123"
         self.assertTrue(check_catalog(self.data, self.schema))
 
+    def sql(self):
+        return next(g for g in self.data["guides"] if g["adapter"] == "sql")
+
+    def test_publication_order_appends_sql(self):
+        self.assertEqual([g["adapter"] for g in self.data["guides"]], ["python", "git", "sql"])
+        block = render_block(self.data, "pt-BR")
+        self.assertLess(block.index("Git Study Guide"), block.index("SQL Study Guide"))
+        self.assertIn("sql-study-guide/blob/main/docs/localized/README.pt-BR.md", block)
+
+    def test_sql_snapshot_matches_lock(self):
+        guide = self.sql()
+        lock = guide["consumer_lock"]
+        self.assertEqual(guide["content"]["tree"], lock["tree"])
+        self.assertEqual(guide["content"]["manifest_blob"], lock["blobs"]["curriculum/manifest.json"])
+        for field, value in (("tree", "0" * 40), ("manifest_blob", "1" * 40)):
+            with self.subTest(field=field):
+                data = copy.deepcopy(self.data)
+                self.sql_of(data)["content"][field] = value
+                self.assertTrue(check_catalog(data, self.schema))
+
+    def sql_of(self, data):
+        return next(g for g in data["guides"] if g["adapter"] == "sql")
+
+    def test_sql_adapter_mismatches(self):
+        mutations = (
+            lambda g: g.update(guide_id="other-guide"),
+            lambda g: g["consumer_lock"].update(guideId="git-study-guide"),
+            lambda g: g["consumer_lock"]["versions"].update(manifest="1.0.0"),
+            lambda g: g["consumer_lock"]["blobs"].pop("dataset/inventory/seed.sql"),
+            lambda g: g["inventory"].update(exercise_kind="challenge"),
+            lambda g: g["inventory"].pop("operations"),
+            lambda g: g["inventory"].update(commands=1, command_categories=1),
+            lambda g: g["inventory"].update(operation_categories=101),
+            lambda g: g["inventory"]["kinds"].update(reference=11, lesson=95),
+        )
+        for index, mutate in enumerate(mutations):
+            with self.subTest(index=index):
+                data = copy.deepcopy(self.data)
+                mutate(self.sql_of(data))
+                self.assertTrue(check_catalog(data, self.schema))
+
+    def test_operations_belong_to_sql_only(self):
+        for index in (0, 1):
+            with self.subTest(index=index):
+                data = copy.deepcopy(self.data)
+                data["guides"][index]["inventory"].update(operations=1, operation_categories=1)
+                self.assertTrue(check_catalog(data, self.schema))
+
+    def test_sql_lock_shape_rejected_for_other_adapters(self):
+        for index in (0, 1):
+            with self.subTest(index=index):
+                data = copy.deepcopy(self.data)
+                data["guides"][index]["consumer_lock"] = copy.deepcopy(self.sql()["consumer_lock"])
+                self.assertTrue(check_catalog(data, self.schema))
+
+    def test_foreign_locks_rejected_for_sql(self):
+        for index in (0, 1):
+            with self.subTest(index=index):
+                data = copy.deepcopy(self.data)
+                self.sql_of(data)["consumer_lock"] = copy.deepcopy(data["guides"][index]["consumer_lock"])
+                self.assertTrue(check_catalog(data, self.schema))
+
     def test_duplicate_json_key(self):
         with tempfile.TemporaryDirectory() as tmp:
             path = Path(tmp) / "bad.json"
