@@ -106,9 +106,18 @@ class CatalogTests(unittest.TestCase):
                 self.assertTrue(check_catalog(data, self.schema))
 
     def test_sql_lock_shape_rejected_for_other_adapters(self):
-        data = copy.deepcopy(self.data)
-        data["guides"][1]["consumer_lock"] = copy.deepcopy(self.sql()["consumer_lock"])
-        self.assertTrue(check_catalog(data, self.schema))
+        for index in (0, 1):
+            with self.subTest(index=index):
+                data = copy.deepcopy(self.data)
+                data["guides"][index]["consumer_lock"] = copy.deepcopy(self.sql()["consumer_lock"])
+                self.assertTrue(check_catalog(data, self.schema))
+
+    def test_foreign_locks_rejected_for_sql(self):
+        for index in (0, 1):
+            with self.subTest(index=index):
+                data = copy.deepcopy(self.data)
+                self.sql_of(data)["consumer_lock"] = copy.deepcopy(data["guides"][index]["consumer_lock"])
+                self.assertTrue(check_catalog(data, self.schema))
 
     def test_duplicate_json_key(self):
         with tempfile.TemporaryDirectory() as tmp:
