@@ -16,3 +16,5 @@ O SVG 1280 × 640 é a fonte do social preview. Faça upload manual do PNG corre
 As projeções numéricas localizadas dos cards são geradas offline pelo catálogo. Use o gerador e confira drift; a baseline V1.1 aprovada permanece idêntica byte a byte. A V1.1 é a V1 com a linha de temas do rodapé "Python / Git / SQL"; os badges de estudo do SQL são cópias byte a byte da arte da release v1.0.0 do SQL ([ADR 0005](adr/0005-sql-study-guide.pt-BR.md)). [LH-03D1B](card-generation.pt-BR.md).
 
 LH-05A: os banners e a prévia do repositório trazem o slogan dos guias "Estude. Entenda. Pratique." (localizado), em Inter Medium em contornos; o badge institucional não muda ([ADR 0006](adr/0006-guide-slogan.pt-BR.md)).
+
+LH-05B: os banners e a prévia do repositório seguem o layout dos banners dos guias, com faixas de destaque no canto nas cores do hub ([ADR 0007](adr/0007-guide-banner-layout.pt-BR.md)).

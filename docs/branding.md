@@ -16,3 +16,5 @@ The 1280 × 640 SVG is the social preview source. Upload the corresponding PNG m
 The localized numeric card projections are generated offline from the catalog. Use the generator and check drift; the approved V1.1 baseline remains byte-identical. V1.1 is V1 with the footer topic line "Python / Git / SQL"; the SQL study badges are byte-identical copies of the SQL v1.0.0 release artwork ([ADR 0005](adr/0005-sql-study-guide.md)). [LH-03D1B](card-generation.md).
 
 LH-05A: the banners and the repository preview carry the guides' slogan "Study. Understand. Practice." (localized), in outlined Inter Medium; the institutional badge is unchanged ([ADR 0006](adr/0006-guide-slogan.md)).
+
+LH-05B: the banners and the repository preview follow the guide banner layout, with corner accent stripes in the hub colours ([ADR 0007](adr/0007-guide-banner-layout.md)).

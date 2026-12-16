@@ -20,6 +20,7 @@ GROUPS = [
     ("docs/adr/0004-pinned-consumer-qa.md", "docs/adr/0004-pinned-consumer-qa.pt-BR.md", "docs/adr/0004-pinned-consumer-qa.es.md"),
     ("docs/adr/0005-sql-study-guide.md", "docs/adr/0005-sql-study-guide.pt-BR.md", "docs/adr/0005-sql-study-guide.es.md"),
     ("docs/adr/0006-guide-slogan.md", "docs/adr/0006-guide-slogan.pt-BR.md", "docs/adr/0006-guide-slogan.es.md"),
+    ("docs/adr/0007-guide-banner-layout.md", "docs/adr/0007-guide-banner-layout.pt-BR.md", "docs/adr/0007-guide-banner-layout.es.md"),
 ]
 LINK = re.compile(r"!?\[[^\]\n]+\]\(([^)\s]+)\)")
 PRINCIPLE = re.compile(r"^## (\d{2})\. ", re.M)
