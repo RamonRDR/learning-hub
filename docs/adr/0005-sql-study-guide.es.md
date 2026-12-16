@@ -1,0 +1,15 @@
+# ADR 0005: Registro de SQL Study Guide y sincronización con varias guías
+
+[English](0005-sql-study-guide.md) · [Português](0005-sql-study-guide.pt-BR.md) · [Español](0005-sql-study-guide.es.md)
+
+**Estado: Aceptado para LH-04A; publicación sujeta a la aprobación del mantenedor.**
+
+Decisión: registrar SQL Study Guide como tercera guía publicada, añadida después de Python y Git. Su versión es v1.0.0 (522f7b6); el lock de consumo conserva los campos del propio revision lock de la guía (lockVersion, guideId, revision, tree, versions y blobs) en ese commit, y el tree y el blob del manifest del catálogo deben coincidir con los valores bloqueados. El adaptador `sql` revisado exige el tipo query-exercise y el inventario de operaciones (100 operaciones, 12 categorías, iguales a las entradas de referencia); los campos de comandos siguen siendo exclusivos de Git y los de operaciones, de SQL. El esquema del catálogo pasa a 1.1.0, un cambio aditivo. Los recuentos de SQL no se suman a las evaluaciones de otras guías como competencia.
+
+Las insignias de estudio de SQL son copias byte a byte de los assets de SQL v1.0.0. Su símbolo de cilindro usa `ellipse`, por lo que la allowlist de SVG estático admite `ellipse` y `ry`; el contenido activo y las referencias externas siguen rechazados. Las tarjetas conservan la geometría V1 aprobada; solo la línea de temas del pie cambia a "Python / Git / SQL" (Inter Medium en contornos, mismo color y centro), y la guarda de baseline de las tarjetas pasa a estos blobs V1.1 con la aprobación del mantenedor.
+
+El sincronizador deja de suponer dos adaptadores y usa la lista revisada python, git, sql, con la guía SQL como nuevo destino. Los bloques listan todas las guías en orden de publicación; la etiqueta de temas relacionados nombra primero la guía actual y después las demás. Las entradas reconocidas son la proyección actual, las proyecciones de dos guías integradas antes de SQL (con y sin la insignia institucional) y, solo para SQL, el bloque escrito en su README v1.0.0. Se crean las insignias de estudio ausentes de guías recién publicadas; el arte existente divergente sigue fallando de forma cerrada. El adaptador del perfil sigue proyectando solo la insignia institucional y verifica una tabla de autor con una celda del 50% por guía; el mantenedor añade la celda de SQL como segunda fila de la cuadrícula de dos columnas antes de sincronizar.
+
+Consecuencias: el lock de sincronización se actualiza en este cambio y se fija en su commit de contenido padre, y después se vuelve a fijar en el commit de main fusionado mediante un PR revisado aparte. La evidencia de AC-27 sigue siendo válida solo para sus snapshots fijos de dos guías y no se vuelve a ejecutar aquí; actualizar sus pins tras los PR de los consumidores es trabajo aparte. Los repositorios consumidores solo cambian mediante sus propios PR aprobados. Sin versión, tag, despliegue ni infraestructura de pago. Rollback mediante PR de revert revisado.
+
+[ADR 0003](0003-consumer-synchronization.es.md) · [Catálogo](../catalog.es.md) · [Sincronización](../synchronization.es.md)

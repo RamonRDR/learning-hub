@@ -15,9 +15,9 @@ Hub de aprendizaje gratuito, de código abierto y multilingüe para ingeniería 
 <h2 align="center">Guías de estudio publicadas</h2>
 
 <!-- hub-presentation:start -->
-![Learning Hub: 2 guías publicadas, 32 módulos, 256 entradas curriculares, 3 idiomas disponibles](../../docs/assets/learning-hub/learning-hub-card-es.svg)
+![Learning Hub: 3 guías publicadas, 46 módulos, 378 entradas curriculares, 3 idiomas disponibles](../../docs/assets/learning-hub/learning-hub-card-es.svg)
 
-[![Estudia Python](../../docs/assets/learning-hub/study-python-es.svg)](https://github.com/RamonRDR/python-study-guide/blob/main/docs/localized/README.es.md) [![Estudia Git](../../docs/assets/learning-hub/study-git-es.svg)](https://github.com/RamonRDR/git-study-guide/blob/main/docs/localized/README.es.md)
+[![Estudia Python](../../docs/assets/learning-hub/study-python-es.svg)](https://github.com/RamonRDR/python-study-guide/blob/main/docs/localized/README.es.md) [![Estudia Git](../../docs/assets/learning-hub/study-git-es.svg)](https://github.com/RamonRDR/git-study-guide/blob/main/docs/localized/README.es.md) [![Estudia SQL](../../docs/assets/learning-hub/study-sql-es.svg)](https://github.com/RamonRDR/sql-study-guide/blob/main/docs/localized/README.es.md)
 <!-- hub-presentation:end -->
 
 </div>
@@ -25,47 +25,48 @@ Hub de aprendizaje gratuito, de código abierto y multilingüe para ingeniería 
 <!-- technology-catalog:start -->
 - [Python Study Guide](https://github.com/RamonRDR/python-study-guide/blob/main/docs/localized/README.es.md) · [v2.0.0](https://github.com/RamonRDR/python-study-guide/releases/tag/v2.0.0) — Fundamentos de Python, proyectos prácticos, ejercicios y preparación para entrevistas.
 - [Git Study Guide](https://github.com/RamonRDR/git-study-guide/blob/main/docs/localized/README.es.md) · [v1.0.0](https://github.com/RamonRDR/git-study-guide/releases/tag/v1.0.0) — Control de versiones, colaboración, referencia de comandos y flujos profesionales.
+- [SQL Study Guide](https://github.com/RamonRDR/sql-study-guide/blob/main/docs/localized/README.es.md) · [v1.0.0](https://github.com/RamonRDR/sql-study-guide/releases/tag/v1.0.0) — Bases de datos relacionales, consultas SQL, modelado de datos, transacciones y preparación para entrevistas.
 <!-- technology-catalog:end -->
 
 ## Centro de Práctica
 
-| Recurso | Python | Git |
-|---|---|---|
-| Cuestionarios | [160](https://github.com/RamonRDR/python-study-guide/blob/v2.0.0/quizzes/README.es.md) | [36](https://github.com/RamonRDR/git-study-guide/blob/v1.0.0/exercises/01-quizzes/README.es.md) |
-| Ejercicios y desafíos | [30](https://github.com/RamonRDR/python-study-guide/blob/v2.0.0/exercises/README.es.md) | [12](https://github.com/RamonRDR/git-study-guide/blob/v1.0.0/exercises/02-challenges/README.es.md) |
-| Proyectos prácticos | [8](https://github.com/RamonRDR/python-study-guide/blob/v2.0.0/practical-projects/README.es.md) | [8](https://github.com/RamonRDR/git-study-guide/blob/v1.0.0/practical-projects/README.es.md) |
+| Recurso | Python | Git | SQL |
+|---|---|---|---|
+| Cuestionarios | [160](https://github.com/RamonRDR/python-study-guide/blob/v2.0.0/quizzes/README.es.md) | [36](https://github.com/RamonRDR/git-study-guide/blob/v1.0.0/exercises/01-quizzes/README.es.md) | [160](https://github.com/RamonRDR/sql-study-guide/blob/v1.0.0/quizzes/junior/README.es.md) |
+| Ejercicios y desafíos | [30](https://github.com/RamonRDR/python-study-guide/blob/v2.0.0/exercises/README.es.md) | [12](https://github.com/RamonRDR/git-study-guide/blob/v1.0.0/exercises/02-challenges/README.es.md) | [30](https://github.com/RamonRDR/sql-study-guide/blob/v1.0.0/exercises/README.es.md) |
+| Proyectos prácticos | [8](https://github.com/RamonRDR/python-study-guide/blob/v2.0.0/practical-projects/README.es.md) | [8](https://github.com/RamonRDR/git-study-guide/blob/v1.0.0/practical-projects/README.es.md) | [8](https://github.com/RamonRDR/sql-study-guide/blob/v1.0.0/projects/inventory-catalog-database/README.es.md) |
 
 ## Práctica por Senioridad
 
 Público recomendado, no clasificación formal de senioridad. Los ejemplos conservan su dificultad nativa; explora los bancos completos de arriba. Elige según tus prerrequisitos y experiencia.
 
-| Nivel recomendado | Python | Git |
-|---|---|---|
-| Junior | [Contador de vocales](https://github.com/RamonRDR/python-study-guide/blob/v2.0.0/exercises/problem-solving/vowel-counter/README.es.md) (Fácil) | [Primera instantánea confirmada](https://github.com/RamonRDR/git-study-guide/blob/v1.0.0/exercises/02-challenges/README.es.md#primera-instant%C3%A1nea-confirmada) (Fácil) |
-| Mid-level | [Índice de inserción binaria](https://github.com/RamonRDR/python-study-guide/blob/v2.0.0/exercises/problem-solving/binary-insertion-index/README.es.md) (Medio) | [Resolver conflicto](https://github.com/RamonRDR/git-study-guide/blob/v1.0.0/exercises/02-challenges/README.es.md#resolver-conflicto) (Medio) |
-| Senior | [Conciliación de inventario](https://github.com/RamonRDR/python-study-guide/blob/v2.0.0/exercises/problem-solving/inventory-reconciliation/README.es.md) (Difícil) | [Recuperar punta desplazada](https://github.com/RamonRDR/git-study-guide/blob/v1.0.0/exercises/02-challenges/README.es.md#recuperar-punta-desplazada) (Difícil) |
+| Nivel recomendado | Python | Git | SQL |
+|---|---|---|---|
+| Junior | [Contador de vocales](https://github.com/RamonRDR/python-study-guide/blob/v2.0.0/exercises/problem-solving/vowel-counter/README.es.md) (Fácil) | [Primera instantánea confirmada](https://github.com/RamonRDR/git-study-guide/blob/v1.0.0/exercises/02-challenges/README.es.md#primera-instant%C3%A1nea-confirmada) (Fácil) | [Lista de precios de productos](https://github.com/RamonRDR/sql-study-guide/blob/v1.0.0/exercises/README.es.md#ej01--lista-de-precios-de-productos) (Fundamental) |
+| Mid-level | [Índice de inserción binaria](https://github.com/RamonRDR/python-study-guide/blob/v2.0.0/exercises/problem-solving/binary-insertion-index/README.es.md) (Medio) | [Resolver conflicto](https://github.com/RamonRDR/git-study-guide/blob/v1.0.0/exercises/02-challenges/README.es.md#resolver-conflicto) (Medio) | [Productos nunca pedidos](https://github.com/RamonRDR/sql-study-guide/blob/v1.0.0/exercises/README.es.md#em01--productos-nunca-pedidos) (Intermedia) |
+| Senior | [Conciliación de inventario](https://github.com/RamonRDR/python-study-guide/blob/v2.0.0/exercises/problem-solving/inventory-reconciliation/README.es.md) (Difícil) | [Recuperar punta desplazada](https://github.com/RamonRDR/git-study-guide/blob/v1.0.0/exercises/02-challenges/README.es.md#recuperar-punta-desplazada) (Difícil) | [Calendario de días de pedido de enero](https://github.com/RamonRDR/sql-study-guide/blob/v1.0.0/exercises/README.es.md#es01--calendario-de-d%C3%ADas-de-pedido-de-enero) (Avanzada) |
 
 ## Centro de Entrevistas Técnicas
 
-Python tiene 60 preguntas con senioridad nativa (24 Junior, 24 Mid-level, 12 Senior). Git tiene 24 preguntas con dificultad nativa, no senioridad. Los ejemplos de Git son puntos de partida recomendados.
+Python tiene 60 preguntas con senioridad nativa (24 Junior, 24 Mid-level, 12 Senior). Git tiene 24 preguntas con dificultad nativa, no senioridad. Los ejemplos de Git son puntos de partida recomendados. SQL tiene 60 preguntas con senioridad nativa (24 Junior, 24 Mid-level, 12 Senior) y dificultad nativa (fundamental, intermedia, avanzada).
 
-Bancos completos de preguntas: [Python (60)](https://github.com/RamonRDR/python-study-guide/blob/v2.0.0/technical-interview-preparation/22-technical-interview-question-bank/README.es.md) · [Git (24)](https://github.com/RamonRDR/git-study-guide/blob/v1.0.0/exercises/03-interviews/README.es.md)
+Bancos completos de preguntas: [Python (60)](https://github.com/RamonRDR/python-study-guide/blob/v2.0.0/technical-interview-preparation/22-technical-interview-question-bank/README.es.md) · [Git (24)](https://github.com/RamonRDR/git-study-guide/blob/v1.0.0/exercises/03-interviews/README.es.md) · [SQL (60)](https://github.com/RamonRDR/sql-study-guide/blob/v1.0.0/interviews/questions/README.es.md)
 
-| Nivel | Preguntas Python | Ejemplo de pregunta Python | Ejemplo Git (dificultad nativa) |
-|---|---:|---|---|
-| Junior | 24 | [Abrir](https://github.com/RamonRDR/python-study-guide/blob/v2.0.0/technical-interview-preparation/22-technical-interview-question-bank/README.es.md#interviewallowed-tools) | [Control de versiones](https://github.com/RamonRDR/git-study-guide/blob/v1.0.0/exercises/03-interviews/README.es.md#control-de-versiones) (Fácil) |
-| Mid-level | 24 | [Abrir](https://github.com/RamonRDR/python-study-guide/blob/v2.0.0/technical-interview-preparation/22-technical-interview-question-bank/README.es.md#interviewincomplete-live-task) | [Fetch y pull](https://github.com/RamonRDR/git-study-guide/blob/v1.0.0/exercises/03-interviews/README.es.md#fetch-y-pull) (Medio) |
-| Senior | 12 | [Abrir](https://github.com/RamonRDR/python-study-guide/blob/v2.0.0/technical-interview-preparation/22-technical-interview-question-bank/README.es.md#interviewscope-prioritization) | [Modelo de objetos](https://github.com/RamonRDR/git-study-guide/blob/v1.0.0/exercises/03-interviews/README.es.md#modelo-de-objetos) (Difícil) |
+| Nivel | Preguntas Python | Ejemplo de pregunta Python | Ejemplo Git (dificultad nativa) | Preguntas SQL | Ejemplo de pregunta SQL |
+|---|---:|---|---|---:|---|
+| Junior | 24 | [Abrir](https://github.com/RamonRDR/python-study-guide/blob/v2.0.0/technical-interview-preparation/22-technical-interview-question-bank/README.es.md#interviewallowed-tools) | [Control de versiones](https://github.com/RamonRDR/git-study-guide/blob/v1.0.0/exercises/03-interviews/README.es.md#control-de-versiones) (Fácil) | 24 | [Explicar qué añade una base relacional frente a una hoja de cálculo](https://github.com/RamonRDR/sql-study-guide/blob/v1.0.0/interviews/questions/README.es.md#tj01--explicar-qu%C3%A9-a%C3%B1ade-una-base-relacional-frente-a-una-hoja-de-c%C3%A1lculo) (Fundamental) |
+| Mid-level | 24 | [Abrir](https://github.com/RamonRDR/python-study-guide/blob/v2.0.0/technical-interview-preparation/22-technical-interview-question-bank/README.es.md#interviewincomplete-live-task) | [Fetch y pull](https://github.com/RamonRDR/git-study-guide/blob/v1.0.0/exercises/03-interviews/README.es.md#fetch-y-pull) (Medio) | 24 | [Explicar cuándo usar una CTE](https://github.com/RamonRDR/sql-study-guide/blob/v1.0.0/interviews/questions/README.es.md#tm01--explicar-cu%C3%A1ndo-usar-una-cte) (Intermedia) |
+| Senior | 12 | [Abrir](https://github.com/RamonRDR/python-study-guide/blob/v2.0.0/technical-interview-preparation/22-technical-interview-question-bank/README.es.md#interviewscope-prioritization) | [Modelo de objetos](https://github.com/RamonRDR/git-study-guide/blob/v1.0.0/exercises/03-interviews/README.es.md#modelo-de-objetos) (Difícil) | 12 | [Elegir una estrategia de aislamiento para una regla de reserva](https://github.com/RamonRDR/sql-study-guide/blob/v1.0.0/interviews/questions/README.es.md#ts01--elegir-una-estrategia-de-aislamiento-para-una-regla-de-reserva) (Avanzada) |
 
 ## Simulaciones de Entrevistas
 
-Las simulaciones de Python tienen senioridad nativa; las de Git tienen dificultad nativa (fácil, medio, difícil). Son recomendaciones de práctica, no criterios de contratación. Usa herramientas locales y las rúbricas de autoevaluación de las guías.
+Las simulaciones de Python y SQL tienen senioridad nativa; las de Git tienen dificultad nativa (fácil, medio, difícil). Son recomendaciones de práctica, no criterios de contratación. Usa herramientas locales y las rúbricas de autoevaluación de las guías.
 
-| Nivel recomendado | Python | Git |
-|---|---|---|
-| Junior | [Simulación Junior](https://github.com/RamonRDR/python-study-guide/blob/v2.0.0/technical-interview-preparation/24-mock-interviews-and-self-assessment/README.es.md#simulaci%C3%B3n-junior) (30 min) | [Simulacro de fundamentos](https://github.com/RamonRDR/git-study-guide/blob/v1.0.0/exercises/04-mock-assessments/README.es.md#simulacro-de-fundamentos) (35 min, Fácil) |
-| Mid-level | [Simulación Mid-level](https://github.com/RamonRDR/python-study-guide/blob/v2.0.0/technical-interview-preparation/24-mock-interviews-and-self-assessment/README.es.md#simulaci%C3%B3n-mid-level) (45 min) | [Simulacro de colaboración](https://github.com/RamonRDR/git-study-guide/blob/v1.0.0/exercises/04-mock-assessments/README.es.md#simulacro-de-colaboraci%C3%B3n) (45 min, Medio) |
-| Senior | [Simulación Senior](https://github.com/RamonRDR/python-study-guide/blob/v2.0.0/technical-interview-preparation/24-mock-interviews-and-self-assessment/README.es.md#simulaci%C3%B3n-senior) (60 min) | [Simulacro profesional](https://github.com/RamonRDR/git-study-guide/blob/v1.0.0/exercises/04-mock-assessments/README.es.md#simulacro-profesional) (60 min, Difícil) |
+| Nivel recomendado | Python | Git | SQL |
+|---|---|---|---|
+| Junior | [Simulación Junior](https://github.com/RamonRDR/python-study-guide/blob/v2.0.0/technical-interview-preparation/24-mock-interviews-and-self-assessment/README.es.md#simulaci%C3%B3n-junior) (30 min) | [Simulacro de fundamentos](https://github.com/RamonRDR/git-study-guide/blob/v1.0.0/exercises/04-mock-assessments/README.es.md#simulacro-de-fundamentos) (35 min, Fácil) | [Simulacro Junior](https://github.com/RamonRDR/sql-study-guide/blob/v1.0.0/interviews/mocks/junior/README.es.md) (30 min, Fundamental) |
+| Mid-level | [Simulación Mid-level](https://github.com/RamonRDR/python-study-guide/blob/v2.0.0/technical-interview-preparation/24-mock-interviews-and-self-assessment/README.es.md#simulaci%C3%B3n-mid-level) (45 min) | [Simulacro de colaboración](https://github.com/RamonRDR/git-study-guide/blob/v1.0.0/exercises/04-mock-assessments/README.es.md#simulacro-de-colaboraci%C3%B3n) (45 min, Medio) | [Simulacro Mid-level](https://github.com/RamonRDR/sql-study-guide/blob/v1.0.0/interviews/mocks/mid/README.es.md) (45 min, Intermedia) |
+| Senior | [Simulación Senior](https://github.com/RamonRDR/python-study-guide/blob/v2.0.0/technical-interview-preparation/24-mock-interviews-and-self-assessment/README.es.md#simulaci%C3%B3n-senior) (60 min) | [Simulacro profesional](https://github.com/RamonRDR/git-study-guide/blob/v1.0.0/exercises/04-mock-assessments/README.es.md#simulacro-profesional) (60 min, Difícil) | [Simulacro Senior](https://github.com/RamonRDR/sql-study-guide/blob/v1.0.0/interviews/mocks/senior/README.es.md) (60 min, Avanzada) |
 
 ## Documentación del proyecto
 

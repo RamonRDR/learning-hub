@@ -1,5 +1,5 @@
 {
-  "schema_version": "1.0.0",
+  "schema_version": "1.1.0",
   "default_locale": "en",
   "supported_locales": [
     "en",
@@ -137,6 +137,93 @@
           "en": "docs/specs/project-foundation/integration-contract.md",
           "pt-BR": "docs/specs/project-foundation/integration-contract.pt-BR.md",
           "es": "docs/specs/project-foundation/integration-contract.es.md"
+        },
+        "reference_validator": "scripts/learning_hub_consumer.py"
+      }
+    },
+    {
+      "guide_id": "sql-study-guide",
+      "adapter": "sql",
+      "title": "SQL Study Guide",
+      "description": {
+        "en": "Relational databases, SQL queries, data modeling, transactions and interview preparation.",
+        "pt-BR": "Bancos de dados relacionais, consultas SQL, modelagem de dados, transações e preparação para entrevistas.",
+        "es": "Bases de datos relacionales, consultas SQL, modelado de datos, transacciones y preparación para entrevistas."
+      },
+      "release": {
+        "tag": "v1.0.0",
+        "commit": "522f7b6f446b78f61dfd81a26ea3bab5880f6bab"
+      },
+      "consumer_lock": {
+        "lockVersion": "1.0.0",
+        "guideId": "sql-study-guide",
+        "revision": "522f7b6f446b78f61dfd81a26ea3bab5880f6bab",
+        "tree": "7dcbdce5b3121f99cc8fa2955975ba98774f9666",
+        "versions": {
+          "manifest": "0.2.0",
+          "references": "1.0.0",
+          "assessments": "1.0.0",
+          "interviews": "1.0.0",
+          "mocks": "1.0.0"
+        },
+        "blobs": {
+          "curriculum/manifest.json": "6af9a501bd06c86c31ecb98484d161faa7e8e127",
+          "curriculum/reference-catalog.json": "09ec6b386b9d19c5194717648fb6e3aff0a3a091",
+          "curriculum/assessment-catalog.json": "189606f3e1f99cfb9e145b9efb9c7bbbcee18ad4",
+          "curriculum/interview-catalog.json": "b5127895fbb7adcbab156a20334c5b12d0b514c4",
+          "curriculum/mock-catalog.json": "acfff85340c388c33c0041064bfabb88677d8ae7",
+          "schemas/curriculum-manifest.schema.json": "b2d449f034f7191fd97ea56ebb6501bd48566909",
+          "schemas/reference-catalog.schema.json": "f1dc36f55892bce2b051d329f93e85c27d636a43",
+          "schemas/assessment-catalog.schema.json": "36dc571fe6168aeb825838250461e3a8eb59291e",
+          "schemas/interview-catalog.schema.json": "f2542bf2fcf7a53baa3eff98a360138945f8e149",
+          "schemas/mock-catalog.schema.json": "926304cdcefa108638565e22bd5250b20c26efc9",
+          "dataset/inventory/schema.sql": "3b6e8665770afc2146c9eb7d42b2843a75f8934a",
+          "dataset/inventory/seed.sql": "2133ec9af3dd35ce38b818c6ed88289d1a8a90c2"
+        }
+      },
+      "inventory": {
+        "modules": 14,
+        "entries": 122,
+        "kinds": {
+          "lesson": 94,
+          "reference": 12,
+          "project": 8,
+          "assessment": 8
+        },
+        "quizzes": 160,
+        "exercises": 30,
+        "exercise_kind": "query-exercise",
+        "interviews": 60,
+        "mocks": 3,
+        "operations": 100,
+        "operation_categories": 12
+      },
+      "repository": "RamonRDR/sql-study-guide",
+      "status": "published",
+      "license": "MIT",
+      "navigation": {
+        "branch": "main",
+        "readme": {
+          "en": "README.md",
+          "pt-BR": "docs/localized/README.pt-BR.md",
+          "es": "docs/localized/README.es.md"
+        }
+      },
+      "content": {
+        "manifest": "curriculum/manifest.json",
+        "tree": "7dcbdce5b3121f99cc8fa2955975ba98774f9666",
+        "manifest_blob": "6af9a501bd06c86c31ecb98484d161faa7e8e127"
+      },
+      "documentation": {
+        "handoff": {
+          "en": "docs/specs/learning-hub-foundation/handoff.md",
+          "pt-BR": "docs/specs/learning-hub-foundation/handoff.pt-BR.md",
+          "es": "docs/specs/learning-hub-foundation/handoff.es.md"
+        },
+        "integration_contract": {
+          "en": "docs/specs/learning-hub-foundation/integration-contract.md",
+          "pt-BR": "docs/specs/learning-hub-foundation/integration-contract.pt-BR.md",
+          "es": "docs/specs/learning-hub-foundation/integration-contract.es.md"
         },
         "reference_validator": "scripts/learning_hub_consumer.py"
       }
