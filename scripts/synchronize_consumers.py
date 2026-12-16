@@ -29,13 +29,16 @@ RELATED = {"python-study-guide": "docs/specs/learning-hub-foundation",
            "sql-study-guide": "docs/specs/learning-hub-foundation"}
 START, END = "<!-- learning-hub:start -->", "<!-- learning-hub:end -->"
 LABELS = {
-    "en": ("Explore. Learn. Build.", "Explore Learning Hub", "Study",
+    "en": ("Study. Understand. Practice.", "Explore Learning Hub", "Study",
            "Current guide", "Related learning topics: ", " and "),
-    "pt-BR": ("Explore. Aprenda. Construa.", "Explore o Learning Hub", "Estude",
+    "pt-BR": ("Estude. Entenda. Pratique.", "Explore o Learning Hub", "Estude",
               "Guia atual", "Temas de estudo relacionados: ", " e "),
-    "es": ("Explora. Aprende. Construye.", "Explora Learning Hub", "Estudia",
+    "es": ("Estudia. Comprende. Practica.", "Explora Learning Hub", "Estudia",
            "Guía actual", "Temas de estudio relacionados: ", " y "),
 }
+# Slogan published before LH-05 (ADR 0006); accepted only as an input to rewrite.
+PREVIOUS_SLOGANS = {"en": "Explore. Learn. Build.", "pt-BR": "Explore. Aprenda. Construa.",
+                    "es": "Explora. Aprende. Construye."}
 NAMES = {"python": "Python", "git": "Git", "sql": "SQL"}
 # Reviewed adapter inventory in publication order; additions require adapter review.
 ADAPTERS = ["python", "git", "sql"]
@@ -132,14 +135,16 @@ def two_guide(data):
     return view
 
 
-def guide_block(data, target, readme, locale, legacy=False, sql_initial=False):
+def guide_block(data, target, readme, locale, legacy=False, sql_initial=False, slogan=None):
     """Project one consumer block.
 
     legacy: Python/Git blocks before the institutional badge (D2 inputs).
     sql_initial: the block authored in the SQL v1.0.0 README (no related-topics link,
     docs-rooted localized asset paths); accepted only as an input to rewrite.
+    slogan: override the current slogan, used only to recognize published inputs.
     """
-    slogan, _, study, current, related, join = LABELS[locale]
+    label, _, study, current, related, join = LABELS[locale]
+    slogan = label if slogan is None else slogan
     guides = data["guides"]
     own = next(g for g in guides if g["guide_id"] == target)
     own_name = NAMES[own["adapter"]]
@@ -183,7 +188,11 @@ def guide_block(data, target, readme, locale, legacy=False, sql_initial=False):
 def profile_block(body, data, readme, locale):
     """Preserve authored profile table verbatim; verify catalog links/order/tags."""
     slogan = f'<p align="center"><strong>{LABELS[locale][0]}</strong></p>'
+    previous = f'<p align="center"><strong>{PREVIOUS_SLOGANS[locale]}</strong></p>'
     badge = hub_badge(readme, "assets/learning-hub", locale)
+    # The previously published heading is accepted once and rewritten to the current one.
+    if body.count(previous) == 1 and body.count(slogan) == 0:
+        body = body.replace(previous, slogan, 1)
     if body.count(slogan) != 1 or body.count(badge) > 1:
         raise ValueError("unexpected profile heading or duplicate badge")
     # Only the supported original or already-generated badge line is accepted.
@@ -253,12 +262,16 @@ def plan(target, target_root, source_root=ROOT):
             target_path(root, related_path(target, locale))
             projected = guide_block(data, target, readme, locale)
             known = {projected}
-            if target == "sql-study-guide":
-                known.add(guide_block(data, target, readme, locale, sql_initial=True))
-            else:
-                earlier = two_guide(data)
-                known.add(guide_block(earlier, target, readme, locale))
-                known.add(guide_block(earlier, target, readme, locale, legacy=True))
+            for slogan in (LABELS[locale][0], PREVIOUS_SLOGANS[locale]):
+                known.add(guide_block(data, target, readme, locale, slogan=slogan))
+                if target == "sql-study-guide":
+                    known.add(guide_block(data, target, readme, locale, sql_initial=True,
+                                          slogan=slogan))
+                else:
+                    earlier = two_guide(data)
+                    known.add(guide_block(earlier, target, readme, locale, slogan=slogan))
+                    known.add(guide_block(earlier, target, readme, locale, legacy=True,
+                                          slogan=slogan))
             if block not in known:
                 raise ValueError("unrecognized guide block; review before rewriting")
         outputs[path] = (old, (body[:start] + projected + body[finish:]).encode("utf-8"))

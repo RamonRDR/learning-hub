@@ -7,3 +7,5 @@ D2-A implements source verification, a one-target offline planner, checked-in fi
 [ADR 0003](adr/0003-consumer-synchronization.md) · [Lock](../catalog/synchronization-lock.json)
 
 LH-04A adds the SQL Study Guide: targets are python-study-guide, git-study-guide, sql-study-guide and RamonRDR. Planned paths per consumer are its three README blocks, three institutional badges and the study badges of guides it does not hold yet (the three SQL badges for Python, Git and the profile). The SQL target also requires its localized related-guides pages. Each consumer PR (I2 Python, I3 Git, I4 profile with the SQL cell in a second grid row, I5 SQL) needs its own approval. [ADR 0005](adr/0005-sql-study-guide.md)
+
+LH-05A changes only the projected slogan to "Study. Understand. Practice." and its localized forms. Blocks and profile headings with the previous slogan are accepted only as inputs to rewrite, and each consumer PR needs its own approval. [ADR 0006](adr/0006-guide-slogan.md)
