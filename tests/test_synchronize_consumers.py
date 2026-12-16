@@ -8,7 +8,8 @@ from unittest.mock import patch
 
 from scripts.catalog import ROOT, READMES, load
 from scripts.synchronize_consumers import (
-    ASSETS, END, LABELS, LOCK, PROFILE_READMES, START, TARGETS, guide_url, image_link,
+    ASSETS, END, LABELS, LOCK, PREVIOUS_SLOGANS, PROFILE_READMES, START, TARGETS, guide_url,
+    image_link,
     local_ref, main, plan, related_path, verify_source,
 )
 
@@ -99,7 +100,8 @@ class SynchronizationTests(unittest.TestCase):
                  ("git-study-guide", "integrated"): (9, 3, 6),
                  ("sql-study-guide", "integrated"): (6, 0, 3),
                  ("RamonRDR", "legacy"): (9, 6, 9),
-                 ("RamonRDR", "integrated"): (9, 3, 3)}
+                 # The published profile heading carries the previous slogan.
+                 ("RamonRDR", "integrated"): (9, 3, 6)}
         for (target, stage), (planned, created, changed) in cases.items():
             with self.subTest(target=target, stage=stage):
                 root = self.consumer(target, stage)
@@ -197,6 +199,29 @@ class SynchronizationTests(unittest.TestCase):
         p.write_bytes(p.read_bytes().replace(START.encode(), START.encode() + b"\nmanual"))
         with self.assertRaises(ValueError):
             plan("python-study-guide", root)
+
+    def test_previous_slogan_rewritten_to_current(self):
+        for target in TARGETS:
+            with self.subTest(target=target):
+                root = self.consumer(target, "integrated")
+                readmes = PROFILE_READMES if target == "RamonRDR" else READMES
+                for locale, relative in readmes.items():
+                    self.assertIn(PREVIOUS_SLOGANS[locale].encode(), (root / relative).read_bytes())
+                outputs = plan(target, root)
+                for locale, relative in readmes.items():
+                    new = outputs[root / relative][1].decode()
+                    self.assertEqual(new.count(LABELS[locale][0]), 1)
+                    self.assertNotIn(PREVIOUS_SLOGANS[locale], new)
+
+    def test_unknown_slogan_rejected(self):
+        for target in TARGETS:
+            with self.subTest(target=target):
+                root = self.consumer(target, "integrated")
+                path = root / "README.md"
+                path.write_bytes(path.read_bytes().replace(
+                    PREVIOUS_SLOGANS["en"].encode(), b"Explore. Learn. Ship."))
+                with self.assertRaises(ValueError):
+                    plan(target, root)
 
     def test_profile_release_drift_rejected(self):
         root = self.consumer("RamonRDR")
