@@ -21,12 +21,14 @@ else:
 SOURCE_REPO = "RamonRDR/learning-hub"
 LOCK = "catalog/synchronization-lock.json"
 ASSETS = "docs/assets/learning-hub"
-TARGETS = ("python-study-guide", "git-study-guide", "sql-study-guide", "RamonRDR")
+TARGETS = ("python-study-guide", "git-study-guide", "sql-study-guide", "terminal-cli-study-guide",
+           "RamonRDR")
 PROFILE_READMES = {"en": "README.md", "pt-BR": "docs/README.pt-BR.md",
                    "es": "docs/README.es.md"}
 RELATED = {"python-study-guide": "docs/specs/learning-hub-foundation",
            "git-study-guide": "docs/specs/project-foundation",
-           "sql-study-guide": "docs/specs/learning-hub-foundation"}
+           "sql-study-guide": "docs/specs/learning-hub-foundation",
+           "terminal-cli-study-guide": "docs/specs/learning-hub-foundation"}
 START, END = "<!-- learning-hub:start -->", "<!-- learning-hub:end -->"
 LABELS = {
     "en": ("Study. Understand. Practice.", "Explore Learning Hub", "Study",
@@ -39,11 +41,11 @@ LABELS = {
 # Slogan published before LH-05 (ADR 0006); accepted only as an input to rewrite.
 PREVIOUS_SLOGANS = {"en": "Explore. Learn. Build.", "pt-BR": "Explore. Aprenda. Construa.",
                     "es": "Explora. Aprende. Construye."}
-NAMES = {"python": "Python", "git": "Git", "sql": "SQL"}
+NAMES = {"python": "Python", "git": "Git", "sql": "SQL", "terminal": "Terminal"}
 # Reviewed adapter inventory in publication order; additions require adapter review.
-ADAPTERS = ["python", "git", "sql"]
-# Guides published before SQL; their integrated consumer blocks list only these.
-TWO_GUIDE_ADAPTERS = ["python", "git"]
+ADAPTERS = ["python", "git", "sql", "terminal"]
+# Current-guide label authored in the Terminal v1.0.0 README; accepted only as an input.
+TERMINAL_INITIAL_NAME = "Terminal &amp; CLI"
 SHA = re.compile(r"[0-9a-f]{40}")
 
 
@@ -128,34 +130,43 @@ def join_names(names, comma, join):
     return names[0] if len(names) == 1 else comma.join(names[:-1]) + join + names[-1]
 
 
-def two_guide(data):
-    """Catalog view used by the consumer blocks integrated before SQL was published."""
+def published(data, count):
+    """Catalog view of the first `count` guides in publication order.
+
+    Consumer blocks integrated before a later guide was published list only these.
+    """
     view = dict(data)
-    view["guides"] = [g for g in data["guides"] if g["adapter"] in TWO_GUIDE_ADAPTERS]
+    view["guides"] = data["guides"][:count]
     return view
 
 
-def guide_block(data, target, readme, locale, legacy=False, sql_initial=False, slogan=None):
+def guide_block(data, target, readme, locale, legacy=False, sql_initial=False,
+                terminal_initial=False, slogan=None):
     """Project one consumer block.
 
     legacy: Python/Git blocks before the institutional badge (D2 inputs).
     sql_initial: the block authored in the SQL v1.0.0 README (no related-topics link,
     docs-rooted localized asset paths); accepted only as an input to rewrite.
+    terminal_initial: the block authored in the Terminal v1.0.0 README: as sql_initial,
+    plus a docs-rooted localized own link and the "Terminal & CLI" current-guide label;
+    accepted only as an input to rewrite.
     slogan: override the current slogan, used only to recognize published inputs.
     """
+    authored = sql_initial or terminal_initial
     label, _, study, current, related, join = LABELS[locale]
     slogan = label if slogan is None else slogan
     guides = data["guides"]
     own = next(g for g in guides if g["guide_id"] == target)
     own_name = NAMES[own["adapter"]]
+    current_name = TERMINAL_INITIAL_NAME if terminal_initial else own_name
     # Only Git's legacy projection places the current guide first.
     ordered = list(reversed(guides)) if legacy and target == "git-study-guide" else guides
     lines = [START, '<p align="center"><strong>Ramon Rodriguez Learning Hub</strong>'
              f'<br/><sub>{slogan}</sub></p>']
-    long_prefix = "../../" if locale != "en" and (target == "git-study-guide" or sql_initial) else ""
+    long_prefix = "../../" if locale != "en" and (target == "git-study-guide" or authored) else ""
     if not legacy:
         badge = hub_badge(readme, ASSETS, locale)
-        if sql_initial and long_prefix:
+        if authored and long_prefix:
             badge = badge.replace(f'src="{local_ref(readme, ASSETS)}/', f'src="{long_prefix}{ASSETS}/')
         lines.append(badge)
     lines.append('<p align="center">')
@@ -169,16 +180,18 @@ def guide_block(data, target, readme, locale, legacy=False, sql_initial=False, s
             title = current
             alt += f" ({current})"
         href = posixpath.basename(readme) if is_own else guide_url(g, locale)
+        if is_own and terminal_initial and long_prefix:
+            href = long_prefix + readme
         # Keep the existing Git localized asset-path spelling, equivalent to ../assets.
         asset = f"{ASSETS}/study-{adapter}-{locale.lower()}.svg"
         src = long_prefix + asset if long_prefix else local_ref(readme, asset)
         lines.append("  " + image_link(href, src, alt, title))
-    lines.append(f"  <br/><sub>{current}: {own_name}</sub>")
+    lines.append(f"  <br/><sub>{current}: {current_name}</sub>")
     lines.append("</p>")
     # Preserve the independently authored related-topics link and its existing label:
     # the current guide first, then the others in publication order.
     topic_order = [own_name, *(NAMES[g["adapter"]] for g in guides if g is not own)]
-    if not sql_initial:
+    if not authored:
         lines.append(f'<p align="center"><a href="{local_ref(readme, related_path(target, locale))}">'
                      f'{related}{join_names(topic_order, ", ", join)}</a></p>')
     lines.append(END)
@@ -262,15 +275,21 @@ def plan(target, target_root, source_root=ROOT):
             target_path(root, related_path(target, locale))
             projected = guide_block(data, target, readme, locale)
             known = {projected}
+            own = ADAPTERS.index(next(g["adapter"] for g in data["guides"] if g["guide_id"] == target))
             for slogan in (LABELS[locale][0], PREVIOUS_SLOGANS[locale]):
-                known.add(guide_block(data, target, readme, locale, slogan=slogan))
+                # Blocks integrated while fewer guides were published, from the
+                # consumer's own publication onwards (the full count is the projection).
+                for count in range(max(own + 1, 2), len(ADAPTERS) + 1):
+                    view = published(data, count)
+                    known.add(guide_block(view, target, readme, locale, slogan=slogan))
+                    if count == 2:
+                        known.add(guide_block(view, target, readme, locale, legacy=True,
+                                              slogan=slogan))
                 if target == "sql-study-guide":
-                    known.add(guide_block(data, target, readme, locale, sql_initial=True,
-                                          slogan=slogan))
-                else:
-                    earlier = two_guide(data)
-                    known.add(guide_block(earlier, target, readme, locale, slogan=slogan))
-                    known.add(guide_block(earlier, target, readme, locale, legacy=True,
+                    known.add(guide_block(published(data, 3), target, readme, locale,
+                                          sql_initial=True, slogan=slogan))
+                if target == "terminal-cli-study-guide":
+                    known.add(guide_block(data, target, readme, locale, terminal_initial=True,
                                           slogan=slogan))
             if block not in known:
                 raise ValueError("unrecognized guide block; review before rewriting")

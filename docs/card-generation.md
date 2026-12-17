@@ -7,3 +7,5 @@ Run `python scripts/generate_cards.py` (check) and `python scripts/generate_card
 [ADR 0002](adr/0002-deterministic-cards.md) · [OFL 1.1](assets/card-templates/OFL-1.1.txt)
 
 LH-04A: the approved card baseline is V1.1, V1 with only the footer topic line changed to "Python / Git / SQL"; the guard pins the three V1.1 blobs. The numeric slots, scale, anchors and width ceiling are unchanged. [ADR 0005](adr/0005-sql-study-guide.md)
+
+LH-06A: the approved card baseline is V1.2, V1 with only the footer topic line changed to "Python / Git / SQL / Terminal"; the guard pins the three V1.2 blobs. The numeric slots, scale, anchors and width ceiling are unchanged. [ADR 0008](adr/0008-terminal-cli-study-guide.md)
