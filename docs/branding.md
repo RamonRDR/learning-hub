@@ -13,7 +13,7 @@ The 1280 × 640 SVG is the social preview source. Upload the corresponding PNG m
 - [Social preview](assets/learning-hub/repository-preview.svg)
 - [Catalog](../catalog/technologies.json)
 
-The localized numeric card projections are generated offline from the catalog. Use the generator and check drift; the approved V1.2 baseline remains byte-identical. V1.2 is V1 with the footer topic line "Python / Git / SQL / Terminal"; the SQL and Terminal study badges are byte-identical copies of their v1.0.0 release artwork ([ADR 0005](adr/0005-sql-study-guide.md), [ADR 0008](adr/0008-terminal-cli-study-guide.md)). [LH-03D1B](card-generation.md).
+The localized numeric card projections are generated offline from the catalog. Use the generator and check drift; the approved V1.3 baseline remains byte-identical. V1.3 is V1 with the footer topic line "Python / Git / SQL / Terminal" (V1.2) and the guides' slogan ([ADR 0009](adr/0009-card-guide-slogan.md)); the SQL and Terminal study badges are byte-identical copies of their v1.0.0 release artwork ([ADR 0005](adr/0005-sql-study-guide.md), [ADR 0008](adr/0008-terminal-cli-study-guide.md)). [LH-03D1B](card-generation.md).
 
 LH-05A: the banners and the repository preview carry the guides' slogan "Study. Understand. Practice." (localized), in outlined Inter Medium; the institutional badge is unchanged ([ADR 0006](adr/0006-guide-slogan.md)).
 
