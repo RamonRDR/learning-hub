@@ -20,12 +20,14 @@ TEMPLATES = "docs/assets/card-templates"
 ASSETS = "docs/assets/learning-hub"
 MARKERS = ("GUIDES", "MODULES", "ENTRIES", "LANGUAGES")
 BASELINE = (2, 32, 256, 3)
-# V1.1 baseline: the approved V1 cards (Git blobs 42c74dd, eb53d45, 01e0937) with
-# only the footer topic line changed to "Python / Git / SQL" (outlined Inter Medium).
+# V1.2 baseline: the approved V1 cards (Git blobs 42c74dd, eb53d45, 01e0937) with
+# only the footer topic line changed to "Python / Git / SQL / Terminal" (outlined
+# Inter Medium, same colour, re-centred at x=320). V1.1 ("Python / Git / SQL") was
+# fa54d05, ca005dc and d04052d.
 BASELINE_BLOBS = {
-    "en": "fa54d055e3b8383a5d7dc0d51c28cf544a4eb28a",
-    "pt-br": "ca005dc5f4226ad1415bfea8dbce1b8a1ba71a50",
-    "es": "d04052d2ab19c012473917fb26c364971f3c0ceb",
+    "en": "77558ef5a25c8520d785c9a6e48a5c67215d56b3",
+    "pt-br": "7e9f9d7f7d19cf6c662d8ea134431f2385ac58e5",
+    "es": "9a537cdc4f7947f6348f9cc954264d17305c5d6a",
 }
 # Scale from approved SVG; integer arithmetic avoids platform rounding.
 SCALE = 1416016

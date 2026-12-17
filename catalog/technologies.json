@@ -1,5 +1,5 @@
 {
-  "schema_version": "1.1.0",
+  "schema_version": "1.2.0",
   "default_locale": "en",
   "supported_locales": [
     "en",
@@ -213,6 +213,92 @@
         "manifest": "curriculum/manifest.json",
         "tree": "7dcbdce5b3121f99cc8fa2955975ba98774f9666",
         "manifest_blob": "6af9a501bd06c86c31ecb98484d161faa7e8e127"
+      },
+      "documentation": {
+        "handoff": {
+          "en": "docs/specs/learning-hub-foundation/handoff.md",
+          "pt-BR": "docs/specs/learning-hub-foundation/handoff.pt-BR.md",
+          "es": "docs/specs/learning-hub-foundation/handoff.es.md"
+        },
+        "integration_contract": {
+          "en": "docs/specs/learning-hub-foundation/integration-contract.md",
+          "pt-BR": "docs/specs/learning-hub-foundation/integration-contract.pt-BR.md",
+          "es": "docs/specs/learning-hub-foundation/integration-contract.es.md"
+        },
+        "reference_validator": "scripts/learning_hub_consumer.py"
+      }
+    },
+    {
+      "guide_id": "terminal-cli-study-guide",
+      "adapter": "terminal",
+      "title": "Terminal & CLI Study Guide",
+      "description": {
+        "en": "Cross-platform terminals and command lines: CMD, PowerShell, Bash and Zsh, shell scripting, automation and interview preparation.",
+        "pt-BR": "Terminais e linha de comando multiplataforma: CMD, PowerShell, Bash e Zsh, scripts de shell, automação e preparação para entrevistas.",
+        "es": "Terminales y línea de comandos multiplataforma: CMD, PowerShell, Bash y Zsh, scripts de shell, automatización y preparación para entrevistas."
+      },
+      "release": {
+        "tag": "v1.0.0",
+        "commit": "ad010546dc290acd07c55f0fdb5ef0ecab6fe8ae"
+      },
+      "consumer_lock": {
+        "lockVersion": "1.0.0",
+        "guideId": "terminal-cli-study-guide",
+        "revision": "ad010546dc290acd07c55f0fdb5ef0ecab6fe8ae",
+        "tree": "dc4195f09d3b010c89eace7488df777c2a77ba41",
+        "versions": {
+          "manifest": "0.2.0",
+          "commands": "1.0.0",
+          "assessments": "1.0.0",
+          "interviews": "1.0.0",
+          "mocks": "1.0.0"
+        },
+        "blobs": {
+          "curriculum/manifest.json": "e5ba030c8e336e15eef7ea983d91111404f13fb8",
+          "curriculum/command-catalog.json": "2c27ebdc5f6d12017375c19cfc9a2b7e2567ee47",
+          "curriculum/assessment-catalog.json": "dd0fa28f163cc37835fbe02d7fd406f4755a614a",
+          "curriculum/interview-catalog.json": "8b6bcb64a60b3c94bc5b1f38eb51f5bc2245df2a",
+          "curriculum/mock-catalog.json": "c256c80eadd4b4d7d8bafdef2e41ae8ce6148d71",
+          "schemas/curriculum-manifest.schema.json": "c7fa193986d5adf437b2fbb353e78fb5d3084023",
+          "schemas/command-catalog.schema.json": "f49e46c634880bc25217c736702333e0a7be78a0",
+          "schemas/assessment-catalog.schema.json": "de14afdbc3c5eb752d4b42e0f02eb13d9536dd7f",
+          "schemas/interview-catalog.schema.json": "dfbd93140eb8ec5905a2fe0ad3e252bd2e833d8a",
+          "schemas/mock-catalog.schema.json": "bbd6bf543e1a1cbc852a30aa3bac30c9434ea620",
+          "docs/specs/command-reference/evidence-map.json": "e2eba6ee0f023ba2f6c9db2163d5491d3bdfdbe8"
+        }
+      },
+      "inventory": {
+        "modules": 10,
+        "entries": 88,
+        "kinds": {
+          "lesson": 58,
+          "reference": 14,
+          "project": 8,
+          "assessment": 8
+        },
+        "quizzes": 36,
+        "exercises": 12,
+        "exercise_kind": "challenge",
+        "interviews": 24,
+        "mocks": 3,
+        "commands": 120,
+        "command_categories": 14
+      },
+      "repository": "RamonRDR/terminal-cli-study-guide",
+      "status": "published",
+      "license": "MIT",
+      "navigation": {
+        "branch": "main",
+        "readme": {
+          "en": "README.md",
+          "pt-BR": "docs/localized/README.pt-BR.md",
+          "es": "docs/localized/README.es.md"
+        }
+      },
+      "content": {
+        "manifest": "curriculum/manifest.json",
+        "tree": "dc4195f09d3b010c89eace7488df777c2a77ba41",
+        "manifest_blob": "e5ba030c8e336e15eef7ea983d91111404f13fb8"
       },
       "documentation": {
         "handoff": {

@@ -2,7 +2,7 @@
   "version": "1.0.0",
   "source_repository": "RamonRDR/learning-hub",
   "source_commit": "0cfdbdd30a07f8debe9f328c4ca895b4448692c8",
-  "catalog_blob": "917cf9826b14bfbb4b390c93f573797d32be87fc",
+  "catalog_blob": "b6fc014a69831c1a3c841eed6bc3674a2da9bef7",
   "assets": {
     "badge-en.svg": "71f9275e7ab409693ff24376da4e4e91f6f04750",
     "badge-es.svg": "0c2bcbb096f4d5a03d7289f5666aac829ba2fe70",
@@ -15,6 +15,9 @@
     "study-python-pt-br.svg": "a000d8543d96b651f6d973b2a2489dcfd1d607c8",
     "study-sql-en.svg": "a0fd213c9fd3e777eba33c8752008436bb494013",
     "study-sql-es.svg": "4d2102c0d1916e5fb394ce498215dec1db6c5b2d",
-    "study-sql-pt-br.svg": "e5d8dd31b2bb422f8790ea8916cd020995cbb750"
+    "study-sql-pt-br.svg": "e5d8dd31b2bb422f8790ea8916cd020995cbb750",
+    "study-terminal-en.svg": "9ddd76d816b67831fd40aa2369fd8c9835da1e80",
+    "study-terminal-es.svg": "eb99281ba6594112bcfa3dadfab47ad355bdc2f9",
+    "study-terminal-pt-br.svg": "2b6490dad24797b23a9b324886fa34c52cb19b1d"
   }
 }

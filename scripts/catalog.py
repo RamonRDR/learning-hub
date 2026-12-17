@@ -136,6 +136,15 @@ def check_catalog(data, schema):
             elif (g["content"]["tree"] != lock["tree"]
                   or g["content"]["manifest_blob"] != lock["blobs"][g["content"]["manifest"]]):
                 errors.append("SQL lock and content snapshot mismatch")
+        elif g["adapter"] == "terminal":
+            if (gid != "terminal-cli-study-guide" or lock.get("guideId") != gid or inv["exercise_kind"] != "challenge"
+                    or not {"commands", "command_categories"} <= inv.keys() or {"operations", "operation_categories"} & inv.keys()):
+                errors.append("Terminal adapter mismatch")
+            elif not 0 < inv["command_categories"] <= inv["commands"] or inv["kinds"].get("reference") != inv["command_categories"]:
+                errors.append("command inventory mismatch")
+            elif (g["content"]["tree"] != lock["tree"]
+                  or g["content"]["manifest_blob"] != lock["blobs"][g["content"]["manifest"]]):
+                errors.append("Terminal lock and content snapshot mismatch")
     return errors
 
 

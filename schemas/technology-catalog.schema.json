@@ -1,10 +1,10 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "title": "Technology catalog 1.1.0",
+  "title": "Technology catalog 1.2.0",
   "type": "object",
   "properties": {
     "schema_version": {
-      "const": "1.1.0"
+      "const": "1.2.0"
     },
     "default_locale": {
       "const": "en"
@@ -30,7 +30,8 @@
             "enum": [
               "git",
               "python",
-              "sql"
+              "sql",
+              "terminal"
             ]
           },
           "title": {
@@ -336,6 +337,125 @@
                       "schemas/mock-catalog.schema.json",
                       "dataset/inventory/schema.sql",
                       "dataset/inventory/seed.sql"
+                    ],
+                    "additionalProperties": false
+                  }
+                },
+                "required": [
+                  "lockVersion",
+                  "guideId",
+                  "revision",
+                  "tree",
+                  "versions",
+                  "blobs"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "lockVersion": {
+                    "const": "1.0.0"
+                  },
+                  "guideId": {
+                    "const": "terminal-cli-study-guide"
+                  },
+                  "revision": {
+                    "type": "string",
+                    "pattern": "^[0-9a-f]{40}$"
+                  },
+                  "tree": {
+                    "type": "string",
+                    "pattern": "^[0-9a-f]{40}$"
+                  },
+                  "versions": {
+                    "type": "object",
+                    "properties": {
+                      "manifest": {
+                        "const": "0.2.0"
+                      },
+                      "commands": {
+                        "const": "1.0.0"
+                      },
+                      "assessments": {
+                        "const": "1.0.0"
+                      },
+                      "interviews": {
+                        "const": "1.0.0"
+                      },
+                      "mocks": {
+                        "const": "1.0.0"
+                      }
+                    },
+                    "required": [
+                      "manifest",
+                      "commands",
+                      "assessments",
+                      "interviews",
+                      "mocks"
+                    ],
+                    "additionalProperties": false
+                  },
+                  "blobs": {
+                    "type": "object",
+                    "properties": {
+                      "curriculum/manifest.json": {
+                        "type": "string",
+                        "pattern": "^[0-9a-f]{40}$"
+                      },
+                      "curriculum/command-catalog.json": {
+                        "type": "string",
+                        "pattern": "^[0-9a-f]{40}$"
+                      },
+                      "curriculum/assessment-catalog.json": {
+                        "type": "string",
+                        "pattern": "^[0-9a-f]{40}$"
+                      },
+                      "curriculum/interview-catalog.json": {
+                        "type": "string",
+                        "pattern": "^[0-9a-f]{40}$"
+                      },
+                      "curriculum/mock-catalog.json": {
+                        "type": "string",
+                        "pattern": "^[0-9a-f]{40}$"
+                      },
+                      "schemas/curriculum-manifest.schema.json": {
+                        "type": "string",
+                        "pattern": "^[0-9a-f]{40}$"
+                      },
+                      "schemas/command-catalog.schema.json": {
+                        "type": "string",
+                        "pattern": "^[0-9a-f]{40}$"
+                      },
+                      "schemas/assessment-catalog.schema.json": {
+                        "type": "string",
+                        "pattern": "^[0-9a-f]{40}$"
+                      },
+                      "schemas/interview-catalog.schema.json": {
+                        "type": "string",
+                        "pattern": "^[0-9a-f]{40}$"
+                      },
+                      "schemas/mock-catalog.schema.json": {
+                        "type": "string",
+                        "pattern": "^[0-9a-f]{40}$"
+                      },
+                      "docs/specs/command-reference/evidence-map.json": {
+                        "type": "string",
+                        "pattern": "^[0-9a-f]{40}$"
+                      }
+                    },
+                    "required": [
+                      "curriculum/manifest.json",
+                      "curriculum/command-catalog.json",
+                      "curriculum/assessment-catalog.json",
+                      "curriculum/interview-catalog.json",
+                      "curriculum/mock-catalog.json",
+                      "schemas/curriculum-manifest.schema.json",
+                      "schemas/command-catalog.schema.json",
+                      "schemas/assessment-catalog.schema.json",
+                      "schemas/interview-catalog.schema.json",
+                      "schemas/mock-catalog.schema.json",
+                      "docs/specs/command-reference/evidence-map.json"
                     ],
                     "additionalProperties": false
                   }
