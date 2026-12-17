@@ -9,3 +9,5 @@ Ejecuta `python scripts/generate_cards.py` (check) y `python scripts/generate_ca
 LH-04A: la baseline aprobada de las tarjetas es V1.1, V1 con solo la línea de temas del pie cambiada a "Python / Git / SQL"; la guarda fija los tres blobs V1.1. Los espacios numéricos, la escala, las anclas y el límite de ancho no cambian. [ADR 0005](adr/0005-sql-study-guide.es.md)
 
 LH-06A: la baseline aprobada de las tarjetas es V1.2, V1 con solo la línea de temas del pie cambiada a "Python / Git / SQL / Terminal"; la guarda fija los tres blobs V1.2. Los espacios numéricos, la escala, las anclas y el límite de ancho no cambian. [ADR 0008](adr/0008-terminal-cli-study-guide.es.md)
+
+ADR 0009: la baseline aprobada de las tarjetas es V1.3, V1.2 con solo la línea del eslogan cambiada al eslogan de las guías "Estudia. Comprende. Practica." (localizado); la guarda fija los tres blobs V1.3. Los espacios numéricos, la escala, las anclas, el límite de ancho y el pie no cambian. [ADR 0009](adr/0009-card-guide-slogan.es.md)

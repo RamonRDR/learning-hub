@@ -20,14 +20,15 @@ TEMPLATES = "docs/assets/card-templates"
 ASSETS = "docs/assets/learning-hub"
 MARKERS = ("GUIDES", "MODULES", "ENTRIES", "LANGUAGES")
 BASELINE = (2, 32, 256, 3)
-# V1.2 baseline: the approved V1 cards (Git blobs 42c74dd, eb53d45, 01e0937) with
-# only the footer topic line changed to "Python / Git / SQL / Terminal" (outlined
-# Inter Medium, same colour, re-centred at x=320). V1.1 ("Python / Git / SQL") was
-# fa54d05, ca005dc and d04052d.
+# V1.3 baseline: V1.2 with only the slogan line changed to the guide slogan of
+# ADR 0006 (outlined Inter Medium, same colour, scale and origin). V1.2 (footer
+# topic line "Python / Git / SQL / Terminal", re-centred at x=320) was 77558ef,
+# 7e9f9d7 and 9a537cd; V1.1 ("Python / Git / SQL") was fa54d05, ca005dc and
+# d04052d; V1 was 42c74dd, eb53d45 and 01e0937.
 BASELINE_BLOBS = {
-    "en": "77558ef5a25c8520d785c9a6e48a5c67215d56b3",
-    "pt-br": "7e9f9d7f7d19cf6c662d8ea134431f2385ac58e5",
-    "es": "9a537cdc4f7947f6348f9cc954264d17305c5d6a",
+    "en": "e3c56f642d3c253ff2dfb52fded1e5715e111f76",
+    "pt-br": "416fa3056dfb91207abfcd7b1794c66a45ec3ced",
+    "es": "02b5816c3a84e28ebb3eeb3f01402143e4e791a3",
 }
 # Scale from approved SVG; integer arithmetic avoids platform rounding.
 SCALE = 1416016
