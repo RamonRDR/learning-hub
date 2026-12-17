@@ -60,11 +60,13 @@ class CatalogTests(unittest.TestCase):
     def sql(self):
         return next(g for g in self.data["guides"] if g["adapter"] == "sql")
 
-    def test_publication_order_appends_sql(self):
-        self.assertEqual([g["adapter"] for g in self.data["guides"]], ["python", "git", "sql"])
+    def test_publication_order_appends_sql_then_terminal(self):
+        self.assertEqual([g["adapter"] for g in self.data["guides"]], ["python", "git", "sql", "terminal"])
         block = render_block(self.data, "pt-BR")
         self.assertLess(block.index("Git Study Guide"), block.index("SQL Study Guide"))
+        self.assertLess(block.index("SQL Study Guide"), block.index("Terminal & CLI Study Guide"))
         self.assertIn("sql-study-guide/blob/main/docs/localized/README.pt-BR.md", block)
+        self.assertIn("terminal-cli-study-guide/blob/main/docs/localized/README.pt-BR.md", block)
 
     def test_sql_snapshot_matches_lock(self):
         guide = self.sql()
@@ -99,7 +101,7 @@ class CatalogTests(unittest.TestCase):
                 self.assertTrue(check_catalog(data, self.schema))
 
     def test_operations_belong_to_sql_only(self):
-        for index in (0, 1):
+        for index in (0, 1, 3):
             with self.subTest(index=index):
                 data = copy.deepcopy(self.data)
                 data["guides"][index]["inventory"].update(operations=1, operation_categories=1)
@@ -117,6 +119,48 @@ class CatalogTests(unittest.TestCase):
             with self.subTest(index=index):
                 data = copy.deepcopy(self.data)
                 self.sql_of(data)["consumer_lock"] = copy.deepcopy(data["guides"][index]["consumer_lock"])
+                self.assertTrue(check_catalog(data, self.schema))
+
+    def terminal_of(self, data):
+        return next(g for g in data["guides"] if g["adapter"] == "terminal")
+
+    def test_terminal_snapshot_matches_lock(self):
+        guide = self.terminal_of(self.data)
+        lock = guide["consumer_lock"]
+        self.assertEqual(guide["release"]["commit"], lock["revision"])
+        self.assertEqual(guide["content"]["tree"], lock["tree"])
+        self.assertEqual(guide["content"]["manifest_blob"], lock["blobs"]["curriculum/manifest.json"])
+        for field, value in (("tree", "0" * 40), ("manifest_blob", "1" * 40)):
+            with self.subTest(field=field):
+                data = copy.deepcopy(self.data)
+                self.terminal_of(data)["content"][field] = value
+                self.assertTrue(check_catalog(data, self.schema))
+
+    def test_terminal_adapter_mismatches(self):
+        mutations = (
+            lambda g: g.update(guide_id="other-guide"),
+            lambda g: g["consumer_lock"].update(guideId="sql-study-guide"),
+            lambda g: g["consumer_lock"]["versions"].update(manifest="1.0.0"),
+            lambda g: g["consumer_lock"]["blobs"].pop("curriculum/command-catalog.json"),
+            lambda g: g["inventory"].update(exercise_kind="exercise"),
+            lambda g: g["inventory"].pop("commands"),
+            lambda g: g["inventory"].update(command_categories=121),
+            lambda g: g["inventory"]["kinds"].update(reference=13, lesson=59),
+        )
+        for index, mutate in enumerate(mutations):
+            with self.subTest(index=index):
+                data = copy.deepcopy(self.data)
+                mutate(self.terminal_of(data))
+                self.assertTrue(check_catalog(data, self.schema))
+
+    def test_terminal_and_sql_locks_not_interchangeable(self):
+        for index in (0, 1, 2):
+            with self.subTest(index=index):
+                data = copy.deepcopy(self.data)
+                data["guides"][index]["consumer_lock"] = copy.deepcopy(self.terminal_of(self.data)["consumer_lock"])
+                self.assertTrue(check_catalog(data, self.schema))
+                data = copy.deepcopy(self.data)
+                self.terminal_of(data)["consumer_lock"] = copy.deepcopy(data["guides"][index]["consumer_lock"])
                 self.assertTrue(check_catalog(data, self.schema))
 
     def test_duplicate_json_key(self):

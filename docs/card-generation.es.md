@@ -7,3 +7,5 @@ Ejecuta `python scripts/generate_cards.py` (check) y `python scripts/generate_ca
 [ADR 0002](adr/0002-deterministic-cards.es.md) · [OFL 1.1](assets/card-templates/OFL-1.1.txt)
 
 LH-04A: la baseline aprobada de las tarjetas es V1.1, V1 con solo la línea de temas del pie cambiada a "Python / Git / SQL"; la guarda fija los tres blobs V1.1. Los espacios numéricos, la escala, las anclas y el límite de ancho no cambian. [ADR 0005](adr/0005-sql-study-guide.es.md)
+
+LH-06A: la baseline aprobada de las tarjetas es V1.2, V1 con solo la línea de temas del pie cambiada a "Python / Git / SQL / Terminal"; la guarda fija los tres blobs V1.2. Los espacios numéricos, la escala, las anclas y el límite de ancho no cambian. [ADR 0008](adr/0008-terminal-cli-study-guide.es.md)

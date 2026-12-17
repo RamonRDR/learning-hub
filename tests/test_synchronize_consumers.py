@@ -8,7 +8,7 @@ from unittest.mock import patch
 
 from scripts.catalog import ROOT, READMES, load
 from scripts.synchronize_consumers import (
-    ASSETS, END, LABELS, LOCK, PREVIOUS_SLOGANS, PROFILE_READMES, START, TARGETS, guide_url,
+    ASSETS, END, LABELS, LOCK, NAMES, PREVIOUS_SLOGANS, PROFILE_READMES, START, TARGETS, guide_url,
     image_link,
     local_ref, main, plan, related_path, verify_source,
 )
@@ -23,42 +23,58 @@ class SynchronizationTests(unittest.TestCase):
         self.addCleanup(self.temp.cleanup)
         self.work = Path(self.temp.name).resolve()
         self.data, self.lock, self.assets = verify_source()
-        # Pre-integration blocks (D2 inputs) and the blocks integrated at the pinned
-        # consumer commits (the two-guide D2 outputs and the SQL v1.0.0 block).
+        # Pre-integration blocks (D2 inputs), the blocks integrated at the pinned
+        # consumer commits (the two-guide D2 outputs and the SQL v1.0.0 block) and the
+        # current three-guide blocks (with the Terminal v1.0.0 block).
         self.fixtures = {"legacy": load(FIXTURES / "consumer-blocks.json"),
-                         "integrated": load(FIXTURES / "integrated-blocks.json")}
+                         "integrated": load(FIXTURES / "integrated-blocks.json"),
+                         "current": load(FIXTURES / "current-blocks.json")}
 
-    def sql_profile_row(self, block, readme, locale):
-        """Editorial SQL cell in a second two-column row, as the profile maintainer adds it."""
-        sql = next(g for g in self.data["guides"] if g["adapter"] == "sql")
-        dest = guide_url(sql, locale)
-        src = local_ref(readme, f"assets/learning-hub/study-sql-{locale.lower()}.svg")
-        cell = ('<tr>\n<td width="50%" valign="top">\n'
-                f'<h3><a href="{dest}">SQL Study Guide</a></h3>\n'
-                f'<p>{image_link(dest, src, LABELS[locale][2] + " SQL")}</p>\n'
-                '<p><small><a href="https://github.com/RamonRDR/sql-study-guide/releases/tag/v1.0.0">v1.0.0</a></small></p>\n'
-                '</td>\n</tr>\n')
+    def profile_cell(self, adapter, title, readme, locale):
+        guide = next(g for g in self.data["guides"] if g["adapter"] == adapter)
+        dest = guide_url(guide, locale)
+        src = local_ref(readme, f"assets/learning-hub/study-{adapter}-{locale.lower()}.svg")
+        release = f"https://github.com/{guide['repository']}/releases/tag/{guide['release']['tag']}"
+        return ('<td width="50%" valign="top">\n'
+                f'<h3><a href="{dest}">{title}</a></h3>\n'
+                f'<p>{image_link(dest, src, LABELS[locale][2] + " " + NAMES[adapter])}</p>\n'
+                f'<p><small><a href="{release}">{guide["release"]["tag"]}</a></small></p>\n'
+                '</td>\n')
+
+    def profile_rows(self, block, readme, locale, stage):
+        """Editorial cells as the profile maintainer adds them: SQL opens a second
+        two-column row (already published at the current stage) and Terminal fills it."""
         self.assertEqual(block.count("</table>"), 1)
-        return block.replace("</table>", cell + "</table>")
+        terminal = self.profile_cell("terminal", "Terminal &amp; CLI Study Guide", readme, locale)
+        if stage == "current":
+            self.assertTrue(block.endswith("</td>\n</tr>\n</table>\n" + END))
+            return block.replace("</tr>\n</table>", terminal + "</tr>\n</table>")
+        sql = self.profile_cell("sql", "SQL Study Guide", readme, locale)
+        return block.replace("</table>", "<tr>\n" + sql + terminal + "</tr>\n</table>")
 
-    def consumer(self, target, stage=None, sql_row=True):
-        stage = stage or ("integrated" if target == "sql-study-guide" else "legacy")
+    def consumer(self, target, stage=None, editorial=True):
+        stage = stage or {"sql-study-guide": "integrated",
+                          "terminal-cli-study-guide": "current"}.get(target, "legacy")
         root = self.work / f"{target}-{stage}"
         root.mkdir()
         directory = root / ("assets/learning-hub" if target == "RamonRDR" else ASSETS)
         directory.mkdir(parents=True)
         for name, raw in self.assets.items():
-            # Earlier consumers hold only the Python and Git badges; integrated ones
-            # also hold the institutional badges.
-            if target == "sql-study-guide" or (
-                    not name.startswith("study-sql-")
-                    and (name.startswith("study-") or stage == "integrated")):
+            # Each consumer holds the study badges of the guides published before its
+            # stage (plus its own); integrated and current ones also hold the
+            # institutional badges.
+            later = {"legacy": ("study-sql-", "study-terminal-"),
+                     "integrated": ("study-terminal-",) if target == "sql-study-guide"
+                     else ("study-sql-", "study-terminal-"),
+                     "current": () if target == "terminal-cli-study-guide"
+                     else ("study-terminal-",)}[stage]
+            if not name.startswith(later) and (name.startswith("study-") or stage != "legacy"):
                 (directory / name).write_bytes(raw)
         readmes = PROFILE_READMES if target == "RamonRDR" else READMES
         for locale, relative in readmes.items():
             block = self.fixtures[stage][target]["blocks"][relative]
-            if target == "RamonRDR" and sql_row:
-                block = self.sql_profile_row(block, relative, locale)
+            if target == "RamonRDR" and editorial:
+                block = self.profile_rows(block, relative, locale, stage)
             path = root / relative
             path.parent.mkdir(parents=True, exist_ok=True)
             path.write_bytes(("prefix é\n" + block + "\nsuffix ñ\n").encode())
@@ -89,19 +105,24 @@ class SynchronizationTests(unittest.TestCase):
                 inspect_svg(bad, (207, 34), study_badge=True)
 
     def test_source_lock(self):
-        self.assertEqual(len(self.assets), 12)
+        self.assertEqual(len(self.assets), 15)
         self.assertEqual(len(self.lock["source_commit"]), 40)
 
     def test_all_consumers_projection_and_idempotence(self):
         # (target, stage): planned paths, new files, changed paths
-        cases = {("python-study-guide", "legacy"): (9, 6, 9),
-                 ("python-study-guide", "integrated"): (9, 3, 6),
-                 ("git-study-guide", "legacy"): (9, 6, 9),
-                 ("git-study-guide", "integrated"): (9, 3, 6),
-                 ("sql-study-guide", "integrated"): (6, 0, 3),
-                 ("RamonRDR", "legacy"): (9, 6, 9),
+        cases = {("python-study-guide", "legacy"): (12, 9, 12),
+                 ("python-study-guide", "integrated"): (12, 6, 9),
+                 ("python-study-guide", "current"): (9, 3, 6),
+                 ("git-study-guide", "legacy"): (12, 9, 12),
+                 ("git-study-guide", "integrated"): (12, 6, 9),
+                 ("git-study-guide", "current"): (9, 3, 6),
+                 ("sql-study-guide", "integrated"): (9, 3, 6),
+                 ("sql-study-guide", "current"): (9, 3, 6),
+                 ("terminal-cli-study-guide", "current"): (6, 0, 3),
+                 ("RamonRDR", "legacy"): (12, 9, 12),
                  # The published profile heading carries the previous slogan.
-                 ("RamonRDR", "integrated"): (9, 3, 6)}
+                 ("RamonRDR", "integrated"): (12, 6, 9),
+                 ("RamonRDR", "current"): (9, 3, 3)}
         for (target, stage), (planned, created, changed) in cases.items():
             with self.subTest(target=target, stage=stage):
                 root = self.consumer(target, stage)
@@ -111,13 +132,14 @@ class SynchronizationTests(unittest.TestCase):
                 self.assertEqual(sum(old != new for old, new in outputs.values()), changed)
                 for path, (old, new) in outputs.items():
                     if old is None:
-                        self.assertTrue(path.name.startswith(("badge-", "study-sql-")))
+                        self.assertTrue(path.name.startswith(("badge-", "study-sql-", "study-terminal-")))
                     elif path.suffix == ".md":
                         self.assertEqual(path.read_bytes(), old)
                         self.assertTrue(new.startswith("prefix é\n".encode()))
                         self.assertTrue(new.endswith("\nsuffix ñ\n".encode()))
                         self.assertLess(new.index(b"study-python-"), new.index(b"study-git-"))
                         self.assertLess(new.index(b"study-git-"), new.index(b"study-sql-"))
+                        self.assertLess(new.index(b"study-sql-"), new.index(b"study-terminal-"))
                         self.assertIn(b"github.com/RamonRDR/learning-hub/blob/main/", new)
                     path.write_bytes(new)
                 self.assertTrue(all(old == new for old, new in plan(target, root).values()))
@@ -132,16 +154,18 @@ class SynchronizationTests(unittest.TestCase):
                 self.assertIn("github.com/RamonRDR/learning-hub/blob/main/" + READMES[locale], body)
                 if target != "RamonRDR":
                     name = {"python-study-guide": "Python", "git-study-guide": "Git",
-                            "sql-study-guide": "SQL"}[target]
+                            "sql-study-guide": "SQL", "terminal-cli-study-guide": "Terminal"}[target]
                     self.assertIn(": " + name + "</sub>", body)
                     self.assertIn("related-guides", body)
 
     def test_related_topics_list_all_guides(self):
-        expected = {("python-study-guide", "en"): "Related learning topics: Python, Git and SQL",
-                    ("git-study-guide", "pt-BR"): "Temas de estudo relacionados: Git, Python e SQL",
-                    ("sql-study-guide", "es"): "Temas de estudio relacionados: SQL, Python y Git"}
+        expected = {("python-study-guide", "en"): "Related learning topics: Python, Git, SQL and Terminal",
+                    ("git-study-guide", "pt-BR"): "Temas de estudo relacionados: Git, Python, SQL e Terminal",
+                    ("sql-study-guide", "es"): "Temas de estudio relacionados: SQL, Python, Git y Terminal",
+                    ("terminal-cli-study-guide", "pt-BR"):
+                        "Temas de estudo relacionados: Terminal, Python, Git e SQL"}
         for (target, locale), label in expected.items():
-            root = self.consumer(target, "integrated")
+            root = self.consumer(target, "current")
             self.assertIn(label.encode(), plan(target, root)[root / READMES[locale]][1])
 
     def test_new_guide_badge_drift_rejected(self):
@@ -152,7 +176,7 @@ class SynchronizationTests(unittest.TestCase):
 
     def test_two_column_profile_requires_editorial_review(self):
         for stage in ("legacy", "integrated"):
-            root = self.consumer("RamonRDR", stage, sql_row=False)
+            root = self.consumer("RamonRDR", stage, editorial=False)
             with self.subTest(stage=stage), self.assertRaisesRegex(ValueError, "editorial"):
                 plan("RamonRDR", root)
 
@@ -164,6 +188,21 @@ class SynchronizationTests(unittest.TestCase):
         path.write_text(body[:start] + body[body.index(END):], encoding="utf-8")
         with self.assertRaises(ValueError):
             plan("python-study-guide", root)
+
+    def test_terminal_initial_form_accepted_only_for_terminal(self):
+        # The four-guide block without the related-topics link is the Terminal release
+        # form; SQL accepts its own initial form only from the three-guide catalog.
+        root = self.consumer("sql-study-guide", "current")
+        path = root / "README.md"
+        body = plan("sql-study-guide", root)[path][1].decode("utf-8")
+        self.assertIn("study-terminal-", body)
+        start = body.index('<p align="center"><a href="docs/specs')
+        path.write_text(body[:start] + body[body.index(END):], encoding="utf-8")
+        with self.assertRaises(ValueError):
+            plan("sql-study-guide", root)
+        terminal = self.consumer("terminal-cli-study-guide")
+        self.assertNotIn(b"related-guides", (terminal / "README.md").read_bytes())
+        self.assertIn(b"related-guides", plan("terminal-cli-study-guide", terminal)[terminal / "README.md"][1])
 
     def test_profile_editorial_table_preserved(self):
         root = self.consumer("RamonRDR")
@@ -200,10 +239,22 @@ class SynchronizationTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             plan("python-study-guide", root)
 
+    def previous_slogan_consumer(self, target):
+        """Integrated consumers carry the previous slogan; the Terminal release block
+        already carries the current one, so its previous-slogan form is derived."""
+        if target != "terminal-cli-study-guide":
+            return self.consumer(target, "integrated")
+        root = self.consumer(target)
+        for locale, relative in READMES.items():
+            path = root / relative
+            path.write_bytes(path.read_bytes().replace(
+                LABELS[locale][0].encode(), PREVIOUS_SLOGANS[locale].encode(), 1))
+        return root
+
     def test_previous_slogan_rewritten_to_current(self):
         for target in TARGETS:
             with self.subTest(target=target):
-                root = self.consumer(target, "integrated")
+                root = self.previous_slogan_consumer(target)
                 readmes = PROFILE_READMES if target == "RamonRDR" else READMES
                 for locale, relative in readmes.items():
                     self.assertIn(PREVIOUS_SLOGANS[locale].encode(), (root / relative).read_bytes())
@@ -216,7 +267,7 @@ class SynchronizationTests(unittest.TestCase):
     def test_unknown_slogan_rejected(self):
         for target in TARGETS:
             with self.subTest(target=target):
-                root = self.consumer(target, "integrated")
+                root = self.previous_slogan_consumer(target)
                 path = root / "README.md"
                 path.write_bytes(path.read_bytes().replace(
                     PREVIOUS_SLOGANS["en"].encode(), b"Explore. Learn. Ship."))
