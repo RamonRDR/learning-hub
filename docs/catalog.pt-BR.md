@@ -16,7 +16,7 @@ A ordem de apresentação segue o array do catálogo, na sequência de publicaç
 
 Regenere as projeções dos READMEs com `python scripts/generate_readmes.py --write`; confira com `python scripts/generate_readmes.py`. A ordem do catálogo determina badges e lista de guias; o alt text do card deriva dos totais. O SVG é gerado pela LH-03D1B. Somente blocos delimitados são alterados. Caminhos confinados; sem rede ou escrita em outros repositórios.
 
-As projeções numéricas localizadas dos cards são geradas offline pelo catálogo. Use o gerador e confira drift; a baseline V1.2 aprovada permanece idêntica byte a byte. [LH-03D1B](card-generation.pt-BR.md).
+As projeções numéricas localizadas dos cards são geradas offline pelo catálogo. Use o gerador e confira drift; a baseline V1.3 aprovada permanece idêntica byte a byte. [LH-03D1B](card-generation.pt-BR.md).
 
 A LH-04A registra o SQL Study Guide com o adaptador `sql` revisado e o schema de catálogo 1.1.0; veja o [ADR 0005](adr/0005-sql-study-guide.pt-BR.md).
 
