@@ -23,3 +23,5 @@ LH-04A registra SQL Study Guide con el adaptador `sql` revisado y el esquema de 
 LH-06A registra Terminal & CLI Study Guide con el adaptador `terminal` revisado y el esquema de catálogo 1.2.0; véase el [ADR 0008](adr/0008-terminal-cli-study-guide.es.md).
 
 La sincronización de consumidores utiliza el lock revisado; consulta [LH-03D2](synchronization.es.md).
+
+El esquema 1.3.0 añade HTTP & API Study Guide después de Terminal. La release v1.0.0 y el lock del consumidor identifican el mismo commit, con cinco blobs y los campos de lock originales de la guía. El consumidor de la guía validó esa revisión offline. El Hub fija la navegación de la nueva guía en la release y conserva los cuatro destinos existentes. Los elementos de referencia son registros del catálogo y no se suman a las entradas del currículo.
