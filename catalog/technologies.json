@@ -1,5 +1,5 @@
 {
-  "schema_version": "1.2.0",
+  "schema_version": "1.3.0",
   "default_locale": "en",
   "supported_locales": [
     "en",
@@ -305,6 +305,83 @@
           "en": "docs/specs/learning-hub-foundation/handoff.md",
           "pt-BR": "docs/specs/learning-hub-foundation/handoff.pt-BR.md",
           "es": "docs/specs/learning-hub-foundation/handoff.es.md"
+        },
+        "integration_contract": {
+          "en": "docs/specs/learning-hub-foundation/integration-contract.md",
+          "pt-BR": "docs/specs/learning-hub-foundation/integration-contract.pt-BR.md",
+          "es": "docs/specs/learning-hub-foundation/integration-contract.es.md"
+        },
+        "reference_validator": "scripts/learning_hub_consumer.py"
+      }
+    },
+    {
+      "guide_id": "http-api-study-guide",
+      "adapter": "http-api",
+      "title": "HTTP & API Study Guide",
+      "description": {
+        "en": "HTTP, REST and API contracts, with curl, a local practice API, projects and interview preparation.",
+        "pt-BR": "HTTP, REST e contratos de API, com curl, uma API local de prática, projetos e preparação para entrevistas.",
+        "es": "HTTP, REST y contratos de API, con curl, una API local de práctica, proyectos y preparación para entrevistas."
+      },
+      "release": {
+        "tag": "v1.0.0",
+        "commit": "9c2bfe357797bc33375f053e7aa5b2eaefcb62ac"
+      },
+      "consumer_lock": {
+        "lockVersion": "1.0.0",
+        "guideId": "http-api-study-guide",
+        "revision": "9c2bfe357797bc33375f053e7aa5b2eaefcb62ac",
+        "tree": "5f593766d225a217d3861d267bb6bba769ea86a3",
+        "versions": {
+          "manifest": "0.1.0",
+          "practiceApi": "0.8.0"
+        },
+        "blobs": {
+          "curriculum/manifest.json": "1e170a13fda413e75364bf55eb445d99ad26276b",
+          "curriculum/assessments.json": "683016fcdf38e7ed0023a5b8fb2d137689ae3acc",
+          "reference/catalog.json": "68f02df89d3f891a4b3e775c8f9a0e9899ec5a47",
+          "schemas/curriculum-manifest.schema.json": "beddbe202e1d6fe4afa35c6c4b6b2280df1c484b",
+          "practice-api/openapi.json": "56ad6cd73c7eac30a4fd96d97180b7a1ce88549f"
+        }
+      },
+      "inventory": {
+        "modules": 11,
+        "entries": 93,
+        "kinds": {
+          "lesson": 65,
+          "reference": 12,
+          "project": 8,
+          "assessment": 8
+        },
+        "quizzes": 36,
+        "exercises": 12,
+        "exercise_kind": "challenge",
+        "interviews": 24,
+        "mocks": 3,
+        "reference_entries": 100,
+        "reference_categories": 12
+      },
+      "repository": "RamonRDR/http-api-study-guide",
+      "status": "published",
+      "license": "MIT",
+      "navigation": {
+        "branch": "main",
+        "readme": {
+          "en": "README.md",
+          "pt-BR": "docs/localized/README.pt-BR.md",
+          "es": "docs/localized/README.es.md"
+        }
+      },
+      "content": {
+        "manifest": "curriculum/manifest.json",
+        "tree": "5f593766d225a217d3861d267bb6bba769ea86a3",
+        "manifest_blob": "1e170a13fda413e75364bf55eb445d99ad26276b"
+      },
+      "documentation": {
+        "handoff": {
+          "en": "docs/specs/learning-hub-foundation/README.md",
+          "pt-BR": "docs/specs/learning-hub-foundation/README.pt-BR.md",
+          "es": "docs/specs/learning-hub-foundation/README.es.md"
         },
         "integration_contract": {
           "en": "docs/specs/learning-hub-foundation/integration-contract.md",

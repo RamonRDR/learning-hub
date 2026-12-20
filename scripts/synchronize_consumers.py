@@ -41,9 +41,9 @@ LABELS = {
 # Slogan published before LH-05 (ADR 0006); accepted only as an input to rewrite.
 PREVIOUS_SLOGANS = {"en": "Explore. Learn. Build.", "pt-BR": "Explore. Aprenda. Construa.",
                     "es": "Explora. Aprende. Construye."}
-NAMES = {"python": "Python", "git": "Git", "sql": "SQL", "terminal": "Terminal"}
+NAMES = {"python": "Python", "git": "Git", "sql": "SQL", "terminal": "Terminal", "http-api": "HTTP & API"}
 # Reviewed adapter inventory in publication order; additions require adapter review.
-ADAPTERS = ["python", "git", "sql", "terminal"]
+ADAPTERS = ["python", "git", "sql", "terminal", "http-api"]
 # Current-guide label authored in the Terminal v1.0.0 README; accepted only as an input.
 TERMINAL_INITIAL_NAME = "Terminal &amp; CLI"
 SHA = re.compile(r"[0-9a-f]{40}")
@@ -289,7 +289,7 @@ def plan(target, target_root, source_root=ROOT):
                     known.add(guide_block(published(data, 3), target, readme, locale,
                                           sql_initial=True, slogan=slogan))
                 if target == "terminal-cli-study-guide":
-                    known.add(guide_block(data, target, readme, locale, terminal_initial=True,
+                    known.add(guide_block(published(data, 4), target, readme, locale, terminal_initial=True,
                                           slogan=slogan))
             if block not in known:
                 raise ValueError("unrecognized guide block; review before rewriting")

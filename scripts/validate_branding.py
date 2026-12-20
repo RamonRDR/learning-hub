@@ -5,10 +5,10 @@ from pathlib import Path
 from xml.etree import ElementTree as ET
 
 if __package__:
-    from .catalog import load
+    from .catalog import load, registry_readme_url
     from .hub_metrics import hub_metrics
 else:
-    from catalog import load
+    from catalog import load, registry_readme_url
     from hub_metrics import hub_metrics
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -86,7 +86,7 @@ def validate(root=ROOT):
             positions = []
             for guide in guides:
                 badge = f"{prefix}{ASSETS}/study-{guide['adapter']}-{locale}.svg"
-                target = f"https://github.com/{guide['repository']}/blob/main/{guide['navigation']['readme'][{'pt-br': 'pt-BR'}.get(locale, locale)]}"
+                target = registry_readme_url(guide, {"pt-br": "pt-BR"}.get(locale, locale))
                 pattern = re.escape("](" + badge + ")](" + target + ")")
                 match = re.search(pattern, centered)
                 if not match:

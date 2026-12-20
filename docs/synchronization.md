@@ -11,3 +11,5 @@ LH-04A adds the SQL Study Guide: targets are python-study-guide, git-study-guide
 LH-05A changes only the projected slogan to "Study. Understand. Practice." and its localized forms. Blocks and profile headings with the previous slogan are accepted only as inputs to rewrite, and each consumer PR needs its own approval. [ADR 0006](adr/0006-guide-slogan.md)
 
 LH-06A adds the Terminal & CLI Study Guide: targets are python-study-guide, git-study-guide, sql-study-guide, terminal-cli-study-guide and RamonRDR. Each consumer now also receives the three Terminal study badges; the Terminal target requires its localized related-guides pages. Each consumer PR (Python, Git, SQL, profile with the Terminal cell in the second grid row, Terminal) needs its own approval. [ADR 0008](adr/0008-terminal-cli-study-guide.md)
+
+The source snapshot includes the HTTP & API badges copied from v1.0.0. Consumer changes still require separate approval. The profile adapter accepts the new guide only once the maintainer has added its authored cell in publication order.

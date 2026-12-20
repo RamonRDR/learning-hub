@@ -11,3 +11,5 @@ LH-04A añade SQL Study Guide: los destinos son python-study-guide, git-study-gu
 LH-05A cambia solo el eslogan proyectado a "Estudia. Comprende. Practica." y sus formas localizadas. Los bloques y encabezados de perfil con el eslogan anterior se aceptan solo como entradas para reescribir, y cada PR de consumidor necesita su propia aprobación. [ADR 0006](adr/0006-guide-slogan.es.md)
 
 LH-06A añade Terminal & CLI Study Guide: los destinos son python-study-guide, git-study-guide, sql-study-guide, terminal-cli-study-guide y RamonRDR. Cada consumidor recibe además las tres insignias de estudio de Terminal; el destino Terminal exige sus páginas localizadas de guías relacionadas. Cada PR de consumidor (Python, Git, SQL, perfil con la celda de Terminal en la segunda fila de la cuadrícula, Terminal) necesita su propia aprobación. [ADR 0008](adr/0008-terminal-cli-study-guide.es.md)
+
+El snapshot de origen incluye los badges de HTTP & API copiados de v1.0.0. Los cambios en consumidores requieren aprobaciones separadas. El adaptador de perfil acepta la nueva guía después de que el mantenedor añade su celda en orden de publicación.

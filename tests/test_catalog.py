@@ -60,13 +60,38 @@ class CatalogTests(unittest.TestCase):
     def sql(self):
         return next(g for g in self.data["guides"] if g["adapter"] == "sql")
 
-    def test_publication_order_appends_sql_then_terminal(self):
-        self.assertEqual([g["adapter"] for g in self.data["guides"]], ["python", "git", "sql", "terminal"])
+    def test_publication_order_appends_http_api_after_terminal(self):
+        self.assertEqual([g["adapter"] for g in self.data["guides"]], ["python", "git", "sql", "terminal", "http-api"])
         block = render_block(self.data, "pt-BR")
         self.assertLess(block.index("Git Study Guide"), block.index("SQL Study Guide"))
         self.assertLess(block.index("SQL Study Guide"), block.index("Terminal & CLI Study Guide"))
         self.assertIn("sql-study-guide/blob/main/docs/localized/README.pt-BR.md", block)
         self.assertIn("terminal-cli-study-guide/blob/main/docs/localized/README.pt-BR.md", block)
+        self.assertIn("http-api-study-guide/blob/v1.0.0/docs/localized/README.pt-BR.md", block)
+        self.assertLess(block.index("Terminal & CLI Study Guide"), block.index("HTTP & API Study Guide"))
+
+    def test_http_api_adapter_rejects_wrong_lock_and_reference_inventory(self):
+        for edit, expected in (
+            (lambda g: g["release"].update(commit="1" * 40), "HTTP & API release and content snapshot mismatch"),
+            (lambda g: g["content"].update(tree="2" * 40), "HTTP & API release and content snapshot mismatch"),
+            (lambda g: g["content"].update(manifest_blob="3" * 40), "HTTP & API release and content snapshot mismatch"),
+            (lambda g: g["inventory"].update(reference_categories=11), "HTTP & API reference inventory mismatch"),
+            (lambda g: g["inventory"].update(operations=100), "HTTP & API adapter mismatch"),
+        ):
+            with self.subTest(expected=expected):
+                data = copy.deepcopy(self.data)
+                edit(data["guides"][-1])
+                self.assertIn(expected, check_catalog(data, self.schema))
+
+    def test_http_api_lock_requires_exact_versions_and_five_blobs(self):
+        for edit in (
+            lambda lock: lock["versions"].update(practiceApi="1.0.0"),
+            lambda lock: lock["blobs"].pop("practice-api/openapi.json"),
+        ):
+            data = copy.deepcopy(self.data)
+            edit(data["guides"][-1]["consumer_lock"])
+            self.assertIn("$.guides[4].consumer_lock: unsupported or ambiguous lock", check_catalog(data, self.schema))
+
 
     def test_sql_snapshot_matches_lock(self):
         guide = self.sql()

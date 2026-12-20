@@ -1,11 +1,12 @@
 import copy
+import re
 import shutil
 from unittest.mock import patch
 import tempfile
 import unittest
 from pathlib import Path
 
-from scripts.catalog import ROOT, START, END, load
+from scripts.catalog import ROOT, READMES, START, END, load
 from scripts.generate_readmes import PSTART, PEND, confined, main, plan, presentation, replace_block, validate_layout
 
 
@@ -16,7 +17,26 @@ class ProjectionTests(unittest.TestCase):
     def test_metrics_derive_from_catalog(self):
         data = load(ROOT / "catalog/technologies.json")
         data["guides"][0]["inventory"]["modules"] += 1
-        self.assertIn("57 modules", presentation(data, "en", ROOT))
+        self.assertIn("68 modules", presentation(data, "en", ROOT))
+
+    def test_http_api_tables_use_release_links_and_catalog_counts(self):
+        data = load(ROOT / "catalog/technologies.json")
+        guide = data["guides"][-1]
+        self.assertEqual(guide["guide_id"], "http-api-study-guide")
+        inventory = guide["inventory"]
+        prefix = f"https://github.com/{guide['repository']}/blob/"
+        for locale, filename in READMES.items():
+            with self.subTest(locale=locale):
+                body = (ROOT / filename).read_text(encoding="utf-8")
+                cells = [line.rsplit("|", 2)[-2].strip() for line in body.splitlines()
+                         if line.startswith("| ") and prefix in line]
+                self.assertEqual(len(cells), 12)
+                expected = (inventory["quizzes"], inventory["exercises"], inventory["kinds"]["project"])
+                self.assertEqual(tuple(int(re.match(r"\[(\d+)\]", cell)[1]) for cell in cells[:3]), expected)
+                self.assertNotIn(prefix + "main/", body)
+                for cell in cells:
+                    self.assertIn(prefix + guide["release"]["tag"] + "/", cell)
+                self.assertIn(prefix + guide["release"]["tag"] + "/" + guide["navigation"]["readme"][locale], body)
 
     def test_order_follows_catalog(self):
         data = load(ROOT / "catalog/technologies.json")
@@ -44,7 +64,7 @@ class ProjectionTests(unittest.TestCase):
                 shutil.copytree(ROOT / relative, root / relative)
             shutil.copy2(ROOT / "README.md", root / "README.md")
             path = root / "README.md"
-            changed = path.read_bytes().replace(b"56 modules", b"99 modules")
+            changed = path.read_bytes().replace(b"67 modules", b"99 modules")
             path.write_bytes(changed)
             outputs = plan(root)
             self.assertEqual(path.read_bytes(), changed)
@@ -72,7 +92,7 @@ class ProjectionTests(unittest.TestCase):
                 shutil.copytree(ROOT / relative, root / relative)
             shutil.copy2(ROOT / "README.md", root / "README.md")
             english = root / "README.md"
-            english.write_bytes(english.read_bytes().replace(b"56 modules", b"99 modules"))
+            english.write_bytes(english.read_bytes().replace(b"67 modules", b"99 modules"))
             spanish = root / "docs/localized/README.es.md"
             body = spanish.read_text(encoding="utf-8")
             body = body.replace(START + "\n", "", 1).replace(PSTART, START + "\n" + PSTART, 1)
