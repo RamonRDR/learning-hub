@@ -1,10 +1,10 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "title": "Technology catalog 1.2.0",
+  "title": "Technology catalog 1.3.0",
   "type": "object",
   "properties": {
     "schema_version": {
-      "const": "1.2.0"
+      "const": "1.3.0"
     },
     "default_locale": {
       "const": "en"
@@ -31,7 +31,8 @@
               "git",
               "python",
               "sql",
-              "terminal"
+              "terminal",
+              "http-api"
             ]
           },
           "title": {
@@ -469,6 +470,91 @@
                   "blobs"
                 ],
                 "additionalProperties": false
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "lockVersion": {
+                    "type": "string",
+                    "const": "1.0.0"
+                  },
+                  "guideId": {
+                    "type": "string",
+                    "const": "http-api-study-guide"
+                  },
+                  "revision": {
+                    "type": "string",
+                    "pattern": "^[0-9a-f]{40}$"
+                  },
+                  "tree": {
+                    "type": "string",
+                    "pattern": "^[0-9a-f]{40}$"
+                  },
+                  "versions": {
+                    "type": "object",
+                    "required": [
+                      "manifest",
+                      "practiceApi"
+                    ],
+                    "additionalProperties": false,
+                    "properties": {
+                      "manifest": {
+                        "type": "string",
+                        "enum": [
+                          "0.1.0"
+                        ]
+                      },
+                      "practiceApi": {
+                        "type": "string",
+                        "enum": [
+                          "0.8.0"
+                        ]
+                      }
+                    }
+                  },
+                  "blobs": {
+                    "type": "object",
+                    "required": [
+                      "curriculum/manifest.json",
+                      "curriculum/assessments.json",
+                      "reference/catalog.json",
+                      "schemas/curriculum-manifest.schema.json",
+                      "practice-api/openapi.json"
+                    ],
+                    "additionalProperties": false,
+                    "properties": {
+                      "curriculum/manifest.json": {
+                        "type": "string",
+                        "pattern": "^[0-9a-f]{40}$"
+                      },
+                      "curriculum/assessments.json": {
+                        "type": "string",
+                        "pattern": "^[0-9a-f]{40}$"
+                      },
+                      "reference/catalog.json": {
+                        "type": "string",
+                        "pattern": "^[0-9a-f]{40}$"
+                      },
+                      "schemas/curriculum-manifest.schema.json": {
+                        "type": "string",
+                        "pattern": "^[0-9a-f]{40}$"
+                      },
+                      "practice-api/openapi.json": {
+                        "type": "string",
+                        "pattern": "^[0-9a-f]{40}$"
+                      }
+                    }
+                  }
+                },
+                "required": [
+                  "lockVersion",
+                  "guideId",
+                  "revision",
+                  "tree",
+                  "versions",
+                  "blobs"
+                ],
+                "additionalProperties": false
               }
             ]
           },
@@ -608,6 +694,14 @@
               "operation_categories": {
                 "type": "integer",
                 "minimum": 0
+              },
+              "reference_entries": {
+                "type": "integer",
+                "minimum": 1
+              },
+              "reference_categories": {
+                "type": "integer",
+                "minimum": 1
               }
             },
             "required": [

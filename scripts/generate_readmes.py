@@ -4,10 +4,10 @@ import sys
 from pathlib import Path
 
 if __package__:
-    from .catalog import ROOT, READMES, START, END, check_catalog, load, render_block
+    from .catalog import ROOT, READMES, START, END, check_catalog, load, registry_readme_url, render_block
     from .hub_metrics import hub_metrics
 else:
-    from catalog import ROOT, READMES, START, END, check_catalog, load, render_block
+    from catalog import ROOT, READMES, START, END, check_catalog, load, registry_readme_url, render_block
     from hub_metrics import hub_metrics
 
 PSTART = "<!-- hub-presentation:start -->"
@@ -17,7 +17,7 @@ LABELS = {
     "pt-BR": ("guias publicados", "módulos", "entradas curriculares", "idiomas disponíveis", "Estude"),
     "es": ("guías publicadas", "módulos", "entradas curriculares", "idiomas disponibles", "Estudia"),
 }
-BADGE_NAMES = {"python": "Python", "git": "Git", "sql": "SQL", "terminal": "Terminal"}
+BADGE_NAMES = {"python": "Python", "git": "Git", "sql": "SQL", "terminal": "Terminal", "http-api": "HTTP & API"}
 
 
 def confined(root, relative):
@@ -74,7 +74,7 @@ def presentation(data, locale, root):
         adapter = guide["adapter"]
         badge = f"{assets}/study-{adapter}-{key}.svg"
         confined(root, badge)
-        dest = f"https://github.com/{guide['repository']}/blob/{guide['navigation']['branch']}/{guide['navigation']['readme'][locale]}"
+        dest = registry_readme_url(guide, locale)
         badges.append(f"[![{labels[4]} {BADGE_NAMES[adapter]}]({prefix}{badge})]({dest})")
     return "\n".join((PSTART, f"![{alt}]({prefix}{card})", "", " ".join(badges), PEND))
 

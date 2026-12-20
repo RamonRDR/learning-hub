@@ -82,13 +82,18 @@ def safe_path(value):
     return all(part not in ("", ".", "..") for part in value.split("/"))
 
 
+def registry_readme_url(guide, locale):
+    """Use the release-pinned README for the HTTP & API integration."""
+    ref = guide["release"]["tag"] if guide["adapter"] == "http-api" else guide["navigation"]["branch"]
+    return f"https://github.com/{guide['repository']}/blob/{ref}/{guide['navigation']['readme'][locale]}"
+
+
 def render_block(data, locale):
     lines = [START]
     for g in data["guides"]:
         url = "https://github.com/" + g["repository"]
-        path = g["navigation"]["readme"][locale]
         tag = g["release"]["tag"]
-        lines.append(f"- [{g['title']}]({url}/blob/main/{path}) · "
+        lines.append(f"- [{g['title']}]({registry_readme_url(g, locale)}) · "
                      f"[{tag}]({url}/releases/tag/{tag}) — {g['description'][locale]}")
     return "\n".join(lines + [END])
 
@@ -119,6 +124,9 @@ def check_catalog(data, schema):
         if any(not value.strip() or any(c in value for c in "\r\n[]<>") for value in
                [g["title"], *g["description"].values()]):
             errors.append("invalid display text")
+        reference = {"reference_entries", "reference_categories"}
+        if g["adapter"] != "http-api" and reference & inv.keys():
+            errors.append("HTTP & API reference inventory belongs to its adapter")
         if g["adapter"] == "python":
             if gid != "python-study-guide" or "lock_version" not in lock or {"guideId", "guide_id"} & lock.keys() or inv["exercise_kind"] != "coding-exercise" or {"commands", "command_categories", "operations", "operation_categories"} & inv.keys():
                 errors.append("Python adapter mismatch")
@@ -145,6 +153,17 @@ def check_catalog(data, schema):
             elif (g["content"]["tree"] != lock["tree"]
                   or g["content"]["manifest_blob"] != lock["blobs"][g["content"]["manifest"]]):
                 errors.append("Terminal lock and content snapshot mismatch")
+        elif g["adapter"] == "http-api":
+            if (gid != "http-api-study-guide" or lock.get("guideId") != gid
+                    or inv["exercise_kind"] != "challenge" or not reference <= inv.keys()
+                    or {"commands", "command_categories", "operations", "operation_categories"} & inv.keys()):
+                errors.append("HTTP & API adapter mismatch")
+            elif (not 0 < inv["reference_categories"] <= inv["reference_entries"]
+                  or inv["kinds"].get("reference") != inv["reference_categories"]):
+                errors.append("HTTP & API reference inventory mismatch")
+            elif (lock["revision"] != g["release"]["commit"] or g["content"]["tree"] != lock["tree"]
+                  or g["content"]["manifest_blob"] != lock["blobs"][g["content"]["manifest"]]):
+                errors.append("HTTP & API release and content snapshot mismatch")
     return errors
 
 

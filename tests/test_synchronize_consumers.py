@@ -48,9 +48,12 @@ class SynchronizationTests(unittest.TestCase):
         terminal = self.profile_cell("terminal", "Terminal &amp; CLI Study Guide", readme, locale)
         if stage == "current":
             self.assertTrue(block.endswith("</td>\n</tr>\n</table>\n" + END))
-            return block.replace("</tr>\n</table>", terminal + "</tr>\n</table>")
-        sql = self.profile_cell("sql", "SQL Study Guide", readme, locale)
-        return block.replace("</table>", "<tr>\n" + sql + terminal + "</tr>\n</table>")
+            block = block.replace("</tr>\n</table>", terminal + "</tr>\n</table>")
+        else:
+            sql = self.profile_cell("sql", "SQL Study Guide", readme, locale)
+            block = block.replace("</table>", "<tr>\n" + sql + terminal + "</tr>\n</table>")
+        http = self.profile_cell("http-api", "HTTP &amp; API Study Guide", readme, locale)
+        return block.replace("</table>", "<tr>\n" + http + "</tr>\n</table>")
 
     def consumer(self, target, stage=None, editorial=True):
         stage = stage or {"sql-study-guide": "integrated",
@@ -68,7 +71,7 @@ class SynchronizationTests(unittest.TestCase):
                      else ("study-sql-", "study-terminal-"),
                      "current": () if target == "terminal-cli-study-guide"
                      else ("study-terminal-",)}[stage]
-            if not name.startswith(later) and (name.startswith("study-") or stage != "legacy"):
+            if not name.startswith((*later, "study-http-api-")) and (name.startswith("study-") or stage != "legacy"):
                 (directory / name).write_bytes(raw)
         readmes = PROFILE_READMES if target == "RamonRDR" else READMES
         for locale, relative in readmes.items():
@@ -105,24 +108,24 @@ class SynchronizationTests(unittest.TestCase):
                 inspect_svg(bad, (207, 34), study_badge=True)
 
     def test_source_lock(self):
-        self.assertEqual(len(self.assets), 15)
+        self.assertEqual(len(self.assets), 18)
         self.assertEqual(len(self.lock["source_commit"]), 40)
 
     def test_all_consumers_projection_and_idempotence(self):
         # (target, stage): planned paths, new files, changed paths
-        cases = {("python-study-guide", "legacy"): (12, 9, 12),
-                 ("python-study-guide", "integrated"): (12, 6, 9),
-                 ("python-study-guide", "current"): (9, 3, 6),
-                 ("git-study-guide", "legacy"): (12, 9, 12),
-                 ("git-study-guide", "integrated"): (12, 6, 9),
-                 ("git-study-guide", "current"): (9, 3, 6),
-                 ("sql-study-guide", "integrated"): (9, 3, 6),
-                 ("sql-study-guide", "current"): (9, 3, 6),
-                 ("terminal-cli-study-guide", "current"): (6, 0, 3),
-                 ("RamonRDR", "legacy"): (12, 9, 12),
+        cases = {("python-study-guide", "legacy"): (15, 12, 15),
+                 ("python-study-guide", "integrated"): (15, 9, 12),
+                 ("python-study-guide", "current"): (12, 6, 9),
+                 ("git-study-guide", "legacy"): (15, 12, 15),
+                 ("git-study-guide", "integrated"): (15, 9, 12),
+                 ("git-study-guide", "current"): (12, 6, 9),
+                 ("sql-study-guide", "integrated"): (12, 6, 9),
+                 ("sql-study-guide", "current"): (12, 6, 9),
+                 ("terminal-cli-study-guide", "current"): (9, 3, 6),
+                 ("RamonRDR", "legacy"): (15, 12, 15),
                  # The published profile heading carries the previous slogan.
-                 ("RamonRDR", "integrated"): (12, 6, 9),
-                 ("RamonRDR", "current"): (9, 3, 3)}
+                 ("RamonRDR", "integrated"): (15, 9, 12),
+                 ("RamonRDR", "current"): (12, 6, 6)}
         for (target, stage), (planned, created, changed) in cases.items():
             with self.subTest(target=target, stage=stage):
                 root = self.consumer(target, stage)
@@ -132,7 +135,7 @@ class SynchronizationTests(unittest.TestCase):
                 self.assertEqual(sum(old != new for old, new in outputs.values()), changed)
                 for path, (old, new) in outputs.items():
                     if old is None:
-                        self.assertTrue(path.name.startswith(("badge-", "study-sql-", "study-terminal-")))
+                        self.assertTrue(path.name.startswith(("badge-", "study-sql-", "study-terminal-", "study-http-api-")))
                     elif path.suffix == ".md":
                         self.assertEqual(path.read_bytes(), old)
                         self.assertTrue(new.startswith("prefix é\n".encode()))
@@ -140,6 +143,7 @@ class SynchronizationTests(unittest.TestCase):
                         self.assertLess(new.index(b"study-python-"), new.index(b"study-git-"))
                         self.assertLess(new.index(b"study-git-"), new.index(b"study-sql-"))
                         self.assertLess(new.index(b"study-sql-"), new.index(b"study-terminal-"))
+                        self.assertLess(new.index(b"study-terminal-"), new.index(b"study-http-api-"))
                         self.assertIn(b"github.com/RamonRDR/learning-hub/blob/main/", new)
                     path.write_bytes(new)
                 self.assertTrue(all(old == new for old, new in plan(target, root).values()))
@@ -159,11 +163,11 @@ class SynchronizationTests(unittest.TestCase):
                     self.assertIn("related-guides", body)
 
     def test_related_topics_list_all_guides(self):
-        expected = {("python-study-guide", "en"): "Related learning topics: Python, Git, SQL and Terminal",
-                    ("git-study-guide", "pt-BR"): "Temas de estudo relacionados: Git, Python, SQL e Terminal",
-                    ("sql-study-guide", "es"): "Temas de estudio relacionados: SQL, Python, Git y Terminal",
+        expected = {("python-study-guide", "en"): "Related learning topics: Python, Git, SQL, Terminal and HTTP & API",
+                    ("git-study-guide", "pt-BR"): "Temas de estudo relacionados: Git, Python, SQL, Terminal e HTTP & API",
+                    ("sql-study-guide", "es"): "Temas de estudio relacionados: SQL, Python, Git, Terminal y HTTP & API",
                     ("terminal-cli-study-guide", "pt-BR"):
-                        "Temas de estudo relacionados: Terminal, Python, Git e SQL"}
+                        "Temas de estudo relacionados: Terminal, Python, Git, SQL e HTTP & API"}
         for (target, locale), label in expected.items():
             root = self.consumer(target, "current")
             self.assertIn(label.encode(), plan(target, root)[root / READMES[locale]][1])
@@ -207,7 +211,7 @@ class SynchronizationTests(unittest.TestCase):
     def test_profile_editorial_table_preserved(self):
         root = self.consumer("RamonRDR")
         for path, (old, new) in plan("RamonRDR", root).items():
-            if old is not None:
+            if path.suffix == ".md":
                 self.assertEqual(old.split(b"<table>", 1)[1], new.split(b"<table>", 1)[1])
 
     def test_cli_check_write(self):
