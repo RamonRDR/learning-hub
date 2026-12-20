@@ -1,8 +1,8 @@
 {
   "version": "1.0.0",
   "source_repository": "RamonRDR/learning-hub",
-  "source_commit": "34a9296126a1a86727d3eed606891c335c691cbf",
-  "catalog_blob": "b6fc014a69831c1a3c841eed6bc3674a2da9bef7",
+  "source_commit": "8e9b5de362959037ee5458d9028ee4190dbf8fa7",
+  "catalog_blob": "eec9f9ae2416b3b3ea1414945ac4bb8725901060",
   "assets": {
     "badge-en.svg": "71f9275e7ab409693ff24376da4e4e91f6f04750",
     "badge-es.svg": "0c2bcbb096f4d5a03d7289f5666aac829ba2fe70",
@@ -10,6 +10,9 @@
     "study-git-en.svg": "c5827b705d4958b062801f32b6f23e9baf047328",
     "study-git-es.svg": "c468216142cfb23309a688dfc720fef727aefb39",
     "study-git-pt-br.svg": "473b516265df1311948b0aadd5cc5a41e21d0d2d",
+    "study-http-api-en.svg": "c8f5e1a4b4d6904eda94bc503d9c207ae884b86a",
+    "study-http-api-es.svg": "cb547ecab0d73226da9b673959b764d78ee7b24e",
+    "study-http-api-pt-br.svg": "19f4fbafefb1c833d2c289b0071fc1228b32429c",
     "study-python-en.svg": "0bec7b58bc1a22f10c97f864e908df3beb5aa85f",
     "study-python-es.svg": "7c006963fbdadb3efc47234116e0f47428c9d678",
     "study-python-pt-br.svg": "a000d8543d96b651f6d973b2a2489dcfd1d607c8",
