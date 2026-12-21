@@ -83,9 +83,8 @@ def safe_path(value):
 
 
 def registry_readme_url(guide, locale):
-    """Use the release-pinned README for the HTTP & API integration."""
-    ref = guide["release"]["tag"] if guide["adapter"] == "http-api" else guide["navigation"]["branch"]
-    return f"https://github.com/{guide['repository']}/blob/{ref}/{guide['navigation']['readme'][locale]}"
+    """Navigation follows the protected branch of every guide; the release tag is shown beside it."""
+    return f"https://github.com/{guide['repository']}/blob/{guide['navigation']['branch']}/{guide['navigation']['readme'][locale]}"
 
 
 def render_block(data, locale):
