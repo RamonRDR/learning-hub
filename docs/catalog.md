@@ -24,4 +24,4 @@ LH-06A registers the Terminal & CLI Study Guide with the reviewed `terminal` ada
 
 Consumer synchronization uses the reviewed snapshot lock; see [LH-03D2](synchronization.md).
 
-Schema 1.3.0 adds the HTTP & API Study Guide after Terminal. Release v1.0.0 and the consumer lock identify the same commit, with five blobs and the guide's original lock fields. The guide-side consumer validated that revision offline. The Hub uses release-pinned navigation for the new guide and retains the four existing navigation targets. Reference entries are catalog records and do not add to curriculum entry counts.
+Schema 1.3.0 adds the HTTP & API Study Guide after Terminal. Release v1.0.0 and the consumer lock identify the same commit, with five blobs and the guide's original lock fields. The guide-side consumer validated that revision offline. Like the four earlier guides, its navigation follows the protected main branch; release links stay on v1.0.0. Reference entries are catalog records and do not add to curriculum entry counts.

@@ -19,7 +19,7 @@ class ProjectionTests(unittest.TestCase):
         data["guides"][0]["inventory"]["modules"] += 1
         self.assertIn("68 modules", presentation(data, "en", ROOT))
 
-    def test_http_api_tables_use_release_links_and_catalog_counts(self):
+    def test_http_api_navigation_uses_main_and_tables_use_release_links(self):
         data = load(ROOT / "catalog/technologies.json")
         guide = data["guides"][-1]
         self.assertEqual(guide["guide_id"], "http-api-study-guide")
@@ -33,10 +33,14 @@ class ProjectionTests(unittest.TestCase):
                 self.assertEqual(len(cells), 12)
                 expected = (inventory["quizzes"], inventory["exercises"], inventory["kinds"]["project"])
                 self.assertEqual(tuple(int(re.match(r"\[(\d+)\]", cell)[1]) for cell in cells[:3]), expected)
-                self.assertNotIn(prefix + "main/", body)
+                navigation = [line for line in body.splitlines() if prefix + "main/" in line]
+                self.assertEqual(len(navigation), 2)  # the study badge row and the guide list
+                self.assertTrue(all(not line.startswith("| ") for line in navigation))
                 for cell in cells:
                     self.assertIn(prefix + guide["release"]["tag"] + "/", cell)
-                self.assertIn(prefix + guide["release"]["tag"] + "/" + guide["navigation"]["readme"][locale], body)
+                readme = guide["navigation"]["readme"][locale]
+                self.assertEqual(body.count(prefix + guide["navigation"]["branch"] + "/" + readme), 2)
+                self.assertNotIn(prefix + guide["release"]["tag"] + "/" + readme + ")", body)
 
     def test_order_follows_catalog(self):
         data = load(ROOT / "catalog/technologies.json")

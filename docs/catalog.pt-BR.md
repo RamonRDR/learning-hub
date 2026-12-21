@@ -24,4 +24,4 @@ A LH-06A registra o Terminal & CLI Study Guide com o adaptador `terminal` revisa
 
 A sincronização dos consumidores utiliza o lock revisado; consulte [LH-03D2](synchronization.pt-BR.md).
 
-O esquema 1.3.0 acrescenta o HTTP & API Study Guide depois de Terminal. A release v1.0.0 e o lock do consumidor identificam o mesmo commit, com cinco blobs e os campos de lock originais do guia. O consumidor do guia validou essa revisão offline. O Hub fixa a navegação do novo guia na release e mantém os quatro destinos existentes. Os itens de referência são registros do catálogo e não são somados às entradas do currículo.
+O esquema 1.3.0 acrescenta o HTTP & API Study Guide depois de Terminal. A release v1.0.0 e o lock do consumidor identificam o mesmo commit, com cinco blobs e os campos de lock originais do guia. O consumidor do guia validou essa revisão offline. Como nos quatro guias anteriores, a navegação segue a main protegida; os links da release continuam na v1.0.0. Os itens de referência são registros do catálogo e não são somados às entradas do currículo.

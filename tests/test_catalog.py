@@ -67,7 +67,8 @@ class CatalogTests(unittest.TestCase):
         self.assertLess(block.index("SQL Study Guide"), block.index("Terminal & CLI Study Guide"))
         self.assertIn("sql-study-guide/blob/main/docs/localized/README.pt-BR.md", block)
         self.assertIn("terminal-cli-study-guide/blob/main/docs/localized/README.pt-BR.md", block)
-        self.assertIn("http-api-study-guide/blob/v1.0.0/docs/localized/README.pt-BR.md", block)
+        self.assertIn("http-api-study-guide/blob/main/docs/localized/README.pt-BR.md", block)
+        self.assertNotIn("http-api-study-guide/blob/v1.0.0/docs/localized/README.pt-BR.md", block)
         self.assertLess(block.index("Terminal & CLI Study Guide"), block.index("HTTP & API Study Guide"))
 
     def test_http_api_adapter_rejects_wrong_lock_and_reference_inventory(self):

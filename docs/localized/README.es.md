@@ -17,7 +17,7 @@ Hub de aprendizaje gratuito, de código abierto y multilingüe para ingeniería 
 <!-- hub-presentation:start -->
 ![Learning Hub: 5 guías publicadas, 67 módulos, 559 entradas curriculares, 3 idiomas disponibles](../../docs/assets/learning-hub/learning-hub-card-es.svg)
 
-[![Estudia Python](../../docs/assets/learning-hub/study-python-es.svg)](https://github.com/RamonRDR/python-study-guide/blob/main/docs/localized/README.es.md) [![Estudia Git](../../docs/assets/learning-hub/study-git-es.svg)](https://github.com/RamonRDR/git-study-guide/blob/main/docs/localized/README.es.md) [![Estudia SQL](../../docs/assets/learning-hub/study-sql-es.svg)](https://github.com/RamonRDR/sql-study-guide/blob/main/docs/localized/README.es.md) [![Estudia Terminal](../../docs/assets/learning-hub/study-terminal-es.svg)](https://github.com/RamonRDR/terminal-cli-study-guide/blob/main/docs/localized/README.es.md) [![Estudia HTTP & API](../../docs/assets/learning-hub/study-http-api-es.svg)](https://github.com/RamonRDR/http-api-study-guide/blob/v1.0.0/docs/localized/README.es.md)
+[![Estudia Python](../../docs/assets/learning-hub/study-python-es.svg)](https://github.com/RamonRDR/python-study-guide/blob/main/docs/localized/README.es.md) [![Estudia Git](../../docs/assets/learning-hub/study-git-es.svg)](https://github.com/RamonRDR/git-study-guide/blob/main/docs/localized/README.es.md) [![Estudia SQL](../../docs/assets/learning-hub/study-sql-es.svg)](https://github.com/RamonRDR/sql-study-guide/blob/main/docs/localized/README.es.md) [![Estudia Terminal](../../docs/assets/learning-hub/study-terminal-es.svg)](https://github.com/RamonRDR/terminal-cli-study-guide/blob/main/docs/localized/README.es.md) [![Estudia HTTP & API](../../docs/assets/learning-hub/study-http-api-es.svg)](https://github.com/RamonRDR/http-api-study-guide/blob/main/docs/localized/README.es.md)
 <!-- hub-presentation:end -->
 
 </div>
@@ -27,7 +27,7 @@ Hub de aprendizaje gratuito, de código abierto y multilingüe para ingeniería 
 - [Git Study Guide](https://github.com/RamonRDR/git-study-guide/blob/main/docs/localized/README.es.md) · [v1.0.0](https://github.com/RamonRDR/git-study-guide/releases/tag/v1.0.0) — Control de versiones, colaboración, referencia de comandos y flujos profesionales.
 - [SQL Study Guide](https://github.com/RamonRDR/sql-study-guide/blob/main/docs/localized/README.es.md) · [v1.0.0](https://github.com/RamonRDR/sql-study-guide/releases/tag/v1.0.0) — Bases de datos relacionales, consultas SQL, modelado de datos, transacciones y preparación para entrevistas.
 - [Terminal & CLI Study Guide](https://github.com/RamonRDR/terminal-cli-study-guide/blob/main/docs/localized/README.es.md) · [v1.0.0](https://github.com/RamonRDR/terminal-cli-study-guide/releases/tag/v1.0.0) — Terminales y línea de comandos multiplataforma: CMD, PowerShell, Bash y Zsh, scripts de shell, automatización y preparación para entrevistas.
-- [HTTP & API Study Guide](https://github.com/RamonRDR/http-api-study-guide/blob/v1.0.0/docs/localized/README.es.md) · [v1.0.0](https://github.com/RamonRDR/http-api-study-guide/releases/tag/v1.0.0) — HTTP, REST y contratos de API, con curl, una API local de práctica, proyectos y preparación para entrevistas.
+- [HTTP & API Study Guide](https://github.com/RamonRDR/http-api-study-guide/blob/main/docs/localized/README.es.md) · [v1.0.0](https://github.com/RamonRDR/http-api-study-guide/releases/tag/v1.0.0) — HTTP, REST y contratos de API, con curl, una API local de práctica, proyectos y preparación para entrevistas.
 <!-- technology-catalog:end -->
 
 ## Centro de Práctica
