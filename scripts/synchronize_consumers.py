@@ -146,7 +146,8 @@ def published(data, count):
 
 
 def guide_block(data, target, readme, locale, legacy=False, sql_initial=False,
-                terminal_initial=False, slogan=None, related_link=True):
+                terminal_initial=False, slogan=None, related_link=True,
+                escape_topics=True):
     """Project one consumer block.
 
     legacy: Python/Git blocks before the institutional badge (D2 inputs).
@@ -157,6 +158,8 @@ def guide_block(data, target, readme, locale, legacy=False, sql_initial=False,
     accepted only as an input to rewrite.
     related_link: False only for the blocks published by the HTTP & API and FastAPI
     guides before this integration; accepted only as an input to rewrite.
+    escape_topics: False only for the topic names with a bare ampersand that the synchronizer
+    projected for the first five guides; accepted only as an input to rewrite.
     slogan: override the current slogan, used only to recognize published inputs.
     """
     authored = sql_initial or terminal_initial
@@ -199,7 +202,9 @@ def guide_block(data, target, readme, locale, legacy=False, sql_initial=False,
     # the current guide first, then the others in publication order.
     topic_order = [own_name, *(NAMES[g["adapter"]] for g in guides if g is not own)]
     if not authored and related_link:
-        topics = html.escape(join_names(topic_order, ", ", join))
+        topics = join_names(topic_order, ", ", join)
+        if escape_topics:
+            topics = html.escape(topics)
         lines.append(f'<p align="center"><a href="{local_ref(readme, related_path(target, locale))}">'
                      f'{related}{topics}</a></p>')
     lines.append(END)
@@ -290,6 +295,9 @@ def plan(target, target_root, source_root=ROOT):
                 for count in range(max(own + 1, 2), len(ADAPTERS) + 1):
                     view = published(data, count)
                     known.add(guide_block(view, target, readme, locale, slogan=slogan))
+                    if count == ADAPTERS.index("http-api") + 1:
+                        known.add(guide_block(view, target, readme, locale, slogan=slogan,
+                                              escape_topics=False))
                     if count == 2:
                         known.add(guide_block(view, target, readme, locale, legacy=True,
                                               slogan=slogan))

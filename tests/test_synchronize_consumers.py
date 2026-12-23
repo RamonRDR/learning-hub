@@ -9,9 +9,8 @@ from unittest.mock import patch
 
 from scripts.catalog import ROOT, READMES, load
 from scripts.synchronize_consumers import (
-    ASSETS, END, LABELS, LOCK, NAMES, PREVIOUS_SLOGANS, PROFILE_READMES, START, TARGETS, guide_url,
-    image_link,
-    local_ref, main, plan, related_path, verify_source,
+    ASSETS, END, LABELS, LOCK, NAMES, PREVIOUS_SLOGANS, PROFILE_READMES, START, TARGETS,
+    block_range, guide_block, guide_url, image_link, local_ref, main, plan, published, related_path, verify_source,
 )
 
 FIXTURES = ROOT / "tests/fixtures/synchronization"
@@ -243,6 +242,26 @@ class SynchronizationTests(unittest.TestCase):
         path.write_bytes(re.sub(rb"<p[^\n]*related-guides[^\n]*\n", b"", plan("sql-study-guide", root)[path][1]))
         with self.assertRaises(ValueError):
             plan("sql-study-guide", root)
+
+    def test_bare_ampersand_topics_accepted_as_input_only(self):
+        # Five-guide blocks projected before the topic names were escaped.
+        for target in ("python-study-guide", "git-study-guide", "sql-study-guide", "terminal-cli-study-guide"):
+            root = self.consumer(target, "current")
+            current = plan(target, root)
+            for locale, readme in READMES.items():
+                path = root / readme
+                new = current[path][1].decode()
+                old = guide_block(published(self.data, 5), target, readme, locale, escape_topics=False)
+                self.assertRegex(old, r"HTTP & API</a></p>")
+                start, finish = block_range(new, START, END)
+                path.write_text(new[:start] + old + new[finish:], encoding="utf-8", newline="\n")
+                self.assertEqual(plan(target, root)[path][1].decode(), new)
+                # The six-guide block never had a bare ampersand.
+                bare = guide_block(self.data, target, readme, locale, escape_topics=False)
+                path.write_text(new[:start] + bare + new[finish:], encoding="utf-8", newline="\n")
+                with self.assertRaises(ValueError):
+                    plan(target, root)
+                path.write_text(new, encoding="utf-8", newline="\n")
 
     def test_profile_editorial_table_preserved(self):
         root = self.consumer("RamonRDR")
