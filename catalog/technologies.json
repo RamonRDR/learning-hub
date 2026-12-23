@@ -17,8 +17,8 @@
         "es": "Fundamentos de Python, proyectos prácticos, ejercicios y preparación para entrevistas."
       },
       "release": {
-        "tag": "v2.0.0",
-        "commit": "b2b565dcaf23eb433734b10555d0111fcb621cee"
+        "tag": "v2.1.0",
+        "commit": "c329206b1f27d0d6b3ff75c308aa9b36cca56aae"
       },
       "consumer_lock": {
         "lock_version": "1.0.0",
@@ -238,8 +238,8 @@
         "es": "Terminales y línea de comandos multiplataforma: CMD, PowerShell, Bash y Zsh, scripts de shell, automatización y preparación para entrevistas."
       },
       "release": {
-        "tag": "v1.0.0",
-        "commit": "ad93b00caf9038ed333016e95a97ed82289d8ed1"
+        "tag": "v1.1.0",
+        "commit": "6286f09f23fd9b590f07d3c159ddb6275ca5b58e"
       },
       "consumer_lock": {
         "lockVersion": "1.0.0",
@@ -324,8 +324,8 @@
         "es": "HTTP, REST y contratos de API, con curl, una API local de práctica, proyectos y preparación para entrevistas."
       },
       "release": {
-        "tag": "v1.0.0",
-        "commit": "5bccb3621e07b25b2b986a0f65a9926b3053b75e"
+        "tag": "v1.1.0",
+        "commit": "76388c9d88596d7985e4e202e1fad69192c7f226"
       },
       "consumer_lock": {
         "lockVersion": "1.0.0",
@@ -401,8 +401,8 @@
         "es": "APIs en Python con FastAPI y Pydantic: bases de datos, seguridad, pruebas, OpenAPI, proyectos y preparación para entrevistas."
       },
       "release": {
-        "tag": "v1.0.0",
-        "commit": "d1bb4a77bfd2480849cd7ad2f5ff95f77429238a"
+        "tag": "v1.1.0",
+        "commit": "6c1cbf42232e2e935ea0fcc72baaff6a225d3f73"
       },
       "consumer_lock": {
         "lockVersion": "1.0.0",
