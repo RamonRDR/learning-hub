@@ -46,6 +46,10 @@ class SynchronizationTests(unittest.TestCase):
         """Editorial cells as the profile maintainer adds them: SQL opens a second
         two-column row (already published at the current stage) and Terminal fills it."""
         self.assertEqual(block.count("</table>"), 1)
+        # The maintainer also moves the release links to the tags of the catalog.
+        for guide in self.data["guides"]:
+            link = f'{guide["repository"]}/releases/tag/'
+            block = re.sub(re.escape(link) + r'v[\d.]+">v[\d.]+<', lambda _: f'{link}{guide["release"]["tag"]}">{guide["release"]["tag"]}<', block)
         terminal = self.profile_cell("terminal", "Terminal &amp; CLI Study Guide", readme, locale)
         if stage == "current":
             self.assertTrue(block.endswith("</td>\n</tr>\n</table>\n" + END))
@@ -336,7 +340,7 @@ class SynchronizationTests(unittest.TestCase):
     def test_profile_release_drift_rejected(self):
         root = self.consumer("RamonRDR")
         p = root / "README.md"
-        p.write_bytes(p.read_bytes().replace(b"releases/tag/v2.0.0", b"releases/tag/v1.0.0"))
+        p.write_bytes(p.read_bytes().replace(b"releases/tag/v2.1.0", b"releases/tag/v2.0.0"))
         with self.assertRaises(ValueError):
             plan("RamonRDR", root)
 

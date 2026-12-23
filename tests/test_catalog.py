@@ -75,9 +75,8 @@ class CatalogTests(unittest.TestCase):
 
     def test_reference_adapters_reject_wrong_lock_and_reference_inventory(self):
         for edit, expected in (
-            (lambda g: g["release"].update(commit="1" * 40), "release and content snapshot mismatch"),
-            (lambda g: g["content"].update(tree="2" * 40), "release and content snapshot mismatch"),
-            (lambda g: g["content"].update(manifest_blob="3" * 40), "release and content snapshot mismatch"),
+            (lambda g: g["content"].update(tree="2" * 40), "lock and content snapshot mismatch"),
+            (lambda g: g["content"].update(manifest_blob="3" * 40), "lock and content snapshot mismatch"),
             (lambda g: g["inventory"].update(reference_categories=11), "reference inventory mismatch"),
             (lambda g: g["inventory"].update(operations=100), "adapter mismatch"),
             (lambda g: g["inventory"].pop("reference_entries"), "adapter mismatch"),
@@ -88,6 +87,14 @@ class CatalogTests(unittest.TestCase):
                     data = copy.deepcopy(self.data)
                     edit(data["guides"][index])
                     self.assertIn(f"{label} {expected}", check_catalog(data, self.schema))
+
+    def test_new_release_keeps_the_content_lock(self):
+        for guide in self.data["guides"]:
+            with self.subTest(guide=guide["guide_id"]):
+                data = copy.deepcopy(self.data)
+                changed = next(g for g in data["guides"] if g["guide_id"] == guide["guide_id"])
+                changed["release"].update(tag="v9.9.9", commit="1" * 40)
+                self.assertEqual(check_catalog(data, self.schema), [])
 
     def test_reference_adapter_locks_require_exact_versions_and_blobs(self):
         for index, version, blob in ((4, "practiceApi", "practice-api/openapi.json"),
@@ -175,7 +182,6 @@ class CatalogTests(unittest.TestCase):
     def test_terminal_snapshot_matches_lock(self):
         guide = self.terminal_of(self.data)
         lock = guide["consumer_lock"]
-        self.assertEqual(guide["release"]["commit"], lock["revision"])
         self.assertEqual(guide["content"]["tree"], lock["tree"])
         self.assertEqual(guide["content"]["manifest_blob"], lock["blobs"]["curriculum/manifest.json"])
         for field, value in (("tree", "0" * 40), ("manifest_blob", "1" * 40)):
@@ -228,7 +234,7 @@ class CatalogTests(unittest.TestCase):
 
     def test_locale_projection(self):
         self.assertIn("/blob/main/docs/localized/README.es.md", render_block(self.data, "es"))
-        self.assertIn("/releases/tag/v2.0.0", render_block(self.data, "en"))
+        self.assertIn("/releases/tag/v2.1.0", render_block(self.data, "en"))
 
     def test_projection_drift(self):
         with tempfile.TemporaryDirectory() as tmp:

@@ -164,9 +164,9 @@ def check_catalog(data, schema):
             elif (not 0 < inv["reference_categories"] <= inv["reference_entries"]
                   or inv["kinds"].get("reference") != inv["reference_categories"]):
                 errors.append(f"{label} reference inventory mismatch")
-            elif (lock["revision"] != g["release"]["commit"] or g["content"]["tree"] != lock["tree"]
+            elif (g["content"]["tree"] != lock["tree"]
                   or g["content"]["manifest_blob"] != lock["blobs"][g["content"]["manifest"]]):
-                errors.append(f"{label} release and content snapshot mismatch")
+                errors.append(f"{label} lock and content snapshot mismatch")
     return errors
 
 
