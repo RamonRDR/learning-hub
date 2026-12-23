@@ -1,12 +1,15 @@
 {
   "version": "1.0.0",
   "source_repository": "RamonRDR/learning-hub",
-  "source_commit": "8e9b5de362959037ee5458d9028ee4190dbf8fa7",
-  "catalog_blob": "eec9f9ae2416b3b3ea1414945ac4bb8725901060",
+  "source_commit": "364eae961d50308794f62e76897cd42004eabadd",
+  "catalog_blob": "1b8e8889b96b0e6e5641b095ab122da55b6b82c5",
   "assets": {
     "badge-en.svg": "71f9275e7ab409693ff24376da4e4e91f6f04750",
     "badge-es.svg": "0c2bcbb096f4d5a03d7289f5666aac829ba2fe70",
     "badge-pt-br.svg": "1b5b9a01e211e0ea95b3c7fed7f7a53fe18659d4",
+    "study-fastapi-en.svg": "b3c97e40bd476571a1f4f7c5cdafdcd5f4d42f9c",
+    "study-fastapi-es.svg": "ee61dfba74950d67f0c72288aefb2197220cc1d9",
+    "study-fastapi-pt-br.svg": "c5de2e7a73e2b2f9a9f026f92c80250a839fd14b",
     "study-git-en.svg": "c5827b705d4958b062801f32b6f23e9baf047328",
     "study-git-es.svg": "c468216142cfb23309a688dfc720fef727aefb39",
     "study-git-pt-br.svg": "473b516265df1311948b0aadd5cc5a41e21d0d2d",
