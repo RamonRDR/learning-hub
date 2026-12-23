@@ -13,7 +13,7 @@ O SVG 1280 × 640 é a fonte do social preview. Faça upload manual do PNG corre
 - [Prévia social](assets/learning-hub/repository-preview.svg)
 - [Catálogo](../catalog/technologies.json)
 
-As projeções numéricas localizadas dos cards são geradas offline pelo catálogo. Use o gerador e confira drift; a baseline V1.4 aprovada permanece idêntica byte a byte. A V1.4 é a V1 com o slogan dos guias ([ADR 0009](adr/0009-card-guide-slogan.pt-BR.md)) e a linha de temas do rodapé "Python / Git / SQL / Terminal / HTTP & API" ([ADR 0010](adr/0010-card-footer-http-api.pt-BR.md)); os badges de estudo do SQL e do Terminal são cópias byte a byte da arte das respectivas releases v1.0.0 ([ADR 0005](adr/0005-sql-study-guide.pt-BR.md), [ADR 0008](adr/0008-terminal-cli-study-guide.pt-BR.md)). [LH-03D1B](card-generation.pt-BR.md).
+As projeções numéricas localizadas dos cards são geradas offline pelo catálogo. Use o gerador e confira drift; a baseline V1.5 aprovada permanece idêntica byte a byte. A V1.5 é a V1 com o slogan dos guias ([ADR 0009](adr/0009-card-guide-slogan.pt-BR.md)) e o rodapé de duas linhas que cita os seis guias e os idiomas ([ADR 0011](adr/0011-card-footer-fastapi.pt-BR.md)); os badges de estudo de SQL, Terminal, HTTP & API e FastAPI são cópias byte a byte da arte das respectivas releases v1.0.0 ([ADR 0005](adr/0005-sql-study-guide.pt-BR.md), [ADR 0008](adr/0008-terminal-cli-study-guide.pt-BR.md)). [LH-03D1B](card-generation.pt-BR.md).
 
 LH-05A: os banners e a prévia do repositório trazem o slogan dos guias "Estude. Entenda. Pratique." (localizado), em Inter Medium em contornos; o badge institucional não muda ([ADR 0006](adr/0006-guide-slogan.pt-BR.md)).
 

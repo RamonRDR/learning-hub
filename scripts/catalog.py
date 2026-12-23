@@ -10,6 +10,9 @@ START = "<!-- technology-catalog:start -->"
 END = "<!-- technology-catalog:end -->"
 KEYS = {"$schema", "title", "type", "properties", "required", "additionalProperties",
         "items", "minItems", "minLength", "minimum", "pattern", "const", "enum", "oneOf"}
+# Adapters whose guides publish a reference catalog: guide ID and display name.
+REFERENCE_ADAPTERS = {"http-api": ("http-api-study-guide", "HTTP & API"),
+                      "fastapi": ("fastapi-study-guide", "FastAPI")}
 TYPES = {"object": dict, "array": list, "string": str, "integer": int}
 
 
@@ -124,8 +127,8 @@ def check_catalog(data, schema):
                [g["title"], *g["description"].values()]):
             errors.append("invalid display text")
         reference = {"reference_entries", "reference_categories"}
-        if g["adapter"] != "http-api" and reference & inv.keys():
-            errors.append("HTTP & API reference inventory belongs to its adapter")
+        if g["adapter"] not in REFERENCE_ADAPTERS and reference & inv.keys():
+            errors.append("reference inventory belongs to the HTTP & API and FastAPI adapters")
         if g["adapter"] == "python":
             if gid != "python-study-guide" or "lock_version" not in lock or {"guideId", "guide_id"} & lock.keys() or inv["exercise_kind"] != "coding-exercise" or {"commands", "command_categories", "operations", "operation_categories"} & inv.keys():
                 errors.append("Python adapter mismatch")
@@ -152,17 +155,18 @@ def check_catalog(data, schema):
             elif (g["content"]["tree"] != lock["tree"]
                   or g["content"]["manifest_blob"] != lock["blobs"][g["content"]["manifest"]]):
                 errors.append("Terminal lock and content snapshot mismatch")
-        elif g["adapter"] == "http-api":
-            if (gid != "http-api-study-guide" or lock.get("guideId") != gid
+        elif g["adapter"] in REFERENCE_ADAPTERS:
+            expected_id, label = REFERENCE_ADAPTERS[g["adapter"]]
+            if (gid != expected_id or lock.get("guideId") != gid
                     or inv["exercise_kind"] != "challenge" or not reference <= inv.keys()
                     or {"commands", "command_categories", "operations", "operation_categories"} & inv.keys()):
-                errors.append("HTTP & API adapter mismatch")
+                errors.append(f"{label} adapter mismatch")
             elif (not 0 < inv["reference_categories"] <= inv["reference_entries"]
                   or inv["kinds"].get("reference") != inv["reference_categories"]):
-                errors.append("HTTP & API reference inventory mismatch")
+                errors.append(f"{label} reference inventory mismatch")
             elif (lock["revision"] != g["release"]["commit"] or g["content"]["tree"] != lock["tree"]
                   or g["content"]["manifest_blob"] != lock["blobs"][g["content"]["manifest"]]):
-                errors.append("HTTP & API release and content snapshot mismatch")
+                errors.append(f"{label} release and content snapshot mismatch")
     return errors
 
 
