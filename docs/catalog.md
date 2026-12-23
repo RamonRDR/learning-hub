@@ -25,3 +25,7 @@ LH-06A registers the Terminal & CLI Study Guide with the reviewed `terminal` ada
 Consumer synchronization uses the reviewed snapshot lock; see [LH-03D2](synchronization.md).
 
 Schema 1.3.0 adds the HTTP & API Study Guide after Terminal. Release v1.0.0 and the consumer lock identify the same commit, with five blobs and the guide's original lock fields. The guide-side consumer validated that revision offline. Like the four earlier guides, its navigation follows the protected main branch; release links stay on v1.0.0. Reference entries are catalog records and do not add to curriculum entry counts.
+
+Schema 1.4.0 adds the FastAPI Study Guide after HTTP & API. Release v1.0.0 and the consumer lock identify the same commit, with eight blobs and the guide's original lock fields. The `fastapi` adapter applies the rules of the HTTP & API adapter: challenge exercise kind, a reference inventory (100 entries in 12 categories, equal to the reference pages) and no command or operation fields. The guide-side consumer validated that revision offline. Navigation follows the protected main branch; release links stay on v1.0.0.
+
+On 2026-12-21 the maintainer rewrote the history of the first five guides to remove personal metadata from the commits. The files did not change, but the commit IDs did. The release commits and lock revisions of these guides now name the rewritten commits, and each release commit is the one of its published tag; every locked tree and blob ID stayed the same. IDs in older records, such as ADR 0005 and ADR 0008, are the ones from before that date.

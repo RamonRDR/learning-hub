@@ -1,10 +1,10 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "title": "Technology catalog 1.3.0",
+  "title": "Technology catalog 1.4.0",
   "type": "object",
   "properties": {
     "schema_version": {
-      "const": "1.3.0"
+      "const": "1.4.0"
     },
     "default_locale": {
       "const": "en"
@@ -32,7 +32,8 @@
               "python",
               "sql",
               "terminal",
-              "http-api"
+              "http-api",
+              "fastapi"
             ]
           },
           "title": {
@@ -540,6 +541,106 @@
                         "pattern": "^[0-9a-f]{40}$"
                       },
                       "practice-api/openapi.json": {
+                        "type": "string",
+                        "pattern": "^[0-9a-f]{40}$"
+                      }
+                    }
+                  }
+                },
+                "required": [
+                  "lockVersion",
+                  "guideId",
+                  "revision",
+                  "tree",
+                  "versions",
+                  "blobs"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "lockVersion": {
+                    "type": "string",
+                    "const": "1.0.0"
+                  },
+                  "guideId": {
+                    "type": "string",
+                    "const": "fastapi-study-guide"
+                  },
+                  "revision": {
+                    "type": "string",
+                    "pattern": "^[0-9a-f]{40}$"
+                  },
+                  "tree": {
+                    "type": "string",
+                    "pattern": "^[0-9a-f]{40}$"
+                  },
+                  "versions": {
+                    "type": "object",
+                    "required": [
+                      "manifest",
+                      "inventoryService"
+                    ],
+                    "additionalProperties": false,
+                    "properties": {
+                      "manifest": {
+                        "type": "string",
+                        "enum": [
+                          "0.1.0"
+                        ]
+                      },
+                      "inventoryService": {
+                        "type": "string",
+                        "enum": [
+                          "0.1.0"
+                        ]
+                      }
+                    }
+                  },
+                  "blobs": {
+                    "type": "object",
+                    "required": [
+                      "curriculum/manifest.json",
+                      "schemas/curriculum-manifest.schema.json",
+                      "reference/catalog.json",
+                      "quizzes/bank.json",
+                      "challenges/catalog.json",
+                      "interviews/questions/bank.json",
+                      "interviews/mocks/catalog.json",
+                      "tests/fixtures/inventory-service/contract-cases.json"
+                    ],
+                    "additionalProperties": false,
+                    "properties": {
+                      "curriculum/manifest.json": {
+                        "type": "string",
+                        "pattern": "^[0-9a-f]{40}$"
+                      },
+                      "schemas/curriculum-manifest.schema.json": {
+                        "type": "string",
+                        "pattern": "^[0-9a-f]{40}$"
+                      },
+                      "reference/catalog.json": {
+                        "type": "string",
+                        "pattern": "^[0-9a-f]{40}$"
+                      },
+                      "quizzes/bank.json": {
+                        "type": "string",
+                        "pattern": "^[0-9a-f]{40}$"
+                      },
+                      "challenges/catalog.json": {
+                        "type": "string",
+                        "pattern": "^[0-9a-f]{40}$"
+                      },
+                      "interviews/questions/bank.json": {
+                        "type": "string",
+                        "pattern": "^[0-9a-f]{40}$"
+                      },
+                      "interviews/mocks/catalog.json": {
+                        "type": "string",
+                        "pattern": "^[0-9a-f]{40}$"
+                      },
+                      "tests/fixtures/inventory-service/contract-cases.json": {
                         "type": "string",
                         "pattern": "^[0-9a-f]{40}$"
                       }

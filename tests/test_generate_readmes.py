@@ -17,30 +17,40 @@ class ProjectionTests(unittest.TestCase):
     def test_metrics_derive_from_catalog(self):
         data = load(ROOT / "catalog/technologies.json")
         data["guides"][0]["inventory"]["modules"] += 1
-        self.assertIn("68 modules", presentation(data, "en", ROOT))
+        self.assertIn("81 modules", presentation(data, "en", ROOT))
 
-    def test_http_api_navigation_uses_main_and_tables_use_release_links(self):
+    def test_navigation_uses_main_and_tables_use_release_links(self):
         data = load(ROOT / "catalog/technologies.json")
-        guide = data["guides"][-1]
-        self.assertEqual(guide["guide_id"], "http-api-study-guide")
-        inventory = guide["inventory"]
-        prefix = f"https://github.com/{guide['repository']}/blob/"
-        for locale, filename in READMES.items():
-            with self.subTest(locale=locale):
-                body = (ROOT / filename).read_text(encoding="utf-8")
-                cells = [line.rsplit("|", 2)[-2].strip() for line in body.splitlines()
-                         if line.startswith("| ") and prefix in line]
-                self.assertEqual(len(cells), 12)
-                expected = (inventory["quizzes"], inventory["exercises"], inventory["kinds"]["project"])
-                self.assertEqual(tuple(int(re.match(r"\[(\d+)\]", cell)[1]) for cell in cells[:3]), expected)
-                navigation = [line for line in body.splitlines() if prefix + "main/" in line]
-                self.assertEqual(len(navigation), 2)  # the study badge row and the guide list
-                self.assertTrue(all(not line.startswith("| ") for line in navigation))
-                for cell in cells:
-                    self.assertIn(prefix + guide["release"]["tag"] + "/", cell)
-                readme = guide["navigation"]["readme"][locale]
-                self.assertEqual(body.count(prefix + guide["navigation"]["branch"] + "/" + readme), 2)
-                self.assertNotIn(prefix + guide["release"]["tag"] + "/" + readme + ")", body)
+        for guide_id in ("http-api-study-guide", "fastapi-study-guide"):
+            guide = next(g for g in data["guides"] if g["guide_id"] == guide_id)
+            inventory = guide["inventory"]
+            prefix = f"https://github.com/{guide['repository']}/blob/"
+            for locale, filename in READMES.items():
+                with self.subTest(guide=guide_id, locale=locale):
+                    body = (ROOT / filename).read_text(encoding="utf-8")
+                    cells = [cell.strip() for line in body.splitlines() if line.startswith("| ")
+                             for cell in line.split("|") if prefix in cell]
+                    self.assertEqual(len(cells), 12)
+                    expected = (inventory["quizzes"], inventory["exercises"], inventory["kinds"]["project"])
+                    self.assertEqual(tuple(int(re.match(r"\[(\d+)\]", cell)[1]) for cell in cells[:3]), expected)
+                    navigation = [line for line in body.splitlines() if prefix + "main/" in line]
+                    self.assertEqual(len(navigation), 2)  # the study badge row and the guide list
+                    self.assertTrue(all(not line.startswith("| ") for line in navigation))
+                    for cell in cells:
+                        self.assertIn(prefix + guide["release"]["tag"] + "/", cell)
+                    readme = guide["navigation"]["readme"][locale]
+                    self.assertEqual(body.count(prefix + guide["navigation"]["branch"] + "/" + readme), 2)
+                    self.assertNotIn(prefix + guide["release"]["tag"] + "/" + readme + ")", body)
+
+    def test_table_rows_have_the_same_number_of_cells(self):
+        for filename in READMES.values():
+            header = None
+            for line in (ROOT / filename).read_text(encoding="utf-8").splitlines():
+                if not line.startswith("|"):
+                    header = None
+                    continue
+                header = header or line.count("|")
+                self.assertEqual(line.count("|"), header, filename)
 
     def test_order_follows_catalog(self):
         data = load(ROOT / "catalog/technologies.json")
@@ -68,7 +78,7 @@ class ProjectionTests(unittest.TestCase):
                 shutil.copytree(ROOT / relative, root / relative)
             shutil.copy2(ROOT / "README.md", root / "README.md")
             path = root / "README.md"
-            changed = path.read_bytes().replace(b"67 modules", b"99 modules")
+            changed = path.read_bytes().replace(b"80 modules", b"99 modules")
             path.write_bytes(changed)
             outputs = plan(root)
             self.assertEqual(path.read_bytes(), changed)
@@ -96,7 +106,7 @@ class ProjectionTests(unittest.TestCase):
                 shutil.copytree(ROOT / relative, root / relative)
             shutil.copy2(ROOT / "README.md", root / "README.md")
             english = root / "README.md"
-            english.write_bytes(english.read_bytes().replace(b"67 modules", b"99 modules"))
+            english.write_bytes(english.read_bytes().replace(b"80 modules", b"99 modules"))
             spanish = root / "docs/localized/README.es.md"
             body = spanish.read_text(encoding="utf-8")
             body = body.replace(START + "\n", "", 1).replace(PSTART, START + "\n" + PSTART, 1)

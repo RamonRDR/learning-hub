@@ -13,3 +13,5 @@ LH-06A: the approved card baseline is V1.2, V1 with only the footer topic line c
 ADR 0009: the approved card baseline is V1.3, V1.2 with only the slogan line changed to the guides' slogan "Study. Understand. Practice." (localized); the guard pins the three V1.3 blobs. The numeric slots, scale, anchors, width ceiling and footer are unchanged. [ADR 0009](adr/0009-card-guide-slogan.md)
 
 ADR 0010: the approved card baseline is V1.4, V1.3 with only the footer topic line changed to "Python / Git / SQL / Terminal / HTTP & API"; the guard pins the three V1.4 blobs. The numeric slots, scale, anchors, width ceiling and slogan are unchanged. [ADR 0010](adr/0010-card-footer-http-api.md)
+
+ADR 0011: the approved card baseline is V1.5, V1.4 with only the footer changed: "Python / Git / SQL / Terminal / HTTP & API / FastAPI" on one line and "EN / PT-BR / ES" on the next; the guard pins the three V1.5 blobs. The numeric slots, scale, anchors, width ceiling and slogan are unchanged. [ADR 0011](adr/0011-card-footer-fastapi.md)

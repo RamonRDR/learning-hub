@@ -1,5 +1,5 @@
 {
-  "schema_version": "1.3.0",
+  "schema_version": "1.4.0",
   "default_locale": "en",
   "supported_locales": [
     "en",
@@ -18,11 +18,11 @@
       },
       "release": {
         "tag": "v2.0.0",
-        "commit": "36e13115cac25af90f604a54983f240b5000884e"
+        "commit": "b2b565dcaf23eb433734b10555d0111fcb621cee"
       },
       "consumer_lock": {
         "lock_version": "1.0.0",
-        "revision": "03e91ff9952f2b02293f16a11260d166eb00ea8a",
+        "revision": "7d84b3a3d171cb89df7c00ea52b0ec5d91626ede",
         "versions": {
           "manifest": "1.0.0",
           "quizzes": "1.0.0",
@@ -85,11 +85,11 @@
       },
       "release": {
         "tag": "v1.0.0",
-        "commit": "706105ee5ef51befd2282a143e7deafd256c61a8"
+        "commit": "dcbc0f4ee37ed01850959b1d9dc0fdca18ca8032"
       },
       "consumer_lock": {
         "guide_id": "git-study-guide",
-        "revision": "03c30438a5490d6c8f9b22dbf457a644658e042f",
+        "revision": "e2e230bc86b6ccb84db938b331a110cdf164c4d1",
         "manifest_version": "1.0.0",
         "assessment_version": 1,
         "command_catalog_version": 1
@@ -152,12 +152,12 @@
       },
       "release": {
         "tag": "v1.0.0",
-        "commit": "522f7b6f446b78f61dfd81a26ea3bab5880f6bab"
+        "commit": "7fbe37bea9fda46fd5ae0e2978df021985e11920"
       },
       "consumer_lock": {
         "lockVersion": "1.0.0",
         "guideId": "sql-study-guide",
-        "revision": "522f7b6f446b78f61dfd81a26ea3bab5880f6bab",
+        "revision": "7fbe37bea9fda46fd5ae0e2978df021985e11920",
         "tree": "7dcbdce5b3121f99cc8fa2955975ba98774f9666",
         "versions": {
           "manifest": "0.2.0",
@@ -239,12 +239,12 @@
       },
       "release": {
         "tag": "v1.0.0",
-        "commit": "ad010546dc290acd07c55f0fdb5ef0ecab6fe8ae"
+        "commit": "ad93b00caf9038ed333016e95a97ed82289d8ed1"
       },
       "consumer_lock": {
         "lockVersion": "1.0.0",
         "guideId": "terminal-cli-study-guide",
-        "revision": "ad010546dc290acd07c55f0fdb5ef0ecab6fe8ae",
+        "revision": "ad93b00caf9038ed333016e95a97ed82289d8ed1",
         "tree": "dc4195f09d3b010c89eace7488df777c2a77ba41",
         "versions": {
           "manifest": "0.2.0",
@@ -325,12 +325,12 @@
       },
       "release": {
         "tag": "v1.0.0",
-        "commit": "9c2bfe357797bc33375f053e7aa5b2eaefcb62ac"
+        "commit": "5bccb3621e07b25b2b986a0f65a9926b3053b75e"
       },
       "consumer_lock": {
         "lockVersion": "1.0.0",
         "guideId": "http-api-study-guide",
-        "revision": "9c2bfe357797bc33375f053e7aa5b2eaefcb62ac",
+        "revision": "5bccb3621e07b25b2b986a0f65a9926b3053b75e",
         "tree": "5f593766d225a217d3861d267bb6bba769ea86a3",
         "versions": {
           "manifest": "0.1.0",
@@ -376,6 +376,86 @@
         "manifest": "curriculum/manifest.json",
         "tree": "5f593766d225a217d3861d267bb6bba769ea86a3",
         "manifest_blob": "1e170a13fda413e75364bf55eb445d99ad26276b"
+      },
+      "documentation": {
+        "handoff": {
+          "en": "docs/specs/learning-hub-foundation/README.md",
+          "pt-BR": "docs/specs/learning-hub-foundation/README.pt-BR.md",
+          "es": "docs/specs/learning-hub-foundation/README.es.md"
+        },
+        "integration_contract": {
+          "en": "docs/specs/learning-hub-foundation/integration-contract.md",
+          "pt-BR": "docs/specs/learning-hub-foundation/integration-contract.pt-BR.md",
+          "es": "docs/specs/learning-hub-foundation/integration-contract.es.md"
+        },
+        "reference_validator": "scripts/learning_hub_consumer.py"
+      }
+    },
+    {
+      "guide_id": "fastapi-study-guide",
+      "adapter": "fastapi",
+      "title": "FastAPI Study Guide",
+      "description": {
+        "en": "Python APIs with FastAPI and Pydantic: databases, security, tests, OpenAPI, projects and interview preparation.",
+        "pt-BR": "APIs em Python com FastAPI e Pydantic: bancos de dados, segurança, testes, OpenAPI, projetos e preparação para entrevistas.",
+        "es": "APIs en Python con FastAPI y Pydantic: bases de datos, seguridad, pruebas, OpenAPI, proyectos y preparación para entrevistas."
+      },
+      "release": {
+        "tag": "v1.0.0",
+        "commit": "d1bb4a77bfd2480849cd7ad2f5ff95f77429238a"
+      },
+      "consumer_lock": {
+        "lockVersion": "1.0.0",
+        "guideId": "fastapi-study-guide",
+        "revision": "d1bb4a77bfd2480849cd7ad2f5ff95f77429238a",
+        "tree": "1a26171c122a07c8f183e271a92fae760ebb08aa",
+        "versions": {
+          "manifest": "0.1.0",
+          "inventoryService": "0.1.0"
+        },
+        "blobs": {
+          "curriculum/manifest.json": "2078c80078218f5ade2724239d710f1071b585e2",
+          "schemas/curriculum-manifest.schema.json": "918e73965da91f9d0702e82376dea50fa38f41aa",
+          "reference/catalog.json": "e12bf5faf53c690f5c791787d2aceb62953c2c50",
+          "quizzes/bank.json": "aeb8bd2ab81750b71bf433db9933d4b6473bd1a5",
+          "challenges/catalog.json": "b756dabbc4a17ed2e105534c64b69158c89e5b81",
+          "interviews/questions/bank.json": "0a8bfd4b3100ab14f8cb55af2d5f17bb993c2ac3",
+          "interviews/mocks/catalog.json": "42cd431d5ac273aa150362c15db48631a0a54f62",
+          "tests/fixtures/inventory-service/contract-cases.json": "ff2db29f84412a717233ee1d36b1dabf446f8c32"
+        }
+      },
+      "inventory": {
+        "modules": 13,
+        "entries": 106,
+        "kinds": {
+          "lesson": 78,
+          "reference": 12,
+          "project": 8,
+          "assessment": 8
+        },
+        "quizzes": 36,
+        "exercises": 12,
+        "exercise_kind": "challenge",
+        "interviews": 24,
+        "mocks": 3,
+        "reference_entries": 100,
+        "reference_categories": 12
+      },
+      "repository": "RamonRDR/fastapi-study-guide",
+      "status": "published",
+      "license": "MIT",
+      "navigation": {
+        "branch": "main",
+        "readme": {
+          "en": "README.md",
+          "pt-BR": "docs/localized/README.pt-BR.md",
+          "es": "docs/localized/README.es.md"
+        }
+      },
+      "content": {
+        "manifest": "curriculum/manifest.json",
+        "tree": "1a26171c122a07c8f183e271a92fae760ebb08aa",
+        "manifest_blob": "2078c80078218f5ade2724239d710f1071b585e2"
       },
       "documentation": {
         "handoff": {

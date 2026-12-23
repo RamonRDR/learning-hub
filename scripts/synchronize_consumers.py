@@ -22,13 +22,15 @@ SOURCE_REPO = "RamonRDR/learning-hub"
 LOCK = "catalog/synchronization-lock.json"
 ASSETS = "docs/assets/learning-hub"
 TARGETS = ("python-study-guide", "git-study-guide", "sql-study-guide", "terminal-cli-study-guide",
-           "RamonRDR")
+           "http-api-study-guide", "fastapi-study-guide", "RamonRDR")
 PROFILE_READMES = {"en": "README.md", "pt-BR": "docs/README.pt-BR.md",
                    "es": "docs/README.es.md"}
 RELATED = {"python-study-guide": "docs/specs/learning-hub-foundation",
            "git-study-guide": "docs/specs/project-foundation",
            "sql-study-guide": "docs/specs/learning-hub-foundation",
-           "terminal-cli-study-guide": "docs/specs/learning-hub-foundation"}
+           "terminal-cli-study-guide": "docs/specs/learning-hub-foundation",
+           "http-api-study-guide": "docs/specs/learning-hub-foundation",
+           "fastapi-study-guide": "docs/specs/learning-hub-foundation"}
 START, END = "<!-- learning-hub:start -->", "<!-- learning-hub:end -->"
 LABELS = {
     "en": ("Study. Understand. Practice.", "Explore Learning Hub", "Study",
@@ -41,11 +43,14 @@ LABELS = {
 # Slogan published before LH-05 (ADR 0006); accepted only as an input to rewrite.
 PREVIOUS_SLOGANS = {"en": "Explore. Learn. Build.", "pt-BR": "Explore. Aprenda. Construa.",
                     "es": "Explora. Aprende. Construye."}
-NAMES = {"python": "Python", "git": "Git", "sql": "SQL", "terminal": "Terminal", "http-api": "HTTP & API"}
+NAMES = {"python": "Python", "git": "Git", "sql": "SQL", "terminal": "Terminal", "http-api": "HTTP & API",
+         "fastapi": "FastAPI"}
 # Reviewed adapter inventory in publication order; additions require adapter review.
-ADAPTERS = ["python", "git", "sql", "terminal", "http-api"]
+ADAPTERS = ["python", "git", "sql", "terminal", "http-api", "fastapi"]
+# Guides whose README, before their integration, has the current projection without the related-topics link.
+UNLINKED_INITIAL = ("http-api-study-guide", "fastapi-study-guide")
 # Current-guide label authored in the Terminal v1.0.0 README; accepted only as an input.
-TERMINAL_INITIAL_NAME = "Terminal &amp; CLI"
+TERMINAL_INITIAL_NAME = "Terminal & CLI"
 SHA = re.compile(r"[0-9a-f]{40}")
 
 
@@ -141,7 +146,7 @@ def published(data, count):
 
 
 def guide_block(data, target, readme, locale, legacy=False, sql_initial=False,
-                terminal_initial=False, slogan=None):
+                terminal_initial=False, slogan=None, related_link=True):
     """Project one consumer block.
 
     legacy: Python/Git blocks before the institutional badge (D2 inputs).
@@ -150,6 +155,8 @@ def guide_block(data, target, readme, locale, legacy=False, sql_initial=False,
     terminal_initial: the block authored in the Terminal v1.0.0 README: as sql_initial,
     plus a docs-rooted localized own link and the "Terminal & CLI" current-guide label;
     accepted only as an input to rewrite.
+    related_link: False only for the blocks published by the HTTP & API and FastAPI
+    guides before this integration; accepted only as an input to rewrite.
     slogan: override the current slogan, used only to recognize published inputs.
     """
     authored = sql_initial or terminal_initial
@@ -186,14 +193,15 @@ def guide_block(data, target, readme, locale, legacy=False, sql_initial=False,
         asset = f"{ASSETS}/study-{adapter}-{locale.lower()}.svg"
         src = long_prefix + asset if long_prefix else local_ref(readme, asset)
         lines.append("  " + image_link(href, src, alt, title))
-    lines.append(f"  <br/><sub>{current}: {current_name}</sub>")
+    lines.append(f"  <br/><sub>{current}: {html.escape(current_name)}</sub>")
     lines.append("</p>")
     # Preserve the independently authored related-topics link and its existing label:
     # the current guide first, then the others in publication order.
     topic_order = [own_name, *(NAMES[g["adapter"]] for g in guides if g is not own)]
-    if not authored:
+    if not authored and related_link:
+        topics = html.escape(join_names(topic_order, ", ", join))
         lines.append(f'<p align="center"><a href="{local_ref(readme, related_path(target, locale))}">'
-                     f'{related}{join_names(topic_order, ", ", join)}</a></p>')
+                     f'{related}{topics}</a></p>')
     lines.append(END)
     return "\n".join(lines)
 
@@ -291,6 +299,9 @@ def plan(target, target_root, source_root=ROOT):
                 if target == "terminal-cli-study-guide":
                     known.add(guide_block(published(data, 4), target, readme, locale, terminal_initial=True,
                                           slogan=slogan))
+                if target in UNLINKED_INITIAL:
+                    known.add(guide_block(published(data, own + 1), target, readme, locale,
+                                          slogan=slogan, related_link=False))
             if block not in known:
                 raise ValueError("unrecognized guide block; review before rewriting")
         outputs[path] = (old, (body[:start] + projected + body[finish:]).encode("utf-8"))

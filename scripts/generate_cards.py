@@ -20,17 +20,17 @@ TEMPLATES = "docs/assets/card-templates"
 ASSETS = "docs/assets/learning-hub"
 MARKERS = ("GUIDES", "MODULES", "ENTRIES", "LANGUAGES")
 BASELINE = (2, 32, 256, 3)
-# V1.4 baseline (ADR 0010): V1.3 with only the footer topic line extended to
-# "Python / Git / SQL / Terminal / HTTP & API", same outlined Inter Medium,
-# colour, scale, baseline and separator spacing, re-centred at x=320. V1.3
-# (guide slogan of ADR 0006) was e3c56f6, 416fa30 and 02b5816. V1.2 (footer
+# V1.5 baseline (ADR 0011): V1.4 with only the footer changed to two centred lines,
+# the six guide names and the languages; same outlined Inter Medium, colour and scale.
+# V1.4 (one line, up to "HTTP & API", ADR 0010) was b4af580, 5348317 and 5588452.
+# V1.3 (guide slogan of ADR 0006) was e3c56f6, 416fa30 and 02b5816. V1.2 (footer
 # topic line "Python / Git / SQL / Terminal", re-centred at x=320) was 77558ef,
 # 7e9f9d7 and 9a537cd; V1.1 ("Python / Git / SQL") was fa54d05, ca005dc and
 # d04052d; V1 was 42c74dd, eb53d45 and 01e0937.
 BASELINE_BLOBS = {
-    "en": "b4af580cfe652ced1f75454082ac46cccabef4ac",
-    "pt-br": "5348317e0dc987d80ef6e49ea8c70f0fdadffbd0",
-    "es": "558845226edfe1d33020a5270c193fc5bccdebe1",
+    "en": "39988d953c68f21c3b01d5a165f97a99e0765385",
+    "pt-br": "0e8b48e3d3ea9acce1ad061bf8c614438c3f708a",
+    "es": "e274ab062babc736ca2841e69a93c860cde03d8f",
 }
 # Scale from approved SVG; integer arithmetic avoids platform rounding.
 SCALE = 1416016
