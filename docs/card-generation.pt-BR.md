@@ -15,3 +15,5 @@ ADR 0009: a baseline aprovada dos cards é a V1.3, a V1.2 com apenas a linha do 
 ADR 0010: a baseline aprovada dos cards é a V1.4, a V1.3 com apenas a linha de temas do rodapé alterada para "Python / Git / SQL / Terminal / HTTP & API"; a guarda fixa os três blobs V1.4. Slots numéricos, escala, âncoras, limite de largura e slogan não mudam. [ADR 0010](adr/0010-card-footer-http-api.pt-BR.md)
 
 ADR 0011: a baseline aprovada dos cards é a V1.5, a V1.4 com apenas o rodapé alterado: "Python / Git / SQL / Terminal / HTTP & API / FastAPI" em uma linha e "EN / PT-BR / ES" na seguinte; a guarda fixa os três blobs V1.5. Slots numéricos, escala, âncoras, limite de largura e slogan não mudam. [ADR 0011](adr/0011-card-footer-fastapi.pt-BR.md)
+
+ADR 0012: a baseline aprovada dos cards é a V1.6, a V1.5 com apenas a linha de temas alterada: "Python / Git / SQL / Terminal / HTTP & API / FastAPI / Software Testing". A guarda fixa os três blobs V1.6. Slots numéricos, escala, âncoras, limite de largura, slogan e linha de idiomas não mudam. A linha de temas não tem espaço para um oitavo nome. [ADR 0012](adr/0012-software-testing-study-guide.pt-BR.md)

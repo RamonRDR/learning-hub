@@ -25,6 +25,7 @@ GROUPS = [
     ("docs/adr/0009-card-guide-slogan.md", "docs/adr/0009-card-guide-slogan.pt-BR.md", "docs/adr/0009-card-guide-slogan.es.md"),
     ("docs/adr/0010-card-footer-http-api.md", "docs/adr/0010-card-footer-http-api.pt-BR.md", "docs/adr/0010-card-footer-http-api.es.md"),
     ("docs/adr/0011-card-footer-fastapi.md", "docs/adr/0011-card-footer-fastapi.pt-BR.md", "docs/adr/0011-card-footer-fastapi.es.md"),
+    ("docs/adr/0012-software-testing-study-guide.md", "docs/adr/0012-software-testing-study-guide.pt-BR.md", "docs/adr/0012-software-testing-study-guide.es.md"),
 ]
 LINK = re.compile(r"!?\[[^\]\n]+\]\(([^)\s]+)\)")
 PRINCIPLE = re.compile(r"^## (\d{2})\. ", re.M)

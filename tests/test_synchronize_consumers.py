@@ -10,12 +10,14 @@ from unittest.mock import patch
 from scripts.catalog import ROOT, READMES, load
 from scripts.synchronize_consumers import (
     ASSETS, END, LABELS, LOCK, NAMES, PREVIOUS_SLOGANS, PROFILE_READMES, START, TARGETS,
-    block_range, guide_block, guide_url, image_link, local_ref, main, plan, published, related_path, verify_source,
+    block_range, guide_block, guide_url, image_link, local_ref, main, plan, published, related_path,
+    testing_initial_block, verify_source,
 )
 
 FIXTURES = ROOT / "tests/fixtures/synchronization"
 EARLIER = ("python-study-guide", "git-study-guide", "RamonRDR")
 REFERENCE = ("http-api-study-guide", "fastapi-study-guide")
+TESTING = "software-testing-study-guide"
 
 
 class SynchronizationTests(unittest.TestCase):
@@ -59,13 +61,15 @@ class SynchronizationTests(unittest.TestCase):
             block = block.replace("</table>", "<tr>\n" + sql + terminal + "</tr>\n</table>")
         http = self.profile_cell("http-api", "HTTP &amp; API Study Guide", readme, locale)
         fastapi = self.profile_cell("fastapi", "FastAPI Study Guide", readme, locale)
-        return block.replace("</table>", "<tr>\n" + http + fastapi + "</tr>\n</table>")
+        testing = self.profile_cell("software-testing", "Software Testing Study Guide", readme, locale)
+        return block.replace("</table>", "<tr>\n" + http + fastapi + "</tr>\n<tr>\n" + testing + "</tr>\n</table>")
 
     def consumer(self, target, stage=None, editorial=True):
         stage = stage or {"sql-study-guide": "integrated",
                           "terminal-cli-study-guide": "current",
                           "http-api-study-guide": "current",
-                          "fastapi-study-guide": "current"}.get(target, "legacy")
+                          "fastapi-study-guide": "current",
+                          TESTING: "current"}.get(target, "legacy")
         root = self.work / f"{target}-{stage}"
         root.mkdir()
         directory = root / ("assets/learning-hub" if target == "RamonRDR" else ASSETS)
@@ -77,10 +81,11 @@ class SynchronizationTests(unittest.TestCase):
             later = {"legacy": ("study-sql-", "study-terminal-"),
                      "integrated": ("study-terminal-",) if target == "sql-study-guide"
                      else ("study-sql-", "study-terminal-"),
-                     "current": () if target in ("terminal-cli-study-guide", *REFERENCE)
+                     "current": () if target in ("terminal-cli-study-guide", *REFERENCE, TESTING)
                      else ("study-terminal-",)}[stage]
-            later += {"http-api-study-guide": ("study-fastapi-",), "fastapi-study-guide": ()}.get(
-                target, ("study-http-api-", "study-fastapi-"))
+            later += {"http-api-study-guide": ("study-fastapi-", "study-software-testing-"),
+                      "fastapi-study-guide": ("study-software-testing-",), TESTING: ()}.get(
+                target, ("study-http-api-", "study-fastapi-", "study-software-testing-"))
             if not name.startswith(later) and (name.startswith("study-") or stage != "legacy"):
                 (directory / name).write_bytes(raw)
         readmes = PROFILE_READMES if target == "RamonRDR" else READMES
@@ -118,27 +123,28 @@ class SynchronizationTests(unittest.TestCase):
                 inspect_svg(bad, (207, 34), study_badge=True)
 
     def test_source_lock(self):
-        self.assertEqual(len(self.assets), 21)
+        self.assertEqual(len(self.assets), 24)
         self.assertEqual(len(self.lock["source_commit"]), 40)
 
     def test_all_consumers_projection_and_idempotence(self):
         # (target, stage): planned paths, new files, changed paths
-        cases = {("python-study-guide", "legacy"): (18, 15, 18),
-                 ("python-study-guide", "integrated"): (18, 12, 15),
-                 ("python-study-guide", "current"): (15, 9, 12),
-                 ("git-study-guide", "legacy"): (18, 15, 18),
-                 ("git-study-guide", "integrated"): (18, 12, 15),
-                 ("git-study-guide", "current"): (15, 9, 12),
-                 ("sql-study-guide", "integrated"): (15, 9, 12),
-                 ("sql-study-guide", "current"): (15, 9, 12),
-                 ("terminal-cli-study-guide", "current"): (12, 6, 9),
-                 # Published blocks: HTTP & API lacks the FastAPI badges, FastAPI has all.
-                 ("http-api-study-guide", "current"): (9, 3, 6),
-                 ("fastapi-study-guide", "current"): (6, 0, 3),
-                 ("RamonRDR", "legacy"): (18, 15, 18),
+        cases = {("python-study-guide", "legacy"): (21, 18, 21),
+                 ("python-study-guide", "integrated"): (21, 15, 18),
+                 ("python-study-guide", "current"): (18, 12, 15),
+                 ("git-study-guide", "legacy"): (21, 18, 21),
+                 ("git-study-guide", "integrated"): (21, 15, 18),
+                 ("git-study-guide", "current"): (18, 12, 15),
+                 ("sql-study-guide", "integrated"): (18, 12, 15),
+                 ("sql-study-guide", "current"): (18, 12, 15),
+                 ("terminal-cli-study-guide", "current"): (15, 9, 12),
+                 # Published blocks: each guide lacks the badges of the later guides.
+                 ("http-api-study-guide", "current"): (12, 6, 9),
+                 ("fastapi-study-guide", "current"): (9, 3, 6),
+                 (TESTING, "current"): (6, 0, 3),
+                 ("RamonRDR", "legacy"): (21, 18, 21),
                  # The published profile heading carries the previous slogan.
-                 ("RamonRDR", "integrated"): (18, 12, 15),
-                 ("RamonRDR", "current"): (15, 9, 9)}
+                 ("RamonRDR", "integrated"): (21, 15, 18),
+                 ("RamonRDR", "current"): (18, 12, 12)}
         for (target, stage), (planned, created, changed) in cases.items():
             with self.subTest(target=target, stage=stage):
                 root = self.consumer(target, stage)
@@ -148,7 +154,8 @@ class SynchronizationTests(unittest.TestCase):
                 self.assertEqual(sum(old != new for old, new in outputs.values()), changed)
                 for path, (old, new) in outputs.items():
                     if old is None:
-                        self.assertTrue(path.name.startswith(("badge-", "study-sql-", "study-terminal-", "study-http-api-", "study-fastapi-")))
+                        self.assertTrue(path.name.startswith(("badge-", "study-sql-", "study-terminal-", "study-http-api-", "study-fastapi-",
+                                                              "study-software-testing-")))
                     elif path.suffix == ".md":
                         self.assertEqual(path.read_bytes(), old)
                         self.assertTrue(new.startswith("prefix é\n".encode()))
@@ -158,6 +165,7 @@ class SynchronizationTests(unittest.TestCase):
                         self.assertLess(new.index(b"study-sql-"), new.index(b"study-terminal-"))
                         self.assertLess(new.index(b"study-terminal-"), new.index(b"study-http-api-"))
                         self.assertLess(new.index(b"study-http-api-"), new.index(b"study-fastapi-"))
+                        self.assertLess(new.index(b"study-fastapi-"), new.index(b"study-software-testing-"))
                         self.assertIn(b"github.com/RamonRDR/learning-hub/blob/main/", new)
                     path.write_bytes(new)
                 self.assertTrue(all(old == new for old, new in plan(target, root).values()))
@@ -173,20 +181,23 @@ class SynchronizationTests(unittest.TestCase):
                 if target != "RamonRDR":
                     name = {"python-study-guide": "Python", "git-study-guide": "Git",
                             "sql-study-guide": "SQL", "terminal-cli-study-guide": "Terminal",
-                            "http-api-study-guide": "HTTP &amp; API", "fastapi-study-guide": "FastAPI"}[target]
+                            "http-api-study-guide": "HTTP &amp; API", "fastapi-study-guide": "FastAPI",
+                            TESTING: "Software Testing"}[target]
                     self.assertIn(": " + name + "</sub>", body)
                     self.assertIn("related-guides", body)
 
     def test_related_topics_list_all_guides(self):
-        expected = {("python-study-guide", "en"): "Related learning topics: Python, Git, SQL, Terminal, HTTP &amp; API and FastAPI",
-                    ("git-study-guide", "pt-BR"): "Temas de estudo relacionados: Git, Python, SQL, Terminal, HTTP &amp; API e FastAPI",
-                    ("sql-study-guide", "es"): "Temas de estudio relacionados: SQL, Python, Git, Terminal, HTTP &amp; API y FastAPI",
+        expected = {("python-study-guide", "en"): "Related learning topics: Python, Git, SQL, Terminal, HTTP &amp; API, FastAPI and Software Testing",
+                    ("git-study-guide", "pt-BR"): "Temas de estudo relacionados: Git, Python, SQL, Terminal, HTTP &amp; API, FastAPI e Software Testing",
+                    ("sql-study-guide", "es"): "Temas de estudio relacionados: SQL, Python, Git, Terminal, HTTP &amp; API, FastAPI y Software Testing",
                     ("terminal-cli-study-guide", "pt-BR"):
-                        "Temas de estudo relacionados: Terminal, Python, Git, SQL, HTTP &amp; API e FastAPI",
+                        "Temas de estudo relacionados: Terminal, Python, Git, SQL, HTTP &amp; API, FastAPI e Software Testing",
                     ("http-api-study-guide", "en"):
-                        "Related learning topics: HTTP &amp; API, Python, Git, SQL, Terminal and FastAPI",
+                        "Related learning topics: HTTP &amp; API, Python, Git, SQL, Terminal, FastAPI and Software Testing",
                     ("fastapi-study-guide", "es"):
-                        "Temas de estudio relacionados: FastAPI, Python, Git, SQL, Terminal y HTTP &amp; API"}
+                        "Temas de estudio relacionados: FastAPI, Python, Git, SQL, Terminal, HTTP &amp; API y Software Testing",
+                    (TESTING, "pt-BR"):
+                        "Temas de estudo relacionados: Software Testing, Python, Git, SQL, Terminal, HTTP &amp; API e FastAPI"}
         for (target, locale), label in expected.items():
             root = self.consumer(target, "current")
             self.assertIn(label.encode(), plan(target, root)[root / READMES[locale]][1])
@@ -247,6 +258,45 @@ class SynchronizationTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             plan("sql-study-guide", root)
 
+    def test_initial_testing_form_accepted_only_for_software_testing(self):
+        root = self.consumer(TESTING)
+        for locale, readme in READMES.items():
+            path = root / readme
+            body = path.read_text(encoding="utf-8")
+            start, finish = block_range(body, START, END)
+            self.assertEqual(body[start:finish], testing_initial_block(self.data, readme, locale))
+            new = plan(TESTING, root)[path][1]
+            self.assertIn(b"related-guides", new)
+            self.assertNotIn(b"overlap-map", new)
+            # A different link in place of the overlap map is not a known form.
+            path.write_text(body.replace("overlap-map", "other-map"), encoding="utf-8", newline="\n")
+            with self.assertRaises(ValueError):
+                plan(TESTING, root)
+            path.write_bytes(new)
+        self.assertTrue(all(old == new for old, new in plan(TESTING, root).values()))
+        # The layout of that form is not accepted in another guide.
+        root = self.consumer("fastapi-study-guide")
+        path = root / "README.md"
+        body = path.read_text(encoding="utf-8")
+        path.write_text(re.sub(r'<p align="center">(<a [^\n]*badge-en[^\n]*</a>)</p>',
+                               r'<p align="center">\n  \1\n</p>', body), encoding="utf-8", newline="\n")
+        self.assertNotEqual(path.read_text(encoding="utf-8"), body)
+        with self.assertRaises(ValueError):
+            plan("fastapi-study-guide", root)
+
+    def test_six_guide_blocks_rewritten_to_seven(self):
+        # The blocks that the first six guides integrated before Software Testing.
+        for target in TARGETS[:6]:
+            root = self.consumer(target, "current")
+            for locale, readme in READMES.items():
+                path = root / readme
+                body = path.read_text(encoding="utf-8")
+                start, finish = block_range(body, START, END)
+                old = guide_block(published(self.data, 6), target, readme, locale)
+                self.assertNotIn("software-testing", old)
+                path.write_text(body[:start] + old + body[finish:], encoding="utf-8", newline="\n")
+                self.assertIn(b"study-software-testing-", plan(target, root)[path][1])
+
     def test_bare_ampersand_topics_accepted_as_input_only(self):
         # Five-guide blocks projected before the topic names were escaped.
         for target in ("python-study-guide", "git-study-guide", "sql-study-guide", "terminal-cli-study-guide"):
@@ -260,7 +310,7 @@ class SynchronizationTests(unittest.TestCase):
                 start, finish = block_range(new, START, END)
                 path.write_text(new[:start] + old + new[finish:], encoding="utf-8", newline="\n")
                 self.assertEqual(plan(target, root)[path][1].decode(), new)
-                # The six-guide block never had a bare ampersand.
+                # Later blocks never had a bare ampersand.
                 bare = guide_block(self.data, target, readme, locale, escape_topics=False)
                 path.write_text(new[:start] + bare + new[finish:], encoding="utf-8", newline="\n")
                 with self.assertRaises(ValueError):
@@ -305,7 +355,7 @@ class SynchronizationTests(unittest.TestCase):
     def previous_slogan_consumer(self, target):
         """Integrated consumers carry the previous slogan; the release blocks of the
         later guides already carry the current one, so that form is derived."""
-        if target not in ("terminal-cli-study-guide", *REFERENCE):
+        if target not in ("terminal-cli-study-guide", *REFERENCE, TESTING):
             return self.consumer(target, "integrated")
         root = self.consumer(target)
         for locale, relative in READMES.items():
