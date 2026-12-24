@@ -17,11 +17,11 @@ class ProjectionTests(unittest.TestCase):
     def test_metrics_derive_from_catalog(self):
         data = load(ROOT / "catalog/technologies.json")
         data["guides"][0]["inventory"]["modules"] += 1
-        self.assertIn("81 modules", presentation(data, "en", ROOT))
+        self.assertIn("93 modules", presentation(data, "en", ROOT))
 
     def test_navigation_uses_main_and_tables_use_release_links(self):
         data = load(ROOT / "catalog/technologies.json")
-        for guide_id in ("http-api-study-guide", "fastapi-study-guide"):
+        for guide_id in ("http-api-study-guide", "fastapi-study-guide", "software-testing-study-guide"):
             guide = next(g for g in data["guides"] if g["guide_id"] == guide_id)
             inventory = guide["inventory"]
             prefix = f"https://github.com/{guide['repository']}/blob/"
@@ -41,6 +41,19 @@ class ProjectionTests(unittest.TestCase):
                     readme = guide["navigation"]["readme"][locale]
                     self.assertEqual(body.count(prefix + guide["navigation"]["branch"] + "/" + readme), 2)
                     self.assertNotIn(prefix + guide["release"]["tag"] + "/" + readme + ")", body)
+
+    def test_practice_cells_link_the_guide_of_their_column(self):
+        data = load(ROOT / "catalog/technologies.json")
+        for filename in READMES.values():
+            rows = [line for line in (ROOT / filename).read_text(encoding="utf-8").splitlines()
+                    if line.startswith("| ")][1:4]
+            for key, row in zip(("quizzes", "exercises", "project"), rows, strict=True):
+                for guide, cell in zip(data["guides"], row.split("|")[2:-1], strict=True):
+                    with self.subTest(filename=filename, key=key, guide=guide["guide_id"]):
+                        inventory = guide["inventory"]
+                        count = inventory.get(key, inventory["kinds"].get(key))
+                        prefix = f"https://github.com/{guide['repository']}/blob/{guide['release']['tag']}/"
+                        self.assertTrue(cell.strip().startswith(f"[{count}]({prefix}"), cell)
 
     def test_table_rows_have_the_same_number_of_cells(self):
         for filename in READMES.values():
@@ -78,7 +91,7 @@ class ProjectionTests(unittest.TestCase):
                 shutil.copytree(ROOT / relative, root / relative)
             shutil.copy2(ROOT / "README.md", root / "README.md")
             path = root / "README.md"
-            changed = path.read_bytes().replace(b"80 modules", b"99 modules")
+            changed = path.read_bytes().replace(b"92 modules", b"99 modules")
             path.write_bytes(changed)
             outputs = plan(root)
             self.assertEqual(path.read_bytes(), changed)
@@ -106,7 +119,7 @@ class ProjectionTests(unittest.TestCase):
                 shutil.copytree(ROOT / relative, root / relative)
             shutil.copy2(ROOT / "README.md", root / "README.md")
             english = root / "README.md"
-            english.write_bytes(english.read_bytes().replace(b"80 modules", b"99 modules"))
+            english.write_bytes(english.read_bytes().replace(b"92 modules", b"99 modules"))
             spanish = root / "docs/localized/README.es.md"
             body = spanish.read_text(encoding="utf-8")
             body = body.replace(START + "\n", "", 1).replace(PSTART, START + "\n" + PSTART, 1)

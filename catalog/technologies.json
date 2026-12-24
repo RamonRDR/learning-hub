@@ -1,5 +1,5 @@
 {
-  "schema_version": "1.4.0",
+  "schema_version": "1.5.0",
   "default_locale": "en",
   "supported_locales": [
     "en",
@@ -469,6 +469,86 @@
           "es": "docs/specs/learning-hub-foundation/integration-contract.es.md"
         },
         "reference_validator": "scripts/learning_hub_consumer.py"
+      }
+    },
+    {
+      "guide_id": "software-testing-study-guide",
+      "adapter": "software-testing",
+      "title": "Software Testing Study Guide",
+      "description": {
+        "en": "Software testing with Python and pytest: case design, test doubles, databases, flaky tests, coverage, projects and interview preparation.",
+        "pt-BR": "Testes de software com Python e pytest: criação de casos, dublês de teste, bancos de dados, testes instáveis, cobertura, projetos e preparação para entrevistas.",
+        "es": "Pruebas de software con Python y pytest: diseño de casos, dobles de prueba, bases de datos, pruebas inestables, cobertura, proyectos y preparación para entrevistas."
+      },
+      "release": {
+        "tag": "v1.0.0",
+        "commit": "b3007d16a0212a67ac52d553fac3f37babc79337"
+      },
+      "consumer_lock": {
+        "lockVersion": "1.0.0",
+        "guideId": "software-testing-study-guide",
+        "revision": "b3007d16a0212a67ac52d553fac3f37babc79337",
+        "tree": "316d09277916c67b7f1ba5fca4e5e118dc9253eb",
+        "versions": {
+          "manifest": "0.1.0",
+          "contract": 1,
+          "stockroom": "0.4.0"
+        },
+        "blobs": {
+          "integration/contract.json": "d4544c9a4f80d25c7f1b8e755bfd530d064d8f32",
+          "curriculum/manifest.json": "a978a75d8df9c2932d023fb0ce3d3f974356ab1c",
+          "schemas/curriculum-manifest.schema.json": "ba7b6481f4769d592d33e3def3843eb55fe1d62c",
+          "assessments/quizzes.json": "3c0caa26eb0ffaf5b3e46a5ec3ef28bd64cea2a4",
+          "assessments/challenges.json": "f912b0cecf9efad8b050526a8d78ed45007bdc18",
+          "assessments/questions.json": "15c65d07560da7b58b91608ec9629a9a87875ba6",
+          "assessments/mocks.json": "0fc3ab3b16ba30ef3f3c6f6a9292ad625bd2bf65"
+        }
+      },
+      "inventory": {
+        "modules": 12,
+        "entries": 96,
+        "kinds": {
+          "lesson": 68,
+          "reference": 12,
+          "project": 8,
+          "assessment": 8
+        },
+        "quizzes": 36,
+        "exercises": 12,
+        "exercise_kind": "challenge",
+        "interviews": 24,
+        "mocks": 3,
+        "reference_entries": 100,
+        "reference_categories": 12
+      },
+      "repository": "RamonRDR/software-testing-study-guide",
+      "status": "published",
+      "license": "MIT",
+      "navigation": {
+        "branch": "main",
+        "readme": {
+          "en": "README.md",
+          "pt-BR": "docs/localized/README.pt-BR.md",
+          "es": "docs/localized/README.es.md"
+        }
+      },
+      "content": {
+        "manifest": "curriculum/manifest.json",
+        "tree": "316d09277916c67b7f1ba5fca4e5e118dc9253eb",
+        "manifest_blob": "a978a75d8df9c2932d023fb0ce3d3f974356ab1c"
+      },
+      "documentation": {
+        "handoff": {
+          "en": "docs/learning-hub/handoff.md",
+          "pt-BR": "docs/learning-hub/handoff.pt-BR.md",
+          "es": "docs/learning-hub/handoff.es.md"
+        },
+        "integration_contract": {
+          "en": "docs/adr/0007-integration-contract.md",
+          "pt-BR": "docs/adr/0007-integration-contract.pt-BR.md",
+          "es": "docs/adr/0007-integration-contract.es.md"
+        },
+        "reference_validator": "scripts/consumer.py"
       }
     }
   ]

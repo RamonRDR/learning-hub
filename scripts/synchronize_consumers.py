@@ -22,7 +22,7 @@ SOURCE_REPO = "RamonRDR/learning-hub"
 LOCK = "catalog/synchronization-lock.json"
 ASSETS = "docs/assets/learning-hub"
 TARGETS = ("python-study-guide", "git-study-guide", "sql-study-guide", "terminal-cli-study-guide",
-           "http-api-study-guide", "fastapi-study-guide", "RamonRDR")
+           "http-api-study-guide", "fastapi-study-guide", "software-testing-study-guide", "RamonRDR")
 PROFILE_READMES = {"en": "README.md", "pt-BR": "docs/README.pt-BR.md",
                    "es": "docs/README.es.md"}
 RELATED = {"python-study-guide": "docs/specs/learning-hub-foundation",
@@ -30,7 +30,8 @@ RELATED = {"python-study-guide": "docs/specs/learning-hub-foundation",
            "sql-study-guide": "docs/specs/learning-hub-foundation",
            "terminal-cli-study-guide": "docs/specs/learning-hub-foundation",
            "http-api-study-guide": "docs/specs/learning-hub-foundation",
-           "fastapi-study-guide": "docs/specs/learning-hub-foundation"}
+           "fastapi-study-guide": "docs/specs/learning-hub-foundation",
+           "software-testing-study-guide": "docs/specs/project-foundation"}
 START, END = "<!-- learning-hub:start -->", "<!-- learning-hub:end -->"
 LABELS = {
     "en": ("Study. Understand. Practice.", "Explore Learning Hub", "Study",
@@ -44,13 +45,17 @@ LABELS = {
 PREVIOUS_SLOGANS = {"en": "Explore. Learn. Build.", "pt-BR": "Explore. Aprenda. Construa.",
                     "es": "Explora. Aprende. Construye."}
 NAMES = {"python": "Python", "git": "Git", "sql": "SQL", "terminal": "Terminal", "http-api": "HTTP & API",
-         "fastapi": "FastAPI"}
+         "fastapi": "FastAPI", "software-testing": "Software Testing"}
 # Reviewed adapter inventory in publication order; additions require adapter review.
-ADAPTERS = ["python", "git", "sql", "terminal", "http-api", "fastapi"]
+ADAPTERS = ["python", "git", "sql", "terminal", "http-api", "fastapi", "software-testing"]
 # Guides whose README, before their integration, has the current projection without the related-topics link.
 UNLINKED_INITIAL = ("http-api-study-guide", "fastapi-study-guide")
 # Current-guide label authored in the Terminal v1.0.0 README; accepted only as an input.
 TERMINAL_INITIAL_NAME = "Terminal & CLI"
+# Link authored in the Software Testing v1.0.0 README; accepted only as an input.
+TESTING_INITIAL_LINKS = {"en": "What the other guides already teach about testing",
+                         "pt-BR": "O que os outros guias já ensinam sobre testes",
+                         "es": "Lo que ya enseñan las otras guías sobre pruebas"}
 SHA = re.compile(r"[0-9a-f]{40}")
 
 
@@ -211,6 +216,22 @@ def guide_block(data, target, readme, locale, legacy=False, sql_initial=False,
     return "\n".join(lines)
 
 
+def testing_initial_block(data, readme, locale, slogan=None):
+    """The block authored in the Software Testing v1.0.0 README; accepted only as an input to rewrite.
+
+    It is the current projection with the institutional badge on its own line and a
+    link to the overlap map in place of the related-topics link.
+    """
+    target = "software-testing-study-guide"
+    block = guide_block(data, target, readme, locale, slogan=slogan, related_link=False)
+    badge = hub_badge(readme, ASSETS, locale)
+    image = badge.removeprefix('<p align="center">').removesuffix("</p>")
+    overlap = local_ref(readme, related_path(target, locale).replace("related-guides", "overlap-map"))
+    link = f'<a href="{overlap}">{TESTING_INITIAL_LINKS[locale]}</a>'
+    block = block.replace(badge, f'<p align="center">\n  {image}\n</p>', 1)
+    return block.removesuffix(END) + f'<p align="center">\n  {link}\n</p>\n{END}'
+
+
 def profile_block(body, data, readme, locale):
     """Preserve authored profile table verbatim; verify catalog links/order/tags."""
     slogan = f'<p align="center"><strong>{LABELS[locale][0]}</strong></p>'
@@ -310,6 +331,8 @@ def plan(target, target_root, source_root=ROOT):
                 if target in UNLINKED_INITIAL:
                     known.add(guide_block(published(data, own + 1), target, readme, locale,
                                           slogan=slogan, related_link=False))
+                if target == "software-testing-study-guide":
+                    known.add(testing_initial_block(published(data, own + 1), readme, locale, slogan=slogan))
             if block not in known:
                 raise ValueError("unrecognized guide block; review before rewriting")
         outputs[path] = (old, (body[:start] + projected + body[finish:]).encode("utf-8"))
