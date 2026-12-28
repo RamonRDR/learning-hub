@@ -30,7 +30,7 @@ class ProjectionTests(unittest.TestCase):
                     body = (ROOT / filename).read_text(encoding="utf-8")
                     cells = [cell.strip() for line in body.splitlines() if line.startswith("| ")
                              for cell in line.split("|") if prefix in cell]
-                    self.assertEqual(len(cells), 12)
+                    self.assertEqual(len(cells), 13)  # practice 3, seniority 3, question bank 1, samples 3, mocks 3
                     expected = (inventory["quizzes"], inventory["exercises"], inventory["kinds"]["project"])
                     self.assertEqual(tuple(int(re.match(r"\[(\d+)\]", cell)[1]) for cell in cells[:3]), expected)
                     navigation = [line for line in body.splitlines() if prefix + "main/" in line]
@@ -42,18 +42,27 @@ class ProjectionTests(unittest.TestCase):
                     self.assertEqual(body.count(prefix + guide["navigation"]["branch"] + "/" + readme), 2)
                     self.assertNotIn(prefix + guide["release"]["tag"] + "/" + readme + ")", body)
 
-    def test_practice_cells_link_the_guide_of_their_column(self):
+    def test_every_table_has_one_row_per_guide(self):
         data = load(ROOT / "catalog/technologies.json")
+        size = len(data["guides"])
         for filename in READMES.values():
             rows = [line for line in (ROOT / filename).read_text(encoding="utf-8").splitlines()
-                    if line.startswith("| ")][1:4]
-            for key, row in zip(("quizzes", "exercises", "project"), rows, strict=True):
-                for guide, cell in zip(data["guides"], row.split("|")[2:-1], strict=True):
-                    with self.subTest(filename=filename, key=key, guide=guide["guide_id"]):
-                        inventory = guide["inventory"]
-                        count = inventory.get(key, inventory["kinds"].get(key))
+                    if line.startswith("| ")]
+            self.assertEqual(len(rows), 4 * (size + 1), filename)
+            tables = [rows[start + 1:start + 1 + size] for start in range(0, len(rows), size + 1)]
+            for number, table in enumerate(tables):
+                for guide, row in zip(data["guides"], table, strict=True):
+                    with self.subTest(filename=filename, table=number, guide=guide["guide_id"]):
                         prefix = f"https://github.com/{guide['repository']}/blob/{guide['release']['tag']}/"
-                        self.assertTrue(cell.strip().startswith(f"[{count}]({prefix}"), cell)
+                        cells = [cell.strip() for cell in row.split("|")[1:-1]]
+                        self.assertEqual(len(cells), 4)
+                        for cell in cells[1:]:
+                            self.assertIn(f"]({prefix}", cell)
+                        if number == 0:
+                            inventory = guide["inventory"]
+                            for key, cell in zip(("quizzes", "exercises", "project"), cells[1:], strict=True):
+                                count = inventory.get(key, inventory["kinds"].get(key))
+                                self.assertTrue(cell.startswith(f"[{count}]({prefix}"), cell)
 
     def test_table_rows_have_the_same_number_of_cells(self):
         for filename in READMES.values():
