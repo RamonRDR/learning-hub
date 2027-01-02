@@ -13,7 +13,10 @@ KEYS = {"$schema", "title", "type", "properties", "required", "additionalPropert
 # Adapters whose guides publish a reference catalog: guide ID and display name.
 REFERENCE_ADAPTERS = {"http-api": ("http-api-study-guide", "HTTP & API"),
                       "fastapi": ("fastapi-study-guide", "FastAPI"),
-                      "software-testing": ("software-testing-study-guide", "Software Testing")}
+                      "software-testing": ("software-testing-study-guide", "Software Testing"),
+                      "docker": ("docker-study-guide", "Docker"),
+                      "backend-capstone": ("backend-capstone-study-guide", "Backend Capstone"),
+                      "application-security": ("application-security-study-guide", "Application Security")}
 TYPES = {"object": dict, "array": list, "string": str, "integer": int}
 
 
@@ -129,7 +132,7 @@ def check_catalog(data, schema):
             errors.append("invalid display text")
         reference = {"reference_entries", "reference_categories"}
         if g["adapter"] not in REFERENCE_ADAPTERS and reference & inv.keys():
-            errors.append("reference inventory belongs to the HTTP & API, FastAPI and Software Testing adapters")
+            errors.append("reference inventory belongs to the adapters with a reference catalog")
         if g["adapter"] == "python":
             if gid != "python-study-guide" or "lock_version" not in lock or {"guideId", "guide_id"} & lock.keys() or inv["exercise_kind"] != "coding-exercise" or {"commands", "command_categories", "operations", "operation_categories"} & inv.keys():
                 errors.append("Python adapter mismatch")

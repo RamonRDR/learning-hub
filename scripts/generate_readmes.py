@@ -18,7 +18,8 @@ LABELS = {
     "es": ("guías publicadas", "módulos", "entradas curriculares", "idiomas disponibles", "Estudia"),
 }
 BADGE_NAMES = {"python": "Python", "git": "Git", "sql": "SQL", "terminal": "Terminal", "http-api": "HTTP & API",
-               "fastapi": "FastAPI", "software-testing": "Software Testing"}
+               "fastapi": "FastAPI", "software-testing": "Software Testing", "docker": "Docker",
+               "backend-capstone": "Backend Capstone", "application-security": "Application Security"}
 
 
 def confined(root, relative):

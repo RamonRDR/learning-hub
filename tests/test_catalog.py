@@ -60,8 +60,9 @@ class CatalogTests(unittest.TestCase):
     def sql(self):
         return next(g for g in self.data["guides"] if g["adapter"] == "sql")
 
-    def test_publication_order_appends_software_testing_after_fastapi(self):
-        self.assertEqual([g["adapter"] for g in self.data["guides"]], ["python", "git", "sql", "terminal", "http-api", "fastapi", "software-testing"])
+    def test_publication_order_appends_new_guides_at_the_end(self):
+        self.assertEqual([g["adapter"] for g in self.data["guides"]], ["python", "git", "sql", "terminal", "http-api", "fastapi", "software-testing",
+                                                                       "docker", "backend-capstone", "application-security"])
         block = render_block(self.data, "pt-BR")
         self.assertLess(block.index("Git Study Guide"), block.index("SQL Study Guide"))
         self.assertLess(block.index("SQL Study Guide"), block.index("Terminal & CLI Study Guide"))
@@ -113,7 +114,7 @@ class CatalogTests(unittest.TestCase):
                               check_catalog(data, self.schema))
 
     def test_reference_adapter_locks_not_interchangeable(self):
-        for index, other in ((4, 5), (5, 4), (5, 6), (6, 5)):
+        for index, other in ((4, 5), (5, 4), (5, 6), (6, 5), (6, 7), (7, 8), (8, 9), (9, 7)):
             data = copy.deepcopy(self.data)
             data["guides"][index]["consumer_lock"] = copy.deepcopy(self.data["guides"][other]["consumer_lock"])
             self.assertTrue(check_catalog(data, self.schema))
@@ -123,7 +124,7 @@ class CatalogTests(unittest.TestCase):
             with self.subTest(index=index):
                 data = copy.deepcopy(self.data)
                 data["guides"][index]["inventory"].update(reference_entries=100, reference_categories=12)
-                self.assertIn("reference inventory belongs to the HTTP & API, FastAPI and Software Testing adapters",
+                self.assertIn("reference inventory belongs to the adapters with a reference catalog",
                               check_catalog(data, self.schema))
 
     def test_sql_snapshot_matches_lock(self):

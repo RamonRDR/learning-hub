@@ -17,11 +17,12 @@ class ProjectionTests(unittest.TestCase):
     def test_metrics_derive_from_catalog(self):
         data = load(ROOT / "catalog/technologies.json")
         data["guides"][0]["inventory"]["modules"] += 1
-        self.assertIn("93 modules", presentation(data, "en", ROOT))
+        self.assertIn("129 modules", presentation(data, "en", ROOT))
 
     def test_navigation_uses_main_and_tables_use_release_links(self):
         data = load(ROOT / "catalog/technologies.json")
-        for guide_id in ("http-api-study-guide", "fastapi-study-guide", "software-testing-study-guide"):
+        for guide_id in ("http-api-study-guide", "fastapi-study-guide", "software-testing-study-guide",
+                         "docker-study-guide", "backend-capstone-study-guide", "application-security-study-guide"):
             guide = next(g for g in data["guides"] if g["guide_id"] == guide_id)
             inventory = guide["inventory"]
             prefix = f"https://github.com/{guide['repository']}/blob/"
@@ -100,7 +101,7 @@ class ProjectionTests(unittest.TestCase):
                 shutil.copytree(ROOT / relative, root / relative)
             shutil.copy2(ROOT / "README.md", root / "README.md")
             path = root / "README.md"
-            changed = path.read_bytes().replace(b"92 modules", b"99 modules")
+            changed = path.read_bytes().replace(b"128 modules", b"99 modules")
             path.write_bytes(changed)
             outputs = plan(root)
             self.assertEqual(path.read_bytes(), changed)
@@ -128,7 +129,7 @@ class ProjectionTests(unittest.TestCase):
                 shutil.copytree(ROOT / relative, root / relative)
             shutil.copy2(ROOT / "README.md", root / "README.md")
             english = root / "README.md"
-            english.write_bytes(english.read_bytes().replace(b"92 modules", b"99 modules"))
+            english.write_bytes(english.read_bytes().replace(b"128 modules", b"99 modules"))
             spanish = root / "docs/localized/README.es.md"
             body = spanish.read_text(encoding="utf-8")
             body = body.replace(START + "\n", "", 1).replace(PSTART, START + "\n" + PSTART, 1)

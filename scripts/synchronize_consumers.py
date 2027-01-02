@@ -22,7 +22,8 @@ SOURCE_REPO = "RamonRDR/learning-hub"
 LOCK = "catalog/synchronization-lock.json"
 ASSETS = "docs/assets/learning-hub"
 TARGETS = ("python-study-guide", "git-study-guide", "sql-study-guide", "terminal-cli-study-guide",
-           "http-api-study-guide", "fastapi-study-guide", "software-testing-study-guide", "RamonRDR")
+           "http-api-study-guide", "fastapi-study-guide", "software-testing-study-guide", "docker-study-guide",
+           "backend-capstone-study-guide", "application-security-study-guide", "RamonRDR")
 PROFILE_READMES = {"en": "README.md", "pt-BR": "docs/README.pt-BR.md",
                    "es": "docs/README.es.md"}
 RELATED = {"python-study-guide": "docs/specs/learning-hub-foundation",
@@ -31,7 +32,10 @@ RELATED = {"python-study-guide": "docs/specs/learning-hub-foundation",
            "terminal-cli-study-guide": "docs/specs/learning-hub-foundation",
            "http-api-study-guide": "docs/specs/learning-hub-foundation",
            "fastapi-study-guide": "docs/specs/learning-hub-foundation",
-           "software-testing-study-guide": "docs/specs/project-foundation"}
+           "software-testing-study-guide": "docs/specs/project-foundation",
+           "docker-study-guide": "docs/specs/project-foundation",
+           "backend-capstone-study-guide": "docs/specs/project-foundation",
+           "application-security-study-guide": "docs/specs/project-foundation"}
 START, END = "<!-- learning-hub:start -->", "<!-- learning-hub:end -->"
 LABELS = {
     "en": ("Study. Understand. Practice.", "Explore Learning Hub", "Study",
@@ -45,9 +49,11 @@ LABELS = {
 PREVIOUS_SLOGANS = {"en": "Explore. Learn. Build.", "pt-BR": "Explore. Aprenda. Construa.",
                     "es": "Explora. Aprende. Construye."}
 NAMES = {"python": "Python", "git": "Git", "sql": "SQL", "terminal": "Terminal", "http-api": "HTTP & API",
-         "fastapi": "FastAPI", "software-testing": "Software Testing"}
+         "fastapi": "FastAPI", "software-testing": "Software Testing", "docker": "Docker",
+         "backend-capstone": "Backend Capstone", "application-security": "Application Security"}
 # Reviewed adapter inventory in publication order; additions require adapter review.
-ADAPTERS = ["python", "git", "sql", "terminal", "http-api", "fastapi", "software-testing"]
+ADAPTERS = ["python", "git", "sql", "terminal", "http-api", "fastapi", "software-testing",
+            "docker", "backend-capstone", "application-security"]
 # Guides whose README, before their integration, has the current projection without the related-topics link.
 UNLINKED_INITIAL = ("http-api-study-guide", "fastapi-study-guide")
 # Current-guide label authored in the Terminal v1.0.0 README; accepted only as an input.
@@ -56,6 +62,12 @@ TERMINAL_INITIAL_NAME = "Terminal & CLI"
 TESTING_INITIAL_LINKS = {"en": "What the other guides already teach about testing",
                          "pt-BR": "O que os outros guias já ensinam sobre testes",
                          "es": "Lo que ya enseñan las otras guías sobre pruebas"}
+# Guides released together after the first seven. Their v1.0.0 READMEs list those seven and
+# themselves, and link to the overlap map; that form is accepted only as an input.
+OVERLAP_INITIAL = ("docker-study-guide", "backend-capstone-study-guide", "application-security-study-guide")
+OVERLAP_INITIAL_LINKS = {"en": "What the other guides already teach",
+                         "pt-BR": "O que os outros guias já ensinam",
+                         "es": "Lo que ya enseñan las otras guías"}
 SHA = re.compile(r"[0-9a-f]{40}")
 
 
@@ -232,8 +244,22 @@ def testing_initial_block(data, readme, locale, slogan=None):
     return block.removesuffix(END) + f'<p align="center">\n  {link}\n</p>\n{END}'
 
 
+def overlap_initial_block(data, target, readme, locale, slogan=None):
+    """The block authored in the v1.0.0 README of the OVERLAP_INITIAL guides; accepted only as an input to rewrite."""
+    view = dict(data)
+    first = data["guides"][:ADAPTERS.index("software-testing") + 1]
+    view["guides"] = first + [g for g in data["guides"] if g["guide_id"] == target]
+    block = guide_block(view, target, readme, locale, slogan=slogan, related_link=False)
+    overlap = local_ref(readme, related_path(target, locale).replace("related-guides", "overlap-map"))
+    link = f'<p align="center"><a href="{overlap}">{OVERLAP_INITIAL_LINKS[locale]}</a></p>'
+    return block.removesuffix(END) + link + "\n" + END
+
+
 def profile_block(body, data, readme, locale):
-    """Preserve authored profile table verbatim; verify catalog links/order/tags."""
+    """Preserve the authored profile badges and table verbatim; verify catalog links/order/tags.
+
+    The badges are one paragraph above a table with one row per guide.
+    """
     slogan = f'<p align="center"><strong>{LABELS[locale][0]}</strong></p>'
     previous = f'<p align="center"><strong>{PREVIOUS_SLOGANS[locale]}</strong></p>'
     badge = hub_badge(readme, "assets/learning-hub", locale)
@@ -251,22 +277,27 @@ def profile_block(body, data, readme, locale):
         original = body
     if re.search(r'badge-(?:en|pt-br|es)\.svg|github\.com/RamonRDR/learning-hub(?:/|")', original):
         raise ValueError("unexpected registry link in profile block")
-    if original.count("<table>") != 1 or original.count("</table>") != 1:
+    if original.count("<table") != 1 or original.count("</table>") != 1:
         raise ValueError("unexpected profile table")
-    table = original.split("<table>", 1)[1].split("</table>", 1)[0]
-    if table.count('<td width="50%" valign="top">') != len(data["guides"]):
+    if original.count("<tbody>") != 1 or original.count("</tbody>") != 1:
         raise ValueError("profile adapter requires editorial review")
-    positions = []
+    above = original.split("<table", 1)[0]
+    table = original.split("<tbody>", 1)[1].split("</tbody>", 1)[0]
+    if table.count("<tr>") != len(data["guides"]) or above.count("/study-") != len(data["guides"]):
+        raise ValueError("profile adapter requires editorial review")
+    positions, badges = [], []
     for g in data["guides"]:
         dest = guide_url(g, locale)
-        heading = f'<h3><a href="{dest}">{html.escape(g["title"])}</a></h3>'
+        name = html.escape(g["title"].removesuffix(" Study Guide"))
+        heading = f'<tr><td><a href="{dest}"><strong>{name}</strong></a>'
         source = local_ref(readme, f"assets/learning-hub/study-{g['adapter']}-{locale.lower()}.svg")
         link = image_link(dest, source, f"{LABELS[locale][2]} {NAMES[g['adapter']]}")
         release = f'https://github.com/{g["repository"]}/releases/tag/{g["release"]["tag"]}'
-        if table.count(heading) != 1 or table.count(link) != 1 or table.count(f'href="{release}"') != 1:
+        if table.count(heading) != 1 or above.count(link) != 1 or table.count(f'href="{release}"') != 1:
             raise ValueError("profile catalog mismatch; requires editorial review")
         positions.append(table.index(heading))
-    if positions != sorted(positions):
+        badges.append(above.index(link))
+    if positions != sorted(positions) or badges != sorted(badges):
         raise ValueError("profile publication order mismatch")
     return original.replace(slogan, slogan + "\n" + badge, 1)
 
@@ -333,6 +364,8 @@ def plan(target, target_root, source_root=ROOT):
                                           slogan=slogan, related_link=False))
                 if target == "software-testing-study-guide":
                     known.add(testing_initial_block(published(data, own + 1), readme, locale, slogan=slogan))
+                if target in OVERLAP_INITIAL:
+                    known.add(overlap_initial_block(data, target, readme, locale, slogan=slogan))
             if block not in known:
                 raise ValueError("unrecognized guide block; review before rewriting")
         outputs[path] = (old, (body[:start] + projected + body[finish:]).encode("utf-8"))

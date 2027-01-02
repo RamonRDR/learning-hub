@@ -11,13 +11,14 @@ from scripts.catalog import ROOT, READMES, load
 from scripts.synchronize_consumers import (
     ASSETS, END, LABELS, LOCK, NAMES, PREVIOUS_SLOGANS, PROFILE_READMES, START, TARGETS,
     block_range, guide_block, guide_url, image_link, local_ref, main, plan, published, related_path,
-    testing_initial_block, verify_source,
+    overlap_initial_block, testing_initial_block, verify_source,
 )
 
 FIXTURES = ROOT / "tests/fixtures/synchronization"
 EARLIER = ("python-study-guide", "git-study-guide", "RamonRDR")
 REFERENCE = ("http-api-study-guide", "fastapi-study-guide")
 TESTING = "software-testing-study-guide"
+RECENT = ("docker-study-guide", "backend-capstone-study-guide", "application-security-study-guide")
 
 
 class SynchronizationTests(unittest.TestCase):
@@ -33,43 +34,29 @@ class SynchronizationTests(unittest.TestCase):
                          "integrated": load(FIXTURES / "integrated-blocks.json"),
                          "current": load(FIXTURES / "current-blocks.json")}
 
-    def profile_cell(self, adapter, title, readme, locale):
-        guide = next(g for g in self.data["guides"] if g["adapter"] == adapter)
-        dest = guide_url(guide, locale)
-        src = local_ref(readme, f"assets/learning-hub/study-{adapter}-{locale.lower()}.svg")
-        release = f"https://github.com/{guide['repository']}/releases/tag/{guide['release']['tag']}"
-        return ('<td width="50%" valign="top">\n'
-                f'<h3><a href="{dest}">{title}</a></h3>\n'
-                f'<p>{image_link(dest, src, LABELS[locale][2] + " " + NAMES[adapter])}</p>\n'
-                f'<p><small><a href="{release}">{guide["release"]["tag"]}</a></small></p>\n'
-                '</td>\n')
-
-    def profile_rows(self, block, readme, locale, stage):
-        """Editorial cells as the profile maintainer adds them: SQL opens a second
-        two-column row (already published at the current stage) and Terminal fills it."""
-        self.assertEqual(block.count("</table>"), 1)
-        # The maintainer also moves the release links to the tags of the catalog.
+    def profile_rows(self, block, readme, locale):
+        """The badges and the table that the profile maintainer writes, one row per guide."""
+        badges, rows = [], []
         for guide in self.data["guides"]:
-            link = f'{guide["repository"]}/releases/tag/'
-            block = re.sub(re.escape(link) + r'v[\d.]+">v[\d.]+<', lambda _: f'{link}{guide["release"]["tag"]}">{guide["release"]["tag"]}<', block)
-        terminal = self.profile_cell("terminal", "Terminal &amp; CLI Study Guide", readme, locale)
-        if stage == "current":
-            self.assertTrue(block.endswith("</td>\n</tr>\n</table>\n" + END))
-            block = block.replace("</tr>\n</table>", terminal + "</tr>\n</table>")
-        else:
-            sql = self.profile_cell("sql", "SQL Study Guide", readme, locale)
-            block = block.replace("</table>", "<tr>\n" + sql + terminal + "</tr>\n</table>")
-        http = self.profile_cell("http-api", "HTTP &amp; API Study Guide", readme, locale)
-        fastapi = self.profile_cell("fastapi", "FastAPI Study Guide", readme, locale)
-        testing = self.profile_cell("software-testing", "Software Testing Study Guide", readme, locale)
-        return block.replace("</table>", "<tr>\n" + http + fastapi + "</tr>\n<tr>\n" + testing + "</tr>\n</table>")
+            dest = guide_url(guide, locale)
+            name = NAMES[guide["adapter"]]
+            src = local_ref(readme, f"assets/learning-hub/study-{guide['adapter']}-{locale.lower()}.svg")
+            tag = guide["release"]["tag"]
+            title = guide["title"].removesuffix(" Study Guide").replace("&", "&amp;")
+            badges.append(image_link(dest, src, f"{LABELS[locale][2]} {name}"))
+            rows.append(f'<tr><td><a href="{dest}"><strong>{title}</strong></a><br/>'
+                        f'<a href="https://github.com/{guide["repository"]}/releases/tag/{tag}">{tag}</a></td><td>Topics</td></tr>')
+        head, _, rest = block.partition("<table>")
+        tail = rest.partition("</table>")[2]
+        return (head + '<p align="center">\n' + "\n".join(badges) + '\n</p>\n\n<table align="center">\n<tbody>\n'
+                + "\n".join(rows) + "\n</tbody>\n</table>" + tail)
 
     def consumer(self, target, stage=None, editorial=True):
         stage = stage or {"sql-study-guide": "integrated",
                           "terminal-cli-study-guide": "current",
                           "http-api-study-guide": "current",
                           "fastapi-study-guide": "current",
-                          TESTING: "current"}.get(target, "legacy")
+                          TESTING: "current", **dict.fromkeys(RECENT, "current")}.get(target, "legacy")
         root = self.work / f"{target}-{stage}"
         root.mkdir()
         directory = root / ("assets/learning-hub" if target == "RamonRDR" else ASSETS)
@@ -81,18 +68,20 @@ class SynchronizationTests(unittest.TestCase):
             later = {"legacy": ("study-sql-", "study-terminal-"),
                      "integrated": ("study-terminal-",) if target == "sql-study-guide"
                      else ("study-sql-", "study-terminal-"),
-                     "current": () if target in ("terminal-cli-study-guide", *REFERENCE, TESTING)
+                     "current": () if target in ("terminal-cli-study-guide", *REFERENCE, TESTING, *RECENT)
                      else ("study-terminal-",)}[stage]
             later += {"http-api-study-guide": ("study-fastapi-", "study-software-testing-"),
                       "fastapi-study-guide": ("study-software-testing-",), TESTING: ()}.get(
-                target, ("study-http-api-", "study-fastapi-", "study-software-testing-"))
+                target, () if target in RECENT else ("study-http-api-", "study-fastapi-", "study-software-testing-"))
+            # Each of the three latest guides was published without the badges of the other two.
+            later += tuple(f"study-{g.removesuffix('-study-guide')}-" for g in RECENT if g != target)
             if not name.startswith(later) and (name.startswith("study-") or stage != "legacy"):
                 (directory / name).write_bytes(raw)
         readmes = PROFILE_READMES if target == "RamonRDR" else READMES
         for locale, relative in readmes.items():
             block = self.fixtures[stage][target]["blocks"][relative]
             if target == "RamonRDR" and editorial:
-                block = self.profile_rows(block, relative, locale, stage)
+                block = self.profile_rows(block, relative, locale)
             path = root / relative
             path.parent.mkdir(parents=True, exist_ok=True)
             path.write_bytes(("prefix é\n" + block + "\nsuffix ñ\n").encode())
@@ -123,28 +112,30 @@ class SynchronizationTests(unittest.TestCase):
                 inspect_svg(bad, (207, 34), study_badge=True)
 
     def test_source_lock(self):
-        self.assertEqual(len(self.assets), 24)
+        self.assertEqual(len(self.assets), 33)
         self.assertEqual(len(self.lock["source_commit"]), 40)
 
     def test_all_consumers_projection_and_idempotence(self):
         # (target, stage): planned paths, new files, changed paths
-        cases = {("python-study-guide", "legacy"): (21, 18, 21),
-                 ("python-study-guide", "integrated"): (21, 15, 18),
-                 ("python-study-guide", "current"): (18, 12, 15),
-                 ("git-study-guide", "legacy"): (21, 18, 21),
-                 ("git-study-guide", "integrated"): (21, 15, 18),
-                 ("git-study-guide", "current"): (18, 12, 15),
-                 ("sql-study-guide", "integrated"): (18, 12, 15),
-                 ("sql-study-guide", "current"): (18, 12, 15),
-                 ("terminal-cli-study-guide", "current"): (15, 9, 12),
+        cases = {("python-study-guide", "legacy"): (30, 27, 30),
+                 ("python-study-guide", "integrated"): (30, 24, 27),
+                 ("python-study-guide", "current"): (27, 21, 24),
+                 ("git-study-guide", "legacy"): (30, 27, 30),
+                 ("git-study-guide", "integrated"): (30, 24, 27),
+                 ("git-study-guide", "current"): (27, 21, 24),
+                 ("sql-study-guide", "integrated"): (27, 21, 24),
+                 ("sql-study-guide", "current"): (27, 21, 24),
+                 ("terminal-cli-study-guide", "current"): (24, 18, 21),
                  # Published blocks: each guide lacks the badges of the later guides.
-                 ("http-api-study-guide", "current"): (12, 6, 9),
-                 ("fastapi-study-guide", "current"): (9, 3, 6),
-                 (TESTING, "current"): (6, 0, 3),
-                 ("RamonRDR", "legacy"): (21, 18, 21),
+                 ("http-api-study-guide", "current"): (21, 15, 18),
+                 ("fastapi-study-guide", "current"): (18, 12, 15),
+                 (TESTING, "current"): (15, 9, 12),
+                 # The three latest guides list the first seven and themselves.
+                 **{(target, "current"): (12, 6, 9) for target in RECENT},
+                 ("RamonRDR", "legacy"): (30, 27, 30),
                  # The published profile heading carries the previous slogan.
-                 ("RamonRDR", "integrated"): (21, 15, 18),
-                 ("RamonRDR", "current"): (18, 12, 12)}
+                 ("RamonRDR", "integrated"): (30, 24, 27),
+                 ("RamonRDR", "current"): (27, 21, 21)}
         for (target, stage), (planned, created, changed) in cases.items():
             with self.subTest(target=target, stage=stage):
                 root = self.consumer(target, stage)
@@ -155,7 +146,8 @@ class SynchronizationTests(unittest.TestCase):
                 for path, (old, new) in outputs.items():
                     if old is None:
                         self.assertTrue(path.name.startswith(("badge-", "study-sql-", "study-terminal-", "study-http-api-", "study-fastapi-",
-                                                              "study-software-testing-")))
+                                                              "study-software-testing-", "study-docker-",
+                                                              "study-backend-capstone-", "study-application-security-")))
                     elif path.suffix == ".md":
                         self.assertEqual(path.read_bytes(), old)
                         self.assertTrue(new.startswith("prefix é\n".encode()))
@@ -166,6 +158,9 @@ class SynchronizationTests(unittest.TestCase):
                         self.assertLess(new.index(b"study-terminal-"), new.index(b"study-http-api-"))
                         self.assertLess(new.index(b"study-http-api-"), new.index(b"study-fastapi-"))
                         self.assertLess(new.index(b"study-fastapi-"), new.index(b"study-software-testing-"))
+                        self.assertLess(new.index(b"study-software-testing-"), new.index(b"study-docker-"))
+                        self.assertLess(new.index(b"study-docker-"), new.index(b"study-backend-capstone-"))
+                        self.assertLess(new.index(b"study-backend-capstone-"), new.index(b"study-application-security-"))
                         self.assertIn(b"github.com/RamonRDR/learning-hub/blob/main/", new)
                     path.write_bytes(new)
                 self.assertTrue(all(old == new for old, new in plan(target, root).values()))
@@ -182,22 +177,26 @@ class SynchronizationTests(unittest.TestCase):
                     name = {"python-study-guide": "Python", "git-study-guide": "Git",
                             "sql-study-guide": "SQL", "terminal-cli-study-guide": "Terminal",
                             "http-api-study-guide": "HTTP &amp; API", "fastapi-study-guide": "FastAPI",
-                            TESTING: "Software Testing"}[target]
+                            TESTING: "Software Testing", "docker-study-guide": "Docker",
+                            "backend-capstone-study-guide": "Backend Capstone",
+                            "application-security-study-guide": "Application Security"}[target]
                     self.assertIn(": " + name + "</sub>", body)
                     self.assertIn("related-guides", body)
 
     def test_related_topics_list_all_guides(self):
-        expected = {("python-study-guide", "en"): "Related learning topics: Python, Git, SQL, Terminal, HTTP &amp; API, FastAPI and Software Testing",
-                    ("git-study-guide", "pt-BR"): "Temas de estudo relacionados: Git, Python, SQL, Terminal, HTTP &amp; API, FastAPI e Software Testing",
-                    ("sql-study-guide", "es"): "Temas de estudio relacionados: SQL, Python, Git, Terminal, HTTP &amp; API, FastAPI y Software Testing",
+        expected = {("python-study-guide", "en"): "Related learning topics: Python, Git, SQL, Terminal, HTTP &amp; API, FastAPI, Software Testing, Docker, Backend Capstone and Application Security",
+                    ("git-study-guide", "pt-BR"): "Temas de estudo relacionados: Git, Python, SQL, Terminal, HTTP &amp; API, FastAPI, Software Testing, Docker, Backend Capstone e Application Security",
+                    ("sql-study-guide", "es"): "Temas de estudio relacionados: SQL, Python, Git, Terminal, HTTP &amp; API, FastAPI, Software Testing, Docker, Backend Capstone y Application Security",
                     ("terminal-cli-study-guide", "pt-BR"):
-                        "Temas de estudo relacionados: Terminal, Python, Git, SQL, HTTP &amp; API, FastAPI e Software Testing",
+                        "Temas de estudo relacionados: Terminal, Python, Git, SQL, HTTP &amp; API, FastAPI, Software Testing, Docker, Backend Capstone e Application Security",
                     ("http-api-study-guide", "en"):
-                        "Related learning topics: HTTP &amp; API, Python, Git, SQL, Terminal, FastAPI and Software Testing",
+                        "Related learning topics: HTTP &amp; API, Python, Git, SQL, Terminal, FastAPI, Software Testing, Docker, Backend Capstone and Application Security",
                     ("fastapi-study-guide", "es"):
-                        "Temas de estudio relacionados: FastAPI, Python, Git, SQL, Terminal, HTTP &amp; API y Software Testing",
+                        "Temas de estudio relacionados: FastAPI, Python, Git, SQL, Terminal, HTTP &amp; API, Software Testing, Docker, Backend Capstone y Application Security",
                     (TESTING, "pt-BR"):
-                        "Temas de estudo relacionados: Software Testing, Python, Git, SQL, Terminal, HTTP &amp; API e FastAPI"}
+                        "Temas de estudo relacionados: Software Testing, Python, Git, SQL, Terminal, HTTP &amp; API, FastAPI, Docker, Backend Capstone e Application Security",
+                    ("docker-study-guide", "en"):
+                        "Related learning topics: Docker, Python, Git, SQL, Terminal, HTTP &amp; API, FastAPI, Software Testing, Backend Capstone and Application Security"}
         for (target, locale), label in expected.items():
             root = self.consumer(target, "current")
             self.assertIn(label.encode(), plan(target, root)[root / READMES[locale]][1])
@@ -264,7 +263,7 @@ class SynchronizationTests(unittest.TestCase):
             path = root / readme
             body = path.read_text(encoding="utf-8")
             start, finish = block_range(body, START, END)
-            self.assertEqual(body[start:finish], testing_initial_block(self.data, readme, locale))
+            self.assertEqual(body[start:finish], testing_initial_block(published(self.data, 7), readme, locale))
             new = plan(TESTING, root)[path][1]
             self.assertIn(b"related-guides", new)
             self.assertNotIn(b"overlap-map", new)
@@ -273,7 +272,7 @@ class SynchronizationTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 plan(TESTING, root)
             path.write_bytes(new)
-        self.assertTrue(all(old == new for old, new in plan(TESTING, root).values()))
+        self.assertTrue(all(old == new for p, (old, new) in plan(TESTING, root).items() if p.suffix == ".md"))
         # The layout of that form is not accepted in another guide.
         root = self.consumer("fastapi-study-guide")
         path = root / "README.md"
@@ -296,6 +295,49 @@ class SynchronizationTests(unittest.TestCase):
                 self.assertNotIn("software-testing", old)
                 path.write_text(body[:start] + old + body[finish:], encoding="utf-8", newline="\n")
                 self.assertIn(b"study-software-testing-", plan(target, root)[path][1])
+
+    def test_seven_guide_blocks_rewritten_to_ten(self):
+        # The blocks that the first seven guides integrated before Docker, Backend Capstone and Application Security.
+        for target in TARGETS[:7]:
+            root = self.consumer(target, "current")
+            for locale, readme in READMES.items():
+                path = root / readme
+                body = path.read_text(encoding="utf-8")
+                start, finish = block_range(body, START, END)
+                old = guide_block(published(self.data, 7), target, readme, locale)
+                self.assertNotIn("study-docker-", old)
+                path.write_text(body[:start] + old + body[finish:], encoding="utf-8", newline="\n")
+                self.assertIn(b"study-application-security-", plan(target, root)[path][1])
+
+    def test_overlap_initial_form_accepted_only_for_its_guide(self):
+        for target in RECENT:
+            root = self.consumer(target)
+            for locale, readme in READMES.items():
+                path = root / readme
+                body = path.read_text(encoding="utf-8")
+                start, finish = block_range(body, START, END)
+                self.assertEqual(body[start:finish], overlap_initial_block(self.data, target, readme, locale))
+                new = plan(target, root)[path][1]
+                self.assertIn(b"related-guides", new)
+                self.assertNotIn(b"overlap-map", new)
+                path.write_text(body.replace("overlap-map", "other-map"), encoding="utf-8", newline="\n")
+                with self.assertRaises(ValueError):
+                    plan(target, root)
+                path.write_bytes(new)
+            self.assertTrue(all(old == new for p, (old, new) in plan(target, root).items() if p.suffix == ".md"))
+
+    def test_profile_order_and_missing_badge_rejected(self):
+        root = self.consumer("RamonRDR")
+        path = root / "README.md"
+        body = path.read_text(encoding="utf-8")
+        rows = re.findall(r"<tr>.*</tr>", body)
+        swapped = body.replace(rows[0], "@").replace(rows[1], rows[0]).replace("@", rows[1])
+        badge = re.search(r'<a [^\n]*study-docker-en[^\n]*\n', body)[0]
+        for bad in (swapped, body.replace(badge, "")):
+            self.assertNotEqual(bad, body)
+            path.write_text(bad, encoding="utf-8", newline="\n")
+            with self.assertRaises(ValueError):
+                plan("RamonRDR", root)
 
     def test_bare_ampersand_topics_accepted_as_input_only(self):
         # Five-guide blocks projected before the topic names were escaped.
@@ -321,7 +363,7 @@ class SynchronizationTests(unittest.TestCase):
         root = self.consumer("RamonRDR")
         for path, (old, new) in plan("RamonRDR", root).items():
             if path.suffix == ".md":
-                self.assertEqual(old.split(b"<table>", 1)[1], new.split(b"<table>", 1)[1])
+                self.assertEqual(old.split(b"<table", 1)[1], new.split(b"<table", 1)[1])
 
     def test_cli_check_write(self):
         root = self.consumer("python-study-guide")
@@ -355,7 +397,7 @@ class SynchronizationTests(unittest.TestCase):
     def previous_slogan_consumer(self, target):
         """Integrated consumers carry the previous slogan; the release blocks of the
         later guides already carry the current one, so that form is derived."""
-        if target not in ("terminal-cli-study-guide", *REFERENCE, TESTING):
+        if target not in ("terminal-cli-study-guide", *REFERENCE, TESTING, *RECENT):
             return self.consumer(target, "integrated")
         root = self.consumer(target)
         for locale, relative in READMES.items():
