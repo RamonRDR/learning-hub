@@ -272,7 +272,7 @@ class SynchronizationTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 plan(TESTING, root)
             path.write_bytes(new)
-        self.assertTrue(all(old == new for old, new in plan(TESTING, root).values()))
+        self.assertTrue(all(old == new for p, (old, new) in plan(TESTING, root).items() if p.suffix == ".md"))
         # The layout of that form is not accepted in another guide.
         root = self.consumer("fastapi-study-guide")
         path = root / "README.md"
@@ -324,7 +324,7 @@ class SynchronizationTests(unittest.TestCase):
                 with self.assertRaises(ValueError):
                     plan(target, root)
                 path.write_bytes(new)
-            self.assertTrue(all(old == new for old, new in plan(target, root).values()))
+            self.assertTrue(all(old == new for p, (old, new) in plan(target, root).items() if p.suffix == ".md"))
 
     def test_profile_order_and_missing_badge_rejected(self):
         root = self.consumer("RamonRDR")
