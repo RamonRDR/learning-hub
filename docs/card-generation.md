@@ -17,3 +17,5 @@ ADR 0010: the approved card baseline is V1.4, V1.3 with only the footer topic li
 ADR 0011: the approved card baseline is V1.5, V1.4 with only the footer changed: "Python / Git / SQL / Terminal / HTTP & API / FastAPI" on one line and "EN / PT-BR / ES" on the next; the guard pins the three V1.5 blobs. The numeric slots, scale, anchors, width ceiling and slogan are unchanged. [ADR 0011](adr/0011-card-footer-fastapi.md)
 
 ADR 0012: the approved card baseline is V1.6, V1.5 with only the topic line changed: "Python / Git / SQL / Terminal / HTTP & API / FastAPI / Software Testing". The guard pins the three V1.6 blobs. The numeric slots, scale, anchors, width ceiling, slogan and language line are unchanged. The topic line has no room for an eighth name. [ADR 0012](adr/0012-software-testing-study-guide.md)
+
+ADR 0013: the approved card baseline is V1.7, V1.6 with only the footer changed: the ten guide names in two lines, each after a dot in the color of the guide, and no language line. The guard pins the three V1.7 blobs. The numeric slots, scale, anchors, width ceiling and slogan are unchanged. [ADR 0013](adr/0013-docker-capstone-security.md)

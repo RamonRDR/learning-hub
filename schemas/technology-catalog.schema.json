@@ -1,10 +1,10 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "title": "Technology catalog 1.5.0",
+  "title": "Technology catalog 1.6.0",
   "type": "object",
   "properties": {
     "schema_version": {
-      "const": "1.5.0"
+      "const": "1.6.0"
     },
     "default_locale": {
       "const": "en"
@@ -34,7 +34,10 @@
               "terminal",
               "http-api",
               "fastapi",
-              "software-testing"
+              "software-testing",
+              "docker",
+              "backend-capstone",
+              "application-security"
             ]
           },
           "title": {
@@ -700,6 +703,306 @@
                         "type": "string",
                         "enum": [
                           "0.4.0"
+                        ]
+                      }
+                    }
+                  },
+                  "blobs": {
+                    "type": "object",
+                    "required": [
+                      "integration/contract.json",
+                      "curriculum/manifest.json",
+                      "schemas/curriculum-manifest.schema.json",
+                      "assessments/quizzes.json",
+                      "assessments/challenges.json",
+                      "assessments/questions.json",
+                      "assessments/mocks.json"
+                    ],
+                    "additionalProperties": false,
+                    "properties": {
+                      "integration/contract.json": {
+                        "type": "string",
+                        "pattern": "^[0-9a-f]{40}$"
+                      },
+                      "curriculum/manifest.json": {
+                        "type": "string",
+                        "pattern": "^[0-9a-f]{40}$"
+                      },
+                      "schemas/curriculum-manifest.schema.json": {
+                        "type": "string",
+                        "pattern": "^[0-9a-f]{40}$"
+                      },
+                      "assessments/quizzes.json": {
+                        "type": "string",
+                        "pattern": "^[0-9a-f]{40}$"
+                      },
+                      "assessments/challenges.json": {
+                        "type": "string",
+                        "pattern": "^[0-9a-f]{40}$"
+                      },
+                      "assessments/questions.json": {
+                        "type": "string",
+                        "pattern": "^[0-9a-f]{40}$"
+                      },
+                      "assessments/mocks.json": {
+                        "type": "string",
+                        "pattern": "^[0-9a-f]{40}$"
+                      }
+                    }
+                  }
+                },
+                "required": [
+                  "lockVersion",
+                  "guideId",
+                  "revision",
+                  "tree",
+                  "versions",
+                  "blobs"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "lockVersion": {
+                    "type": "string",
+                    "const": "1.0.0"
+                  },
+                  "guideId": {
+                    "type": "string",
+                    "const": "docker-study-guide"
+                  },
+                  "revision": {
+                    "type": "string",
+                    "pattern": "^[0-9a-f]{40}$"
+                  },
+                  "tree": {
+                    "type": "string",
+                    "pattern": "^[0-9a-f]{40}$"
+                  },
+                  "versions": {
+                    "type": "object",
+                    "required": [
+                      "manifest",
+                      "contract",
+                      "stockyard"
+                    ],
+                    "additionalProperties": false,
+                    "properties": {
+                      "manifest": {
+                        "type": "string",
+                        "enum": [
+                          "0.1.0"
+                        ]
+                      },
+                      "contract": {
+                        "type": "integer",
+                        "const": 1
+                      },
+                      "stockyard": {
+                        "type": "string",
+                        "enum": [
+                          "0.2.0"
+                        ]
+                      }
+                    }
+                  },
+                  "blobs": {
+                    "type": "object",
+                    "required": [
+                      "integration/contract.json",
+                      "curriculum/manifest.json",
+                      "schemas/curriculum-manifest.schema.json",
+                      "assessments/quizzes.json",
+                      "assessments/challenges.json",
+                      "assessments/questions.json",
+                      "assessments/mocks.json"
+                    ],
+                    "additionalProperties": false,
+                    "properties": {
+                      "integration/contract.json": {
+                        "type": "string",
+                        "pattern": "^[0-9a-f]{40}$"
+                      },
+                      "curriculum/manifest.json": {
+                        "type": "string",
+                        "pattern": "^[0-9a-f]{40}$"
+                      },
+                      "schemas/curriculum-manifest.schema.json": {
+                        "type": "string",
+                        "pattern": "^[0-9a-f]{40}$"
+                      },
+                      "assessments/quizzes.json": {
+                        "type": "string",
+                        "pattern": "^[0-9a-f]{40}$"
+                      },
+                      "assessments/challenges.json": {
+                        "type": "string",
+                        "pattern": "^[0-9a-f]{40}$"
+                      },
+                      "assessments/questions.json": {
+                        "type": "string",
+                        "pattern": "^[0-9a-f]{40}$"
+                      },
+                      "assessments/mocks.json": {
+                        "type": "string",
+                        "pattern": "^[0-9a-f]{40}$"
+                      }
+                    }
+                  }
+                },
+                "required": [
+                  "lockVersion",
+                  "guideId",
+                  "revision",
+                  "tree",
+                  "versions",
+                  "blobs"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "lockVersion": {
+                    "type": "string",
+                    "const": "1.0.0"
+                  },
+                  "guideId": {
+                    "type": "string",
+                    "const": "backend-capstone-study-guide"
+                  },
+                  "revision": {
+                    "type": "string",
+                    "pattern": "^[0-9a-f]{40}$"
+                  },
+                  "tree": {
+                    "type": "string",
+                    "pattern": "^[0-9a-f]{40}$"
+                  },
+                  "versions": {
+                    "type": "object",
+                    "required": [
+                      "manifest",
+                      "contract",
+                      "stockhouse"
+                    ],
+                    "additionalProperties": false,
+                    "properties": {
+                      "manifest": {
+                        "type": "string",
+                        "enum": [
+                          "0.1.0"
+                        ]
+                      },
+                      "contract": {
+                        "type": "integer",
+                        "const": 1
+                      },
+                      "stockhouse": {
+                        "type": "string",
+                        "enum": [
+                          "1.0.0"
+                        ]
+                      }
+                    }
+                  },
+                  "blobs": {
+                    "type": "object",
+                    "required": [
+                      "integration/contract.json",
+                      "curriculum/manifest.json",
+                      "schemas/curriculum-manifest.schema.json",
+                      "assessments/quizzes.json",
+                      "assessments/challenges.json",
+                      "assessments/questions.json",
+                      "assessments/mocks.json"
+                    ],
+                    "additionalProperties": false,
+                    "properties": {
+                      "integration/contract.json": {
+                        "type": "string",
+                        "pattern": "^[0-9a-f]{40}$"
+                      },
+                      "curriculum/manifest.json": {
+                        "type": "string",
+                        "pattern": "^[0-9a-f]{40}$"
+                      },
+                      "schemas/curriculum-manifest.schema.json": {
+                        "type": "string",
+                        "pattern": "^[0-9a-f]{40}$"
+                      },
+                      "assessments/quizzes.json": {
+                        "type": "string",
+                        "pattern": "^[0-9a-f]{40}$"
+                      },
+                      "assessments/challenges.json": {
+                        "type": "string",
+                        "pattern": "^[0-9a-f]{40}$"
+                      },
+                      "assessments/questions.json": {
+                        "type": "string",
+                        "pattern": "^[0-9a-f]{40}$"
+                      },
+                      "assessments/mocks.json": {
+                        "type": "string",
+                        "pattern": "^[0-9a-f]{40}$"
+                      }
+                    }
+                  }
+                },
+                "required": [
+                  "lockVersion",
+                  "guideId",
+                  "revision",
+                  "tree",
+                  "versions",
+                  "blobs"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "lockVersion": {
+                    "type": "string",
+                    "const": "1.0.0"
+                  },
+                  "guideId": {
+                    "type": "string",
+                    "const": "application-security-study-guide"
+                  },
+                  "revision": {
+                    "type": "string",
+                    "pattern": "^[0-9a-f]{40}$"
+                  },
+                  "tree": {
+                    "type": "string",
+                    "pattern": "^[0-9a-f]{40}$"
+                  },
+                  "versions": {
+                    "type": "object",
+                    "required": [
+                      "manifest",
+                      "contract",
+                      "stockgate"
+                    ],
+                    "additionalProperties": false,
+                    "properties": {
+                      "manifest": {
+                        "type": "string",
+                        "enum": [
+                          "0.1.0"
+                        ]
+                      },
+                      "contract": {
+                        "type": "integer",
+                        "const": 1
+                      },
+                      "stockgate": {
+                        "type": "string",
+                        "enum": [
+                          "1.0.0"
                         ]
                       }
                     }

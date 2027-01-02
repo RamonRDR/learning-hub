@@ -1,5 +1,5 @@
 {
-  "schema_version": "1.5.0",
+  "schema_version": "1.6.0",
   "default_locale": "en",
   "supported_locales": [
     "en",
@@ -536,6 +536,246 @@
         "manifest": "curriculum/manifest.json",
         "tree": "316d09277916c67b7f1ba5fca4e5e118dc9253eb",
         "manifest_blob": "a978a75d8df9c2932d023fb0ce3d3f974356ab1c"
+      },
+      "documentation": {
+        "handoff": {
+          "en": "docs/learning-hub/handoff.md",
+          "pt-BR": "docs/learning-hub/handoff.pt-BR.md",
+          "es": "docs/learning-hub/handoff.es.md"
+        },
+        "integration_contract": {
+          "en": "docs/adr/0007-integration-contract.md",
+          "pt-BR": "docs/adr/0007-integration-contract.pt-BR.md",
+          "es": "docs/adr/0007-integration-contract.es.md"
+        },
+        "reference_validator": "scripts/consumer.py"
+      }
+    },
+    {
+      "guide_id": "docker-study-guide",
+      "adapter": "docker",
+      "title": "Docker Study Guide",
+      "description": {
+        "en": "Docker for backend developers: images, containers, volumes, networks, Compose, container security, projects and interview preparation.",
+        "pt-BR": "Docker para desenvolvedores backend: imagens, containers, volumes, redes, Compose, segurança de containers, projetos e preparação para entrevistas.",
+        "es": "Docker para desarrolladores backend: imágenes, contenedores, volúmenes, redes, Compose, seguridad de contenedores, proyectos y preparación para entrevistas."
+      },
+      "release": {
+        "tag": "v1.0.0",
+        "commit": "753df27f079523be4019199dc8059a22de785214"
+      },
+      "consumer_lock": {
+        "lockVersion": "1.0.0",
+        "guideId": "docker-study-guide",
+        "revision": "753df27f079523be4019199dc8059a22de785214",
+        "tree": "a83cfebcc0c94600921918a270c4b67c2d7f4843",
+        "versions": {
+          "manifest": "0.1.0",
+          "contract": 1,
+          "stockyard": "0.2.0"
+        },
+        "blobs": {
+          "integration/contract.json": "12a4a2962358ad09cc1d818d792d39e6a52a3a9a",
+          "curriculum/manifest.json": "8cc5b7b8f851e818c68fa182b28531859e967818",
+          "schemas/curriculum-manifest.schema.json": "d2a51f0736c4dce1c70be5583bd421daf8813184",
+          "assessments/quizzes.json": "200efb3ca7085940fa91f60ab185dedbfdb09fd4",
+          "assessments/challenges.json": "dd2737b36cc6b771edbb434119a70575e970a629",
+          "assessments/questions.json": "096a783c7589dfa323142473222fcfc64b84874c",
+          "assessments/mocks.json": "3a0730b3353f4d48c87cb71e3f26d623b4aa28ae"
+        }
+      },
+      "inventory": {
+        "modules": 12,
+        "entries": 96,
+        "kinds": {
+          "lesson": 68,
+          "reference": 12,
+          "project": 8,
+          "assessment": 8
+        },
+        "quizzes": 36,
+        "exercises": 12,
+        "exercise_kind": "challenge",
+        "interviews": 24,
+        "mocks": 3,
+        "reference_entries": 100,
+        "reference_categories": 12
+      },
+      "repository": "RamonRDR/docker-study-guide",
+      "status": "published",
+      "license": "MIT",
+      "navigation": {
+        "branch": "main",
+        "readme": {
+          "en": "README.md",
+          "pt-BR": "docs/localized/README.pt-BR.md",
+          "es": "docs/localized/README.es.md"
+        }
+      },
+      "content": {
+        "manifest": "curriculum/manifest.json",
+        "tree": "a83cfebcc0c94600921918a270c4b67c2d7f4843",
+        "manifest_blob": "8cc5b7b8f851e818c68fa182b28531859e967818"
+      },
+      "documentation": {
+        "handoff": {
+          "en": "docs/learning-hub/handoff.md",
+          "pt-BR": "docs/learning-hub/handoff.pt-BR.md",
+          "es": "docs/learning-hub/handoff.es.md"
+        },
+        "integration_contract": {
+          "en": "docs/adr/0007-integration-contract.md",
+          "pt-BR": "docs/adr/0007-integration-contract.pt-BR.md",
+          "es": "docs/adr/0007-integration-contract.es.md"
+        },
+        "reference_validator": "scripts/consumer.py"
+      }
+    },
+    {
+      "guide_id": "backend-capstone-study-guide",
+      "adapter": "backend-capstone",
+      "title": "Backend Capstone Study Guide",
+      "description": {
+        "en": "One backend service from the request to version 1.0.0 with Python, FastAPI and PostgreSQL: planning, design, tests, containers, delivery and interview preparation.",
+        "pt-BR": "Um serviço backend do pedido à versão 1.0.0 com Python, FastAPI e PostgreSQL: planejamento, design, testes, containers, entrega e preparação para entrevistas.",
+        "es": "Un servicio backend desde el pedido hasta la versión 1.0.0 con Python, FastAPI y PostgreSQL: planificación, diseño, pruebas, contenedores, entrega y preparación para entrevistas."
+      },
+      "release": {
+        "tag": "v1.0.0",
+        "commit": "c33fe53502cb3360c8a7b5bdc0b7c179fc2249ed"
+      },
+      "consumer_lock": {
+        "lockVersion": "1.0.0",
+        "guideId": "backend-capstone-study-guide",
+        "revision": "c33fe53502cb3360c8a7b5bdc0b7c179fc2249ed",
+        "tree": "e3b587c7c8dad8d0f2782f5c5ad4963fe8be1549",
+        "versions": {
+          "manifest": "0.1.0",
+          "contract": 1,
+          "stockhouse": "1.0.0"
+        },
+        "blobs": {
+          "integration/contract.json": "e70dfc5fdf560f112767d0440cea8cabbb1f62e0",
+          "curriculum/manifest.json": "912ac8b1bf12f6d31657bde2d54dbd32ab8e8aa1",
+          "schemas/curriculum-manifest.schema.json": "b3b9dffb1e80e4b4196e11bfe14d1c87bda33b1f",
+          "assessments/quizzes.json": "e2d1c28758992fdc4afb49853d4926d83b67ff13",
+          "assessments/challenges.json": "e93a8b06c7e82fb32549e28a0719a9e4305adc53",
+          "assessments/questions.json": "7341567872b296b747b72c0d20502105b7889e04",
+          "assessments/mocks.json": "e06f4d67f521f88346d9bd48c5735ffe35f12aed"
+        }
+      },
+      "inventory": {
+        "modules": 12,
+        "entries": 96,
+        "kinds": {
+          "lesson": 68,
+          "reference": 12,
+          "project": 8,
+          "assessment": 8
+        },
+        "quizzes": 36,
+        "exercises": 12,
+        "exercise_kind": "challenge",
+        "interviews": 24,
+        "mocks": 3,
+        "reference_entries": 100,
+        "reference_categories": 12
+      },
+      "repository": "RamonRDR/backend-capstone-study-guide",
+      "status": "published",
+      "license": "MIT",
+      "navigation": {
+        "branch": "main",
+        "readme": {
+          "en": "README.md",
+          "pt-BR": "docs/localized/README.pt-BR.md",
+          "es": "docs/localized/README.es.md"
+        }
+      },
+      "content": {
+        "manifest": "curriculum/manifest.json",
+        "tree": "e3b587c7c8dad8d0f2782f5c5ad4963fe8be1549",
+        "manifest_blob": "912ac8b1bf12f6d31657bde2d54dbd32ab8e8aa1"
+      },
+      "documentation": {
+        "handoff": {
+          "en": "docs/learning-hub/handoff.md",
+          "pt-BR": "docs/learning-hub/handoff.pt-BR.md",
+          "es": "docs/learning-hub/handoff.es.md"
+        },
+        "integration_contract": {
+          "en": "docs/adr/0007-integration-contract.md",
+          "pt-BR": "docs/adr/0007-integration-contract.pt-BR.md",
+          "es": "docs/adr/0007-integration-contract.es.md"
+        },
+        "reference_validator": "scripts/consumer.py"
+      }
+    },
+    {
+      "guide_id": "application-security-study-guide",
+      "adapter": "application-security",
+      "title": "Application Security Study Guide",
+      "description": {
+        "en": "Application security for backend developers: threat modeling, injection, identity, access control, cryptography, secure files, projects and interview preparation.",
+        "pt-BR": "Segurança de aplicações para desenvolvedores backend: modelagem de ameaças, injeção, identidade, controle de acesso, criptografia, arquivos seguros, projetos e preparação para entrevistas.",
+        "es": "Seguridad de aplicaciones para desarrolladores backend: modelado de amenazas, inyección, identidad, control de acceso, criptografía, archivos seguros, proyectos y preparación para entrevistas."
+      },
+      "release": {
+        "tag": "v1.0.0",
+        "commit": "d30b79e8868905314e105c4474a9ac1887ef5f29"
+      },
+      "consumer_lock": {
+        "lockVersion": "1.0.0",
+        "guideId": "application-security-study-guide",
+        "revision": "d30b79e8868905314e105c4474a9ac1887ef5f29",
+        "tree": "77a208badd49994a3036b180072648787d60e021",
+        "versions": {
+          "manifest": "0.1.0",
+          "contract": 1,
+          "stockgate": "1.0.0"
+        },
+        "blobs": {
+          "integration/contract.json": "2430cf605b048355f4d1638ec28721d10aae3909",
+          "curriculum/manifest.json": "9277d9fb83e83b3568dabdca0ce85af5a473973a",
+          "schemas/curriculum-manifest.schema.json": "e0ad25b4253ecf94edfd800d738a51e53c8493ef",
+          "assessments/quizzes.json": "ecc3a2de0c72edcbd4f11fd98f723cc351740c6b",
+          "assessments/challenges.json": "8db4d7bb0916b83b75ebb5244f690ba191f11c6c",
+          "assessments/questions.json": "f2e72e800d0a659270c5a8a5218c49f8b5ec17c0",
+          "assessments/mocks.json": "12e7cee8b0ce38db5a66611da8f8e9624a7bc630"
+        }
+      },
+      "inventory": {
+        "modules": 12,
+        "entries": 96,
+        "kinds": {
+          "lesson": 68,
+          "reference": 12,
+          "project": 8,
+          "assessment": 8
+        },
+        "quizzes": 36,
+        "exercises": 12,
+        "exercise_kind": "challenge",
+        "interviews": 24,
+        "mocks": 3,
+        "reference_entries": 100,
+        "reference_categories": 12
+      },
+      "repository": "RamonRDR/application-security-study-guide",
+      "status": "published",
+      "license": "MIT",
+      "navigation": {
+        "branch": "main",
+        "readme": {
+          "en": "README.md",
+          "pt-BR": "docs/localized/README.pt-BR.md",
+          "es": "docs/localized/README.es.md"
+        }
+      },
+      "content": {
+        "manifest": "curriculum/manifest.json",
+        "tree": "77a208badd49994a3036b180072648787d60e021",
+        "manifest_blob": "9277d9fb83e83b3568dabdca0ce85af5a473973a"
       },
       "documentation": {
         "handoff": {
